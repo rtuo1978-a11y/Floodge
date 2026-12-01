@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 Niveau = Literal["FAIBLE", "MODERE", "ELEVE"]
 Source = Literal["ollama", "regles"]
@@ -10,6 +10,22 @@ class DemandeAnalyse(BaseModel):
     description: str = Field(min_length=1, max_length=2000)
     niveau: Niveau
     commune: str | None = None
+
+    @field_validator("description")
+    @classmethod
+    def description_non_vide(cls, valeur: str) -> str:
+        valeur = valeur.strip()
+        if not valeur:
+            raise ValueError("La description ne peut pas être vide")
+        return valeur
+
+    @field_validator("commune")
+    @classmethod
+    def commune_normalisee(cls, valeur: str | None) -> str | None:
+        if valeur is None:
+            return None
+        valeur = valeur.strip()
+        return valeur or None
 
 
 class AnalyseSignalement(BaseModel):
@@ -27,6 +43,22 @@ class DemandeTexteVocal(BaseModel):
     niveau: Literal["INFO", "VIGILANCE", "DANGER"]
     commune: str | None = None
 
+    @field_validator("titre", "message")
+    @classmethod
+    def champs_texte_non_vides(cls, valeur: str) -> str:
+        valeur = valeur.strip()
+        if not valeur:
+            raise ValueError("Ce champ ne peut pas être vide")
+        return valeur
+
+    @field_validator("commune")
+    @classmethod
+    def commune_normalisee(cls, valeur: str | None) -> str | None:
+        if valeur is None:
+            return None
+        valeur = valeur.strip()
+        return valeur or None
+
 
 class TexteVocal(BaseModel):
     texte: str
@@ -37,6 +69,22 @@ class DemandeConseils(BaseModel):
     situation: str = Field(min_length=1, max_length=1000)
     commune: str | None = None
     niveauRisque: str | None = None
+
+    @field_validator("situation")
+    @classmethod
+    def situation_non_vide(cls, valeur: str) -> str:
+        valeur = valeur.strip()
+        if not valeur:
+            raise ValueError("La situation ne peut pas être vide")
+        return valeur
+
+    @field_validator("commune", "niveauRisque")
+    @classmethod
+    def champs_optionnels_normalises(cls, valeur: str | None) -> str | None:
+        if valeur is None:
+            return None
+        valeur = valeur.strip()
+        return valeur or None
 
 
 class Conseils(BaseModel):
@@ -56,3 +104,12 @@ class DemandeChat(BaseModel):
 class ReponseChat(BaseModel):
     reponse: str
     source: Source = "ollama"
+
+
+class AnalysePhoto(BaseModel):
+    inondee: bool
+    niveau: Niveau
+    confiance: float = Field(ge=0, le=1)
+    resume: str = Field(max_length=200)
+    personnesEnDanger: bool = False
+    source: Literal["ollama", "regles"] = "ollama"

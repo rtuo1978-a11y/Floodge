@@ -1,6 +1,7 @@
 """Client minimal pour l'API REST d'Ollama (https://github.com/ollama/ollama/blob/main/docs/api.md)."""
 
 import json
+import base64
 from typing import Any
 
 import httpx
@@ -34,8 +35,15 @@ async def discuter(
         async with httpx.AsyncClient(timeout=settings.ollama_timeout_s) as client:
             res = await client.post(f"{settings.ollama_url}/api/chat", json=corps)
             res.raise_for_status()
-            return res.json()["message"]["content"]
-    except (httpx.HTTPError, KeyError, ValueError) as e:
+            contenu = res.json()
+            message = contenu.get("message") if isinstance(contenu, dict) else None
+            texte = message.get("content") if isinstance(message, dict) else None
+            if not isinstance(texte, str) or not texte.strip():
+                raise OllamaIndisponible("Ollama a renvoyé une réponse vide ou invalide")
+            return texte
+    except OllamaIndisponible:
+        raise
+    except (httpx.HTTPError, KeyError, ValueError, json.JSONDecodeError) as e:
         raise OllamaIndisponible(str(e)) from e
 
 
@@ -55,3 +63,58 @@ async def est_disponible() -> bool:
             return settings.ollama_modele.split(":")[0] in modeles
     except Exception:
         return False
+
+
+async def est_disponible_modele(modele: str) -> bool:
+    try:
+        async with httpx.AsyncClient(timeout=3) as client:
+            res = await client.get(f"{settings.ollama_url}/api/tags")
+            res.raise_for_status()
+            modeles = [m["name"] for m in res.json().get("models", [])]
+            nom = modele.split(":")[0]
+            return any(m.split(":")[0] == nom for m in modeles)
+    except Exception:
+        return False
+
+
+async def analyser_image(image: bytes, mime_type: str = "image/jpeg") -> dict[str, Any]:
+    consigne = (
+        "Analyse cette photo pour FlowManage, application d'inondation en Côte d'Ivoire. "
+        "Ne suppose pas qu'une route mouillée signifie une inondation. "
+        "Réponds uniquement en JSON avec: "
+        '\"inondee\" (boolean), \"niveau\" (FAIBLE, MODERE ou ELEVE), '
+        '\"confiance\" (0 à 1), \"resume\" (moins de 20 mots), '
+        '\"personnesEnDanger\" (boolean).'
+    )
+    schema = {
+        "type": "object",
+        "properties": {
+            "inondee": {"type": "boolean"},
+            "niveau": {"type": "string", "enum": ["FAIBLE", "MODERE", "ELEVE"]},
+            "confiance": {"type": "number", "minimum": 0, "maximum": 1},
+            "resume": {"type": "string", "maxLength": 200},
+            "personnesEnDanger": {"type": "boolean"},
+        },
+        "required": ["inondee", "niveau", "confiance", "resume", "personnesEnDanger"],
+    }
+    corps = {
+        "model": settings.ollama_vision_modele,
+        "messages": [{
+            "role": "user",
+            "content": consigne,
+            "images": [base64.b64encode(image).decode("ascii")],
+        }],
+        "stream": False,
+        "format": schema,
+        "options": {"temperature": 0.1},
+    }
+    try:
+        async with httpx.AsyncClient(timeout=settings.ollama_timeout_s) as client:
+            res = await client.post(f"{settings.ollama_url}/api/chat", json=corps)
+            res.raise_for_status()
+            texte = res.json()["message"]["content"]
+            if not isinstance(texte, str) or not texte.strip():
+                raise OllamaIndisponible("Le modèle de vision a renvoyé une réponse vide")
+            return json.loads(texte)
+    except (httpx.HTTPError, KeyError, ValueError, json.JSONDecodeError) as e:
+        raise OllamaIndisponible(str(e)) from e

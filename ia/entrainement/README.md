@@ -29,6 +29,32 @@ But : que le modèle réponde exactement au format attendu (JSON d'analyse, text
    ```
 4. **Comparer** avant/après sur des exemples qui ne sont pas dans les données d'entraînement (garder 10 à 20 % des exemples de côté pour ce test).
 
+## 3. Analyse des images téléchargées
+
+Le dataset local `donnees/Flood10k/Flood10k` contient deux classes :
+
+- `flooded/` : scènes d'inondation
+- `normal/` : scènes normales
+
+Pour analyser une photo via l'API, installer les dépendances puis lancer Ollama :
+
+```bash
+ollama pull qwen2.5vl:3b
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+Route :
+
+```text
+POST /analyse-photo
+multipart/form-data, champ photo
+```
+
+La réponse contient `inondee`, `niveau`, `confiance`, `resume`, `personnesEnDanger` et `source`.
+
 ## Règles pour les données
 
 - Aucune donnée personnelle réelle (noms, numéros de téléphone, adresses précises).

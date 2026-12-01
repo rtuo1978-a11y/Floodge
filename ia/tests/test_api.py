@@ -1,4 +1,6 @@
 import json
+import io
+from PIL import Image
 
 import pytest
 from fastapi.testclient import TestClient
@@ -106,6 +108,14 @@ def test_reponse_ollama_invalide_bascule_sur_les_regles(ollama_repond):
     assert d["source"] == "regles"
 
 
+def test_reponse_ollama_hors_schema_bascule_sur_les_regles(ollama_repond):
+    ollama_repond.append(
+        json.dumps({"graviteEstimee": "CRITIQUE", "credibilite": 0.8, "resume": "Danger", "motsCles": [], "besoinSecours": False})
+    )
+    d = client.post("/analyse-signalement", json={"description": "Une rue est inondée", "niveau": "MODERE"}).json()
+    assert d["source"] == "regles"
+
+
 def test_conseils_par_ollama(ollama_repond):
     ollama_repond.append(json.dumps({"conseils": ["Montez à l'étage.", "Appelez le 180."]}))
     d = client.post("/conseils", json={"situation": "eau dans la cour"}).json()
@@ -124,6 +134,14 @@ def test_cle_interne_obligatoire(monkeypatch, ollama_eteint):
 
 def test_validation_des_entrees():
     assert client.post("/analyse-signalement", json={"description": "", "niveau": "ENORME"}).status_code == 422
+    assert client.post("/analyse-signalement", json={"description": "   ", "niveau": "FAIBLE"}).status_code == 422
+
+
+def test_cle_interne_obligatoire_en_production(monkeypatch, ollama_eteint):
+    monkeypatch.setattr(settings, "environment", "production")
+    monkeypatch.setattr(settings, "internal_api_key", "")
+    r = client.post("/conseils", json={"situation": "pluie"})
+    assert r.status_code == 503
 
 
 def test_repli_sans_accents():
@@ -136,3 +154,37 @@ def test_vehicules_bloques_ne_declenchent_pas_les_secours():
     assert a.besoinSecours is False
     b = repli.analyser("Les voitures sont bloquées et une famille est coincée dedans", "ELEVE")
     assert b.besoinSecours is True
+
+
+def petite_photo_png() -> bytes:
+    sortie = io.BytesIO()
+    Image.new("RGB", (32, 32), "blue").save(sortie, format="PNG")
+    return sortie.getvalue()
+
+
+def test_analyse_photo_ollama(monkeypatch):
+    async def reponse(*args, **kwargs):
+        return {
+            "inondee": True,
+            "niveau": "ELEVE",
+            "confiance": 0.91,
+            "resume": "Rue fortement recouverte d'eau.",
+            "personnesEnDanger": True,
+        }
+
+    monkeypatch.setattr(ollama, "analyser_image", reponse)
+    r = client.post(
+        "/analyse-photo",
+        files={"photo": ("inondation.png", petite_photo_png(), "image/png")},
+    )
+    assert r.status_code == 200
+    assert r.json()["inondee"] is True
+    assert r.json()["source"] == "ollama"
+
+
+def test_analyse_photo_format_invalide():
+    r = client.post(
+        "/analyse-photo",
+        files={"photo": ("document.txt", b"bonjour", "text/plain")},
+    )
+    assert r.status_code == 415

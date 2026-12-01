@@ -5,8 +5,11 @@ Documentation : http://localhost:8000/docs
 """
 
 import logging
+import io
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, UploadFile, File
+from PIL import Image, UnidentifiedImageError
+from pydantic import ValidationError
 
 from . import ollama, prompts, repli
 from .config import settings
@@ -19,6 +22,7 @@ from .schemas import (
     DemandeTexteVocal,
     ReponseChat,
     TexteVocal,
+    AnalysePhoto,
 )
 
 log = logging.getLogger("flowmanage.ia")
@@ -31,13 +35,59 @@ app = FastAPI(
 
 
 def verifier_cle(x_api_key: str | None = Header(default=None)) -> None:
+    if settings.environment == "production" and not settings.internal_api_key:
+        raise HTTPException(status_code=503, detail="Clé interne IA non configurée")
     if settings.internal_api_key and x_api_key != settings.internal_api_key:
         raise HTTPException(status_code=401, detail="Clé interne invalide")
 
 
 @app.get("/sante")
 async def sante():
-    return {"statut": "ok", "modele": settings.ollama_modele, "ollamaDisponible": await ollama.est_disponible()}
+    return {
+        "statut": "ok",
+        "modele": settings.ollama_modele,
+        "modeleVision": settings.ollama_vision_modele,
+        "ollamaDisponible": await ollama.est_disponible_modele(settings.ollama_modele),
+        "visionDisponible": await ollama.est_disponible_modele(settings.ollama_vision_modele),
+    }
+
+
+@app.post("/analyse-photo", response_model=AnalysePhoto, dependencies=[Depends(verifier_cle)])
+async def analyse_photo(photo: UploadFile = File(...)) -> AnalysePhoto:
+    if photo.content_type not in {"image/jpeg", "image/png", "image/webp"}:
+        raise HTTPException(status_code=415, detail="Format photo invalide: JPEG, PNG ou WebP attendu")
+
+    contenu = await photo.read()
+    if not contenu:
+        raise HTTPException(status_code=400, detail="Photo vide")
+    if len(contenu) > 8 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Photo supérieure à 8 Mo")
+
+    try:
+        image = Image.open(io.BytesIO(contenu))
+        image.verify()
+        image = Image.open(io.BytesIO(contenu)).convert("RGB")
+    except (UnidentifiedImageError, OSError):
+        raise HTTPException(status_code=400, detail="Fichier photo illisible")
+
+    image.thumbnail((1280, 1280))
+    sortie = io.BytesIO()
+    image.save(sortie, format="JPEG", quality=82)
+    image_reduite = sortie.getvalue()
+
+    try:
+        brut = await ollama.analyser_image(image_reduite, "image/jpeg")
+        return AnalysePhoto.model_validate({**brut, "source": "ollama"})
+    except (ollama.OllamaIndisponible, ValidationError) as e:
+        log.warning("Analyse photo par repli: modèle de vision indisponible (%s)", e)
+        return AnalysePhoto(
+            inondee=False,
+            niveau="FAIBLE",
+            confiance=0.0,
+            resume="Analyse automatique impossible; vérification humaine requise.",
+            personnesEnDanger=False,
+            source="regles",
+        )
 
 
 @app.post("/analyse-signalement", response_model=AnalyseSignalement, dependencies=[Depends(verifier_cle)])
@@ -54,7 +104,7 @@ async def analyse_signalement(d: DemandeAnalyse) -> AnalyseSignalement:
         if repli.analyser(d.description, d.niveau).besoinSecours:
             analyse.besoinSecours = True
         return analyse
-    except Exception as e:  # Ollama absent, JSON invalide, valeurs hors limites…
+    except (ollama.OllamaIndisponible, ValidationError) as e:  # Ollama absent ou réponse hors schéma
         log.warning("Analyse par règles (Ollama indisponible : %s)", e)
         return repli.analyser(d.description, d.niveau)
 
@@ -69,7 +119,7 @@ async def texte_vocal(d: DemandeTexteVocal) -> TexteVocal:
         if not texte or len(texte) > 400:
             raise ValueError("texte vide ou trop long")
         return TexteVocal(texte=texte)
-    except Exception as e:
+    except (ollama.OllamaIndisponible, ValueError) as e:
         log.warning("Texte vocal par modèle (Ollama indisponible : %s)", e)
         return TexteVocal(texte=repli.texte_vocal(d.titre, d.message, d.niveau, d.commune), source="regles")
 
@@ -92,7 +142,7 @@ async def conseils(d: DemandeConseils) -> Conseils:
         if not liste:
             raise ValueError("aucun conseil")
         return Conseils(conseils=liste[:6])
-    except Exception as e:
+    except (ollama.OllamaIndisponible, ValueError) as e:
         log.warning("Conseils de référence (Ollama indisponible : %s)", e)
         return Conseils(conseils=repli.conseils(d.situation), source="regles")
 
@@ -102,6 +152,6 @@ async def chat(d: DemandeChat) -> ReponseChat:
     try:
         reponse = await ollama.discuter([m.model_dump() for m in d.messages], temperature=0.5)
         return ReponseChat(reponse=reponse.strip())
-    except Exception as e:
+    except ollama.OllamaIndisponible as e:
         log.warning("Chat indisponible : %s", e)
         return ReponseChat(reponse=repli.REPONSE_CHAT, source="regles")
