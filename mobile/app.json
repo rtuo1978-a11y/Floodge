@@ -1,0 +1,75 @@
+{
+  "expo": {
+    "name": "FlowManage",
+    "slug": "flowmanage",
+    "scheme": "flowmanage",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ci.flowmanage.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "FlowManage utilise votre position pour localiser vos signalements et vous alerter des inondations proches."
+      }
+    },
+    "android": {
+      "package": "ci.flowmanage.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0369A1",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "FlowManage utilise votre position pour localiser vos signalements et vous alerter des inondations proches."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "FlowManage utilise l'appareil photo pour joindre une photo à vos signalements.",
+          "photosPermission": "FlowManage accède à vos photos pour les joindre à vos signalements."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0369A1",
+          "icon": "./assets/android-icon-monochrome.png"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F8FB"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    },
+    "description": "FlowManage — prévention et gestion des inondations en Côte d'Ivoire. Anticiper, alerter, protéger."
+  }
+}
