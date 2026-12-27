@@ -4,18 +4,17 @@
 
 ## 1. Supabase
 
-1. Créer un projet sur https://supabase.com (région `Central EU (Frankfurt)`, la même que Render) et noter le mot de passe de la base.
+1. Créer un projet sur https://supabase.com (région `Central EU (Frankfurt)`, la même que Render).
 2. *Storage* : créer un bucket **public** nommé `photos`.
-3. *Connect* : copier deux adresses.
-   - **Transaction pooler** (port 6543) → `DATABASE_URL`, en ajoutant `?pgbouncer=true` à la fin
-   - **Session pooler** (port 5432) → `DIRECT_URL`. Ne pas prendre *Direct connection* : elle demande IPv6, que Render n'a pas.
-4. *Project Settings → API* : copier l'adresse du projet (`SUPABASE_URL`) et la clé `service_role` (`SUPABASE_SERVICE_ROLE_KEY`). Cette clé donne tous les droits : ne jamais la mettre dans le code ni dans un message.
+3. *Connect → Session pooler* : copier l'adresse (port 5432) et y mettre le mot de passe de la base → `DATABASE_URL`. Ne pas prendre *Direct connection* : elle demande IPv6, que Render n'a pas. Mot de passe oublié : *Reset database password*, avec des lettres et des chiffres seulement.
+4. *Settings → API Keys* : copier la clé **secrète** → `SUPABASE_SERVICE_ROLE_KEY`. Elle donne tous les droits : ne jamais la mettre dans le code ni dans un message.
+5. Dans `render.yaml`, mettre l'adresse du projet dans `SUPABASE_URL`.
 
 ## 2. Render
 
 1. Se connecter à https://render.com avec GitHub.
 2. *New → Blueprint*, choisir le dépôt `Floodge` et la branche `integration` : Render lit `render.yaml`.
-3. Coller les quatre valeurs de Supabase, puis lancer.
+3. Coller les deux secrets, puis valider.
 4. Ouvrir l'adresse `https://….onrender.com`. Sur téléphone, *Ajouter à l'écran d'accueil* l'installe comme une application.
 5. Mot de passe des comptes de démonstration : *Environment → MOT_DE_PASSE_DEMO*. Celui du README ne marche pas en ligne, exprès.
 

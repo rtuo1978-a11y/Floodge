@@ -28,12 +28,10 @@ services:
         generateValue: true
       - key: MOT_DE_PASSE_DEMO
         generateValue: true
-      # À coller dans Render, depuis Supabase
-      - key: DATABASE_URL
-        sync: false
-      - key: DIRECT_URL
-        sync: false
       - key: SUPABASE_URL
+        value: https://boknmafhgeadaljletzs.supabase.co
+      # À coller dans Render, depuis Supabase (jamais dans le code)
+      - key: DATABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
