@@ -5,7 +5,24 @@
 > **Anticiper, alerter, protéger.**
 > Application mobile de prévention et de gestion des risques d'inondation en Côte d'Ivoire — Projet APP3.
 
-FlowManage permet aux habitants de **signaler une inondation** (photo + position GPS), de **consulter une carte des zones à risque** alimentée par les données météo (SODEXAM), de **recevoir des alertes** (écrites et **vocales**), d'obtenir des **conseils** adaptés à leur situation, de déclencher une **alerte secours (SOS)**, et récompense les citoyens les plus actifs par un **badge « Meilleur citoyen »**. Les autorités et les équipes de secours disposent d'un espace pour vérifier les signalements, publier les alertes officielles et suivre les interventions.
+FlowManage permet aux habitants de **signaler une inondation** (photo + position GPS), de **consulter une carte des zones à risque** alimentée par les données météo (SODEXAM), de **recevoir des alertes** (écrites et **vocales**), d'obtenir des **conseils** adaptés à leur situation, de déclencher une **alerte secours (SOS)**, de **signaler les « points noirs »** (caniveau bouché, ordures, pont abîmé) à nettoyer avant les pluies, et récompense les citoyens les plus actifs par un **badge « Meilleur citoyen »**. Les autorités et les équipes de secours disposent d'un espace pour vérifier les signalements, publier les alertes officielles et suivre les interventions.
+
+---
+
+## Aperçu de l'application
+
+> Captures de l'aperçu web de l'application mobile (branche `frontend-mobile`, `npm run web`), avec des données de démonstration.
+
+<p align="center">
+  <img src="docs/captures/fm-carte.jpg" width="200" alt="Carte des zones à risque">
+  <img src="docs/captures/fm-alertes.jpg" width="200" alt="Alertes avec lecture vocale">
+  <img src="docs/captures/fm-sos.jpg" width="200" alt="Alerte secours SOS">
+</p>
+<p align="center">
+  <img src="docs/captures/fm-conseils.jpg" width="200" alt="Conseils et assistant IA">
+  <img src="docs/captures/fm-profil.jpg" width="200" alt="Profil, badges et classement">
+  <img src="docs/captures/fm-bienvenue.jpg" width="200" alt="Écran de bienvenue">
+</p>
 
 ---
 
@@ -35,7 +52,7 @@ Chaque dossier contient son propre `README.md` avec l'installation et les comman
 
 Ordre conseillé pour lancer tout le projet en local :
 
-1. **backend** (port `3000`) — base Supabase + `npx prisma migrate dev` + `npm run seed`
+1. **backend** (port `3000`) — base Supabase + `npm run prisma:deploy` + `npm run seed`
 2. **ia** (port `8000`) — Ollama + `ollama create flowmanage -f Modelfile`
 3. **cartographie** (port `4000`)
 4. **mobile** — `npx expo start`, avec l'adresse IP du backend dans `.env`
