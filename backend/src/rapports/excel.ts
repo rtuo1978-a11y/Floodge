@@ -7,7 +7,7 @@ const entete = (...titres: string[]): Row =>
     value,
     fontWeight: 'bold',
     textColor: '#FFFFFF',
-    backgroundColor: '#0F2A43',
+    backgroundColor: '#123A66',
     wrap: true,
     alignVertical: 'center',
   }));
@@ -23,7 +23,7 @@ export function versExcel(r: Rapport): Promise<Buffer> {
       sheet: 'Synthèse',
       columns: largeurs(42, 18),
       data: [
-        [{ value: 'FlowManage : bilan inondations', fontWeight: 'bold', fontSize: 16, textColor: '#0F2A43' }],
+        [{ value: 'FlowManage : bilan inondations', fontWeight: 'bold', fontSize: 16, textColor: '#123A66' }],
         [`Du ${dateFr(r.periode.debut)} au ${dateFr(r.periode.fin)}, ${r.periode.commune ?? 'toutes les communes'}`],
         [`Généré le ${dateFr(r.periode.genereLe)}`],
         [],

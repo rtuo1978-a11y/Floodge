@@ -5,12 +5,12 @@
  *   autorite@flowmanage.ci, secours@flowmanage.ci, citoyen1@flowmanage.ci … citoyen3@flowmanage.ci
  */
 import 'dotenv/config';
-import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import { adaptateur } from '../src/prisma/connexion.js';
 import type { MomentConseil, NiveauRisque, Role, TypeOrganisation } from '../src/generated/prisma/enums.js';
 
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
+const prisma = new PrismaClient({ adapter: adaptateur(process.env.DATABASE_URL!) });
 
 /** Carré d'environ `demiCoteM` mètres autour d'un point (GeoJSON Polygon). */
 function carre(lat: number, lng: number, demiCoteM: number) {
@@ -69,8 +69,21 @@ const ORGANISATIONS: { nom: string; type: TypeOrganisation; commune?: string }[]
   { nom: 'Voirie et assainissement (démo)', type: 'SERVICE_TECHNIQUE' },
 ];
 
+/**
+ * Le mot de passe de démonstration est écrit dans le README, donc connu de tous.
+ * En ligne, il faut en choisir un autre : sinon n'importe qui serait administrateur.
+ */
+const MOT_DE_PASSE_PUBLIC = 'FlowManage2026!';
+function motDePasseDemo() {
+  const choisi = process.env.MOT_DE_PASSE_DEMO;
+  if (process.env.NODE_ENV === 'production' && (!choisi || choisi === MOT_DE_PASSE_PUBLIC || choisi.length < 12)) {
+    throw new Error('MOT_DE_PASSE_DEMO : en production, choisir un mot de passe de 12 caractères ou plus, différent de celui du README');
+  }
+  return choisi ?? MOT_DE_PASSE_PUBLIC;
+}
+
 async function main() {
-  const motDePasse = await bcrypt.hash('FlowManage2026!', 10);
+  const motDePasse = await bcrypt.hash(motDePasseDemo(), 10);
   const organisations: Record<string, string> = {};
   for (const o of ORGANISATIONS) {
     const { id } = await prisma.organisation.upsert({ where: { nom: o.nom }, create: { ...o, estDemo: true }, update: {} });

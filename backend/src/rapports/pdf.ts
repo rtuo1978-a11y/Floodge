@@ -4,18 +4,19 @@ import { dateFr, moisFr, nombreFr, PRIORITE, RISQUE, STATUT_CAUSE } from './libe
 import type { Rapport } from './rapports.service.js';
 
 const C = {
-  nuit: '#0F2A43',
-  eau: '#0B5FA5',
-  turquoise: '#2A9D8F',
-  encre: '#1A1A1A',
-  gris: '#4A5A6A',
-  trait: '#DCE5EC',
-  fond: '#F5F8FA',
+  marine: '#123A66',
+  ciel: '#7CCBF7',
+  eau: '#1E88D2',
+  vert: '#2E7D32',
+  encre: '#14212E',
+  gris: '#43566A',
+  trait: '#CFE8F8',
+  fond: '#F0F9FF',
   blanc: '#FFFFFF',
 };
 const NIVEAUX = {
   FAIBLE: { plein: '#2E7D32', texte: '#FFFFFF' },
-  MODERE: { plein: '#F2C200', texte: '#1A1A1A' },
+  MODERE: { plein: '#FFB454', texte: '#1A1A1A' },
   ELEVE: { plein: '#C2410C', texte: '#FFFFFF' },
   TRES_ELEVE: { plein: '#C62828', texte: '#FFFFFF' },
 } as const;
@@ -62,13 +63,13 @@ export function versPdf(r: Rapport): Promise<Buffer> {
 }
 
 const titre = (doc: Doc, texte: string, y = doc.y) => {
-  doc.font('Helvetica-Bold').fontSize(15).fillColor(C.nuit).text(texte, M, y);
+  doc.font('Helvetica-Bold').fontSize(15).fillColor(C.marine).text(texte, M, y);
   doc.moveDown(0.4);
 };
 
 function couverture(doc: Doc, r: Rapport) {
-  doc.rect(0, 0, 595.28, 118).fill(C.nuit);
-  doc.font('Helvetica-Bold').fontSize(24).fillColor(C.blanc).text('Bilan inondations', M, 36);
+  doc.rect(0, 0, 595.28, 118).fill(C.ciel);
+  doc.font('Helvetica-Bold').fontSize(24).fillColor(C.marine).text('Bilan inondations', M, 36);
   doc
     .font('Helvetica')
     .fontSize(12)
@@ -95,7 +96,7 @@ function chiffres(doc: Doc, r: Rapport) {
     doc
       .font('Helvetica-Bold')
       .fontSize(26)
-      .fillColor(C.nuit)
+      .fillColor(C.marine)
       .text(nombreFr(c.n), x + 12, y + 12, { width: l - 24 });
     doc
       .font('Helvetica-Bold')
@@ -115,7 +116,7 @@ function evolution(doc: Doc, r: Rapport) {
   titre(doc, 'Évolution par mois');
   const series = [
     { nom: 'Inondations', cle: 'inondations', couleur: C.eau },
-    { nom: 'Points noirs', cle: 'pointsNoirs', couleur: C.turquoise },
+    { nom: 'Points noirs', cle: 'pointsNoirs', couleur: C.vert },
   ] as const;
   let lx = M;
   const ly = doc.y;
@@ -188,7 +189,7 @@ function tableau(doc: Doc, cols: Colonne[], lignes: string[][]) {
   };
   const tete = () => {
     const y = doc.y;
-    doc.rect(M, y, L, 22).fill(C.nuit);
+    doc.rect(M, y, L, 22).fill(C.marine);
     doc.font('Helvetica-Bold').fontSize(10).fillColor(C.blanc);
     cellule(
       cols.map((c) => c.titre),
@@ -265,7 +266,7 @@ function carte(doc: Doc, r: Rapport) {
   }
   const y0 = doc.y;
   const H = 370;
-  doc.roundedRect(M, y0, L, H, 8).fill('#EAF0F5');
+  doc.roundedRect(M, y0, L, H, 8).fill(C.fond);
 
   // Cadrage sur les zones et les points noirs, à la même échelle en largeur et en hauteur
   const pts = [...zones.flatMap((z) => z.anneaux.flat()), ...ouverts.map((c) => [c.longitude, c.latitude])];
@@ -290,7 +291,7 @@ function carte(doc: Doc, r: Rapport) {
     doc
       .rect(px(c.longitude) - 4, py(c.latitude) - 4, 8, 8)
       .lineWidth(1.5)
-      .fillAndStroke(C.nuit, C.blanc);
+      .fillAndStroke(C.marine, C.blanc);
   zones.forEach((z, i) => {
     const a = z.anneaux[0];
     const [cx, cy] = [px(a.reduce((s, p) => s + p[0], 0) / a.length), py(a.reduce((s, p) => s + p[1], 0) / a.length)];
@@ -305,7 +306,7 @@ function carte(doc: Doc, r: Rapport) {
 
   doc.y = y0 + H + 12;
   const yl = doc.y;
-  doc.rect(M, yl, 9, 9).fill(C.nuit);
+  doc.rect(M, yl, 9, 9).fill(C.marine);
   doc
     .font('Helvetica')
     .fontSize(10)

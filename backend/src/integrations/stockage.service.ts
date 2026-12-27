@@ -31,7 +31,7 @@ export class StockageService {
     const cle = config.get<string>('SUPABASE_SERVICE_ROLE_KEY');
     this.supabase = url && cle ? createClient(url, cle) : null;
     this.bucket = config.get<string>('SUPABASE_BUCKET') ?? 'photos';
-    this.urlPublique = config.get<string>('PUBLIC_URL') ?? `http://localhost:${config.get('PORT') ?? 3000}`;
+    this.urlPublique = config.get<string>('PUBLIC_URL') ?? config.get<string>('RENDER_EXTERNAL_URL') ?? `http://localhost:${config.get('PORT') ?? 3000}`;
     if (!this.supabase) this.logger.warn('Supabase Storage non configuré : photos enregistrées dans ./uploads');
   }
 
