@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, definirJeton } from './api';
+import { api, definirJeton, ErreurApi } from './api';
 import type { Session, Utilisateur } from './types';
 
 const CLE_JETON = 'flowmanage.jeton';
@@ -35,9 +35,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           definirJeton(jeton);
           setUtilisateur(await api.moi());
         }
-      } catch {
+      } catch (e) {
         definirJeton(null);
-        await SecureStore.deleteItemAsync(CLE_JETON);
+        // Sans réseau, la session est gardée pour la prochaine ouverture
+        if (e instanceof ErreurApi && e.status === 401) await SecureStore.deleteItemAsync(CLE_JETON);
       } finally {
         setChargement(false);
       }
