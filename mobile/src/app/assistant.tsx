@@ -46,7 +46,7 @@ export default function AssistantEcran() {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: couleurs.fond }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={90}>
         <FlatList
           ref={liste}
           data={attente ? [...messages, { role: 'assistant', content: '…' } satisfies Msg] : messages}

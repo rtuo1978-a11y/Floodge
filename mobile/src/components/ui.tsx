@@ -3,10 +3,11 @@
  * Documentation (variantes, états, accessibilité) : design/design-system.md
  */
 import type { LucideIcon } from 'lucide-react-native';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
   Animated,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   RefreshControl,
@@ -83,18 +84,21 @@ export function Ecran({
   return (
     <SafeAreaView style={styles.ecran} edges={enTeteSysteme ? ['left', 'right'] : ['top', 'left', 'right']}>
       {defilable ? (
-        <ScrollView
-          contentContainerStyle={contenu}
-          keyboardShouldPersistTaps="handled"
-          refreshControl={
-            onRafraichir ? (
-              <RefreshControl refreshing={rafraichissement} onRefresh={onRafraichir} tintColor={couleurs.primaire} />
-            ) : undefined
-          }
-        >
-          {entete}
-          {children}
-        </ScrollView>
+        // Android récent ne réduit plus la fenêtre à l'ouverture du clavier : sans cela, il cache les champs du bas
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={enTeteSysteme ? 100 : 0}>
+          <ScrollView
+            contentContainerStyle={contenu}
+            keyboardShouldPersistTaps="handled"
+            refreshControl={
+              onRafraichir ? (
+                <RefreshControl refreshing={rafraichissement} onRefresh={onRafraichir} tintColor={couleurs.primaire} />
+              ) : undefined
+            }
+          >
+            {entete}
+            {children}
+          </ScrollView>
+        </KeyboardAvoidingView>
       ) : (
         <View style={[contenu, { flex: 1 }]}>
           {entete}
@@ -225,7 +229,7 @@ export function Champ({
   multiline,
   style,
   ...props
-}: TextInputProps & { libelle: string; aide?: string; erreur?: string | null; icone?: LucideIcon }) {
+}: TextInputProps & { ref?: Ref<TextInput>; libelle: string; aide?: string; erreur?: string | null; icone?: LucideIcon }) {
   const [focus, setFocus] = useState(false);
   const bordure = erreur ? couleurs.erreur : focus ? couleurs.primaire : couleurs.bordure;
   return (
