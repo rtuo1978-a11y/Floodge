@@ -1,0 +1,39 @@
+# Mise en ligne gratuite sur Render : l'API et la version web, à une seule adresse.
+# Guide : docs/deploiement.md
+services:
+  - type: web
+    name: flowmanage
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: integration
+    buildCommand: >-
+      cd backend && npm ci --include=dev && npx prisma migrate deploy && npm run seed && npm run build
+      && cd ../mobile && npm ci && EXPO_PUBLIC_API_URL=/api/v1 npx expo export --platform web --output-dir dist
+    startCommand: cd backend && node dist/main
+    healthCheckPath: /api/v1/sante
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: WEB_DIR
+        value: ../mobile/dist
+      - key: SUPABASE_BUCKET
+        value: photos
+      # Créés au hasard par Render
+      - key: JWT_SECRET
+        generateValue: true
+      - key: INTERNAL_API_KEY
+        generateValue: true
+      - key: MOT_DE_PASSE_DEMO
+        generateValue: true
+      # À coller dans Render, depuis Supabase
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
