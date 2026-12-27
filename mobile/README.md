@@ -21,6 +21,8 @@ Application des habitants, des autorités et des secours.
 | Points noirs | `src/app/points-noirs.tsx` | Bilan (traités, plastique collecté) et suivi de mes signalements |
 | Dossier | `src/app/cause/[id].tsx` | Avant / après, avancement, actions selon le rôle |
 | Gestion | `src/app/gestion-causes.tsx` | Autorité : vérifier, affecter, suivre, clôturer |
+| Mode conduite | `src/app/conduite.tsx` | Eau devant moi (distance, voix), signalement d'un geste annulable 5 s, nouveau trajet si la route est inondée |
+| Tableau de bord | `src/app/tableau-de-bord.tsx` | Mairie : chiffres, évolution, quartiers, exports **PDF et Excel** |
 | Espace partenaire | `src/app/partenaire.tsx` | Interventions reçues, preuve de traitement |
 | Conseils | `src/app/(onglets)/conseils.tsx` | Conseils avant / pendant / après (écoute vocale), conseils personnalisés par l'IA |
 | Profil | `src/app/(onglets)/profil.tsx` | Points, **prochain objectif** (barre de progression), **badges**, classement **Meilleur citoyen du mois**, mes signalements |

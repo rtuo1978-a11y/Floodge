@@ -195,3 +195,20 @@ export interface BilanCauses {
   plastiqueKg: number;
   recetteFcfa: number;
 }
+
+export interface ResumeRapport {
+  periode: { debut: string; fin: string; commune: string | null };
+  communes: string[];
+  totaux: {
+    inondations: number;
+    dangers: number;
+    alertes: number;
+    pointsNoirs: number;
+    pointsNoirsTraites: number;
+    pointsNoirsOuverts: number;
+    plastiqueKg: number;
+    recetteFcfa: number;
+  };
+  evolution: { mois: string; inondations: number; pointsNoirs: number }[];
+  quartiers: { quartier: string; commune: string | null; inondations: number; dangers: number; pointsNoirsOuverts: number }[];
+}

@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Texte } from '../components/ui';
 import { api } from '../lib/api';
 import { lire } from '../lib/voix';
-import { couleurs, espace, rayon, taille, typo } from '../theme';
+import { couleurs, espace, rayon, taille, typo, selonMode } from '../theme';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
@@ -136,40 +136,42 @@ export default function AssistantEcran() {
   );
 }
 
-const styles = StyleSheet.create({
-  rangee: { flexDirection: 'row', alignItems: 'flex-end', gap: espace.s },
-  avatarIa: { width: 32, height: 32, borderRadius: 16, backgroundColor: couleurs.primaire, alignItems: 'center', justifyContent: 'center' },
-  bulle: { maxWidth: '82%', borderRadius: rayon.l, paddingHorizontal: espace.m, paddingVertical: espace.sm },
-  bulleMoi: { backgroundColor: couleurs.primaire, borderBottomRightRadius: rayon.s / 2 },
-  bulleIa: { backgroundColor: couleurs.surface, borderWidth: 1, borderColor: couleurs.bordure, borderBottomLeftRadius: rayon.s / 2 },
-  ecouter: { flexDirection: 'row', alignItems: 'center', gap: espace.xs, marginTop: espace.s },
-  suggestion: {
-    borderWidth: 1.5,
-    borderColor: couleurs.primaireDoux,
-    backgroundColor: couleurs.surface,
-    borderRadius: rayon.rond,
-    paddingHorizontal: espace.m,
-    paddingVertical: espace.s,
-    minHeight: 44,
-    justifyContent: 'center',
-  },
-  saisie: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: espace.s,
-    padding: espace.sm,
-    backgroundColor: couleurs.surface,
-    borderTopWidth: 1,
-    borderTopColor: couleurs.bordure,
-  },
-  champ: {
-    flex: 1,
-    color: couleurs.texte,
-    backgroundColor: couleurs.surfaceAlt,
-    borderRadius: rayon.xl,
-    paddingHorizontal: espace.m,
-    paddingVertical: espace.sm,
-    maxHeight: 120,
-  },
-  envoyer: { width: taille.cible, height: taille.cible, borderRadius: taille.cible / 2, alignItems: 'center', justifyContent: 'center' },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    rangee: { flexDirection: 'row', alignItems: 'flex-end', gap: espace.s },
+    avatarIa: { width: 32, height: 32, borderRadius: 16, backgroundColor: couleurs.primaire, alignItems: 'center', justifyContent: 'center' },
+    bulle: { maxWidth: '82%', borderRadius: rayon.l, paddingHorizontal: espace.m, paddingVertical: espace.sm },
+    bulleMoi: { backgroundColor: couleurs.primaire, borderBottomRightRadius: rayon.s / 2 },
+    bulleIa: { backgroundColor: couleurs.surface, borderWidth: 1, borderColor: couleurs.bordure, borderBottomLeftRadius: rayon.s / 2 },
+    ecouter: { flexDirection: 'row', alignItems: 'center', gap: espace.xs, marginTop: espace.s },
+    suggestion: {
+      borderWidth: 1.5,
+      borderColor: couleurs.primaireDoux,
+      backgroundColor: couleurs.surface,
+      borderRadius: rayon.rond,
+      paddingHorizontal: espace.m,
+      paddingVertical: espace.s,
+      minHeight: 44,
+      justifyContent: 'center',
+    },
+    saisie: {
+      flexDirection: 'row',
+      alignItems: 'flex-end',
+      gap: espace.s,
+      padding: espace.sm,
+      backgroundColor: couleurs.surface,
+      borderTopWidth: 1,
+      borderTopColor: couleurs.bordure,
+    },
+    champ: {
+      flex: 1,
+      color: couleurs.texte,
+      backgroundColor: couleurs.surfaceAlt,
+      borderRadius: rayon.xl,
+      paddingHorizontal: espace.m,
+      paddingVertical: espace.sm,
+      maxHeight: 120,
+    },
+    envoyer: { width: taille.cible, height: taille.cible, borderRadius: taille.cible / 2, alignItems: 'center', justifyContent: 'center' },
+  }),
+);

@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
 import type { NiveauInondation } from '../lib/types';
-import { couleurs, rayon } from '../theme';
+import { couleurs, rayon, selonMode } from '../theme';
 import { useMouvementReduit } from './anim';
 
 const PERIODE = 160; // largeur d'une vague, en px : le défilement boucle sans saut
@@ -114,7 +114,9 @@ export function SceneEau({ niveau }: { niveau: NiveauInondation | null }) {
   );
 }
 
-const styles = StyleSheet.create({
-  scene: { height: HAUTEUR_SCENE, borderRadius: rayon.xl, overflow: 'hidden', backgroundColor: couleurs.primaireDoux },
-  eau: { position: 'absolute', top: 0, left: 0, right: 0, height: HAUTEUR_SCENE + 20 },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    scene: { height: HAUTEUR_SCENE, borderRadius: rayon.xl, overflow: 'hidden', backgroundColor: couleurs.primaireDoux },
+    eau: { position: 'absolute', top: 0, left: 0, right: 0, height: HAUTEUR_SCENE + 20 },
+  }),
+);

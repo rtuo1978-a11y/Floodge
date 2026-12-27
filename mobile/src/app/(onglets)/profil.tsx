@@ -28,22 +28,25 @@ import {
   EtatVide,
   LigneListe,
   PastilleNiveau,
+  Segments,
   styles as ui,
   Texte,
 } from '../../components/ui';
 import { api } from '../../lib/api';
+import { useApparence } from '../../lib/apparence';
 import { useAuth } from '../../lib/auth';
+import { haptique } from '../../lib/haptique';
 import { ilYa, NIVEAUX_INONDATION, rang, STATUTS_SIGNALEMENT } from '../../lib/format';
 import type { Classement, Signalement } from '../../lib/types';
-import { couleurs, espace, ombre, rayon } from '../../theme';
+import { couleurs, espace, ombre, rayon, selonMode } from '../../theme';
 
-const BADGES: Record<string, { icone: LucideIcon; couleur: string; fond: string }> = {
+const BADGES: Record<string, { icone: LucideIcon; couleur: string; fond: string }> = selonMode(() => ({
   SENTINELLE: { icone: Eye, couleur: couleurs.primaire, fond: couleurs.primaireDoux },
   VIGIE_QUARTIER: { icone: ShieldCheck, couleur: couleurs.succes, fond: couleurs.succesDoux },
   SOLIDAIRE: { icone: HandHeart, couleur: couleurs.risque, fond: couleurs.risqueDoux },
   GARDIEN_CANIVEAUX: { icone: Recycle, couleur: couleurs.secondaire, fond: couleurs.secondaireDoux },
   MEILLEUR_CITOYEN: { icone: Trophy, couleur: couleurs.or, fond: couleurs.orDoux },
-};
+}));
 
 const ROLES: Record<string, string> = {
   CITOYEN: 'Citoyen',
@@ -55,6 +58,7 @@ const ROLES: Record<string, string> = {
 
 export default function ProfilEcran() {
   const router = useRouter();
+  const { preference, choisir } = useApparence();
   const { utilisateur, rafraichir, deconnecter } = useAuth();
   const [classement, setClassement] = useState<Classement | null>(null);
   const [mesSignalements, setMesSignalements] = useState<Signalement[]>([]);
@@ -115,7 +119,7 @@ export default function ProfilEcran() {
       {/* Carte d'identité + statistiques */}
       <View style={[styles.identite, ombre.moyenne]}>
         <View style={styles.vague} pointerEvents="none">
-          <Vagues hauteur={70} couleur={couleurs.primaire} opacite={0.7} />
+          <Vagues hauteur={70} couleur={couleurs.herosEau} opacite={0.7} />
         </View>
         <View style={ui.ligne}>
           <Avatar nom={utilisateur.nom} taille={60} />
@@ -123,7 +127,7 @@ export default function ProfilEcran() {
             <Texte variante="titre2" couleur={couleurs.surFonce}>
               {utilisateur.nom}
             </Texte>
-            <Texte variante="petit" couleur={couleurs.primaireDoux}>
+            <Texte variante="petit" couleur={couleurs.surFonce}>
               {[utilisateur.organisation?.nom ?? ROLES[role], utilisateur.commune].filter(Boolean).join(' · ')}
             </Texte>
           </View>
@@ -138,7 +142,7 @@ export default function ProfilEcran() {
               <Texte variante="titre1" couleur={couleurs.surFonce}>
                 {s.valeur}
               </Texte>
-              <Texte variante="petit" couleur={couleurs.primaireDoux}>
+              <Texte variante="petit" couleur={couleurs.surFonce}>
                 {s.libelle}
               </Texte>
             </View>
@@ -211,7 +215,7 @@ export default function ProfilEcran() {
                 icone={LifeBuoy}
                 titre="Espace secours"
                 sousTitre="Demandes SOS en cours"
-                couleurIcone={couleurs.sos}
+                couleurIcone={couleurs.danger}
                 fondIcone={couleurs.sosDoux}
                 onPress={() => router.push('/secours')}
                 droite={<ChevronRight size={20} color={couleurs.texteSecondaire} />}
@@ -313,36 +317,52 @@ export default function ProfilEcran() {
         </Carte>
       )}
 
+      <EnTeteSection titre="Apparence" />
+      <Segments
+        options={[
+          { cle: 'auto' as const, libelle: 'Automatique' },
+          { cle: 'clair' as const, libelle: 'Clair' },
+          { cle: 'sombre' as const, libelle: 'Sombre' },
+        ]}
+        valeur={preference}
+        onChange={(p) => {
+          haptique.selection();
+          choisir(p);
+        }}
+      />
+
       <Bouton libelle="Se déconnecter" icone={LogOut} variante="fantome" onPress={deconnecter} style={{ marginTop: espace.l }} />
     </Ecran>
   );
 }
 
-const styles = StyleSheet.create({
-  identite: { backgroundColor: couleurs.primaireFonce, borderRadius: rayon.xl, padding: espace.m, overflow: 'hidden' },
-  vague: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 60 },
-  stats: {
-    flexDirection: 'row',
-    marginTop: espace.m,
-    backgroundColor: couleurs.voileClair,
-    borderRadius: rayon.l,
-    paddingVertical: espace.sm,
-  },
-  stat: { flex: 1, alignItems: 'center' },
-  grille: { flexDirection: 'row', flexWrap: 'wrap', gap: espace.sm },
-  badgeCase: { width: '48%', flexGrow: 1 },
-  iconeObjectif: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  badge: {
-    flex: 1,
-    backgroundColor: couleurs.surface,
-    borderRadius: rayon.l,
-    borderWidth: 1,
-    borderColor: couleurs.bordure,
-    padding: espace.m,
-    alignItems: 'center',
-    gap: espace.xs,
-  },
-  iconeBadge: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: espace.xs },
-  rangLigne: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, paddingHorizontal: espace.m, paddingVertical: espace.sm },
-  rang: { width: 28, alignItems: 'center' },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    identite: { backgroundColor: couleurs.heros, borderRadius: rayon.xl, padding: espace.m, overflow: 'hidden' },
+    vague: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 60 },
+    stats: {
+      flexDirection: 'row',
+      marginTop: espace.m,
+      backgroundColor: couleurs.voileClair,
+      borderRadius: rayon.l,
+      paddingVertical: espace.sm,
+    },
+    stat: { flex: 1, alignItems: 'center' },
+    grille: { flexDirection: 'row', flexWrap: 'wrap', gap: espace.sm },
+    badgeCase: { width: '48%', flexGrow: 1 },
+    iconeObjectif: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+    badge: {
+      flex: 1,
+      backgroundColor: couleurs.surface,
+      borderRadius: rayon.l,
+      borderWidth: 1,
+      borderColor: couleurs.bordure,
+      padding: espace.m,
+      alignItems: 'center',
+      gap: espace.xs,
+    },
+    iconeBadge: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: espace.xs },
+    rangLigne: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, paddingHorizontal: espace.m, paddingVertical: espace.sm },
+    rang: { width: 28, alignItems: 'center' },
+  }),
+);

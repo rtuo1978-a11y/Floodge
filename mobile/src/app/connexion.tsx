@@ -7,7 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Logo, NomMarque } from '../components/Logo';
 import { Bandeau, Bouton, Champ, Texte } from '../components/ui';
 import { useAuth } from '../lib/auth';
-import { couleurs, espace, ombre, rayon } from '../theme';
+import { couleurs, espace, ombre, rayon, selonMode } from '../theme';
 
 export default function Connexion() {
   const { connecter } = useAuth();
@@ -41,7 +41,7 @@ export default function Connexion() {
             <View style={{ marginTop: espace.m }}>
               <NomMarque taille={34} inverse />
             </View>
-            <Texte variante="corps" couleur={couleurs.primaireDoux} style={{ marginTop: espace.xs }}>
+            <Texte variante="corps" couleur={couleurs.surFonce} style={{ marginTop: espace.xs }}>
               Anticiper, alerter, protéger.
             </Texte>
           </SafeAreaView>
@@ -96,19 +96,21 @@ export default function Connexion() {
   );
 }
 
-const styles = StyleSheet.create({
-  hero: { backgroundColor: couleurs.primaire, paddingTop: espace.xl, paddingBottom: espace.xxl + espace.l, alignItems: 'center' },
-  vague: { position: 'absolute', bottom: -1, left: 0, right: 0 },
-  cadreLogo: { borderRadius: 22, borderWidth: 3, borderColor: couleurs.contourClair, padding: 2 },
-  formulaire: {
-    marginHorizontal: espace.m,
-    marginTop: -espace.xl,
-    backgroundColor: couleurs.surface,
-    borderRadius: rayon.xl,
-    padding: espace.l,
-    marginBottom: espace.xl,
-    ...ombre.moyenne,
-  },
-  separateur: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, marginVertical: espace.m },
-  trait: { flex: 1, height: 1, backgroundColor: couleurs.bordure },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    hero: { backgroundColor: couleurs.herosEau, paddingTop: espace.xl, paddingBottom: espace.xxl + espace.l, alignItems: 'center' },
+    vague: { position: 'absolute', bottom: -1, left: 0, right: 0 },
+    cadreLogo: { borderRadius: 22, borderWidth: 3, borderColor: couleurs.contourClair, padding: 2 },
+    formulaire: {
+      marginHorizontal: espace.m,
+      marginTop: -espace.xl,
+      backgroundColor: couleurs.surface,
+      borderRadius: rayon.xl,
+      padding: espace.l,
+      marginBottom: espace.xl,
+      ...ombre.moyenne,
+    },
+    separateur: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, marginVertical: espace.m },
+    trait: { flex: 1, height: 1, backgroundColor: couleurs.bordure },
+  }),
+);

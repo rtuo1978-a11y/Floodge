@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LogoComplet } from '../components/Logo';
+import { ApparenceProvider, useApparence } from '../lib/apparence';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { FileAttenteProvider } from '../lib/fileAttente';
 import { activerNotifications, useEcouteNotifications } from '../lib/notifications';
@@ -48,11 +49,13 @@ function Navigation() {
         <Stack.Screen name="(onglets)" options={{ headerShown: false }} />
         <Stack.Screen name="sos" options={{ title: 'Alerte secours', presentation: 'modal' }} />
         <Stack.Screen name="signalement/[id]" options={{ title: 'Signalement' }} />
+        <Stack.Screen name="conduite" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
         <Stack.Screen name="points-noirs" options={{ title: 'Points noirs' }} />
         <Stack.Screen name="cause/[id]" options={{ title: 'Point noir' }} />
         <Stack.Screen name="assistant" options={{ title: 'Assistant FlowManage' }} />
         <Stack.Protected guard={role === 'AUTORITE' || role === 'ADMIN'}>
           <Stack.Screen name="autorite" options={{ title: 'Espace autorités' }} />
+          <Stack.Screen name="tableau-de-bord" options={{ title: 'Tableau de bord' }} />
           <Stack.Screen name="gestion-causes" options={{ title: 'Gérer les points noirs' }} />
         </Stack.Protected>
         <Stack.Protected guard={!!utilisateur?.organisation}>
@@ -73,6 +76,10 @@ function Navigation() {
   );
 }
 
+function BarreEtat() {
+  return <StatusBar style={useApparence().mode === 'sombre' ? 'light' : 'dark'} />;
+}
+
 export default function RootLayout() {
   const [policesChargees] = useFonts({
     Lexend_600SemiBold,
@@ -85,8 +92,10 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <FileAttenteProvider>
-          <StatusBar style="dark" />
-          {policesChargees ? <Navigation /> : <Chargement />}
+          <ApparenceProvider>
+            <BarreEtat />
+            {policesChargees ? <Navigation /> : <Chargement />}
+          </ApparenceProvider>
         </FileAttenteProvider>
       </AuthProvider>
     </SafeAreaProvider>

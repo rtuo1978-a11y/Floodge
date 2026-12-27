@@ -8,7 +8,7 @@ import { LogoComplet } from '../components/Logo';
 import { Bouton, Texte } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { haptique } from '../lib/haptique';
-import { couleurs, espace, ombre, rayon } from '../theme';
+import { couleurs, espace, ombre, rayon, selonMode } from '../theme';
 
 interface Page {
   icone: LucideIcon;
@@ -19,7 +19,7 @@ interface Page {
   texte: string;
 }
 
-const PAGES: Page[] = [
+const lesPages = (): Page[] => [
   {
     icone: Map,
     secondaire: Bell,
@@ -40,7 +40,7 @@ const PAGES: Page[] = [
   {
     icone: Siren,
     secondaire: Volume2,
-    couleur: couleurs.sos,
+    couleur: couleurs.danger,
     fond: couleurs.sosDoux,
     titre: 'Alerté à temps, secouru vite',
     texte: 'Les alertes sont lues à voix haute. En cas de danger, le bouton SOS envoie votre position aux équipes de secours.',
@@ -49,6 +49,7 @@ const PAGES: Page[] = [
 
 export default function Bienvenue() {
   const { terminerBienvenue } = useAuth();
+  const PAGES = lesPages();
   const { width } = useWindowDimensions();
   const defilement = useRef(new Animated.Value(0)).current;
   const liste = useRef<ScrollViewInstance>(null);
@@ -94,7 +95,7 @@ export default function Bienvenue() {
               <Rebond actif={page === i}>
                 <View style={[styles.cercle, { backgroundColor: p.fond }]}>
                   <View style={[styles.disque, { backgroundColor: p.couleur }, ombre.forte]}>
-                    <p.icone size={56} color={couleurs.surFonce} strokeWidth={2} />
+                    <p.icone size={56} color={couleurs.surAplat} strokeWidth={2} />
                   </View>
                   <View style={[styles.satellite, ombre.moyenne]}>
                     <p.secondaire size={24} color={p.couleur} />
@@ -146,35 +147,37 @@ export default function Bienvenue() {
   );
 }
 
-const styles = StyleSheet.create({
-  ecran: { flex: 1, backgroundColor: couleurs.fond },
-  haut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: espace.m, paddingTop: espace.s },
-  passer: { minHeight: 44, justifyContent: 'center', paddingHorizontal: espace.s },
-  page: { paddingHorizontal: espace.l, justifyContent: 'center' },
-  illustration: { height: 320, alignItems: 'center', justifyContent: 'flex-start', paddingTop: espace.m, marginBottom: espace.l },
-  vagues: { position: 'absolute', bottom: 0, left: -espace.l },
-  cercle: { width: 220, height: 220, borderRadius: 110, alignItems: 'center', justifyContent: 'center' },
-  disque: {
-    width: 128,
-    height: 128,
-    borderRadius: 64,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 6,
-    borderColor: couleurs.surface,
-  },
-  satellite: {
-    position: 'absolute',
-    right: 18,
-    top: 26,
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: couleurs.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bas: { paddingHorizontal: espace.m, paddingBottom: espace.m, gap: espace.m },
-  points: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: espace.s, minHeight: 24 },
-  point: { height: 8, borderRadius: rayon.rond, backgroundColor: couleurs.primaire },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    ecran: { flex: 1, backgroundColor: couleurs.fond },
+    haut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: espace.m, paddingTop: espace.s },
+    passer: { minHeight: 44, justifyContent: 'center', paddingHorizontal: espace.s },
+    page: { paddingHorizontal: espace.l, justifyContent: 'center' },
+    illustration: { height: 320, alignItems: 'center', justifyContent: 'flex-start', paddingTop: espace.m, marginBottom: espace.l },
+    vagues: { position: 'absolute', bottom: 0, left: -espace.l },
+    cercle: { width: 220, height: 220, borderRadius: 110, alignItems: 'center', justifyContent: 'center' },
+    disque: {
+      width: 128,
+      height: 128,
+      borderRadius: 64,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 6,
+      borderColor: couleurs.surface,
+    },
+    satellite: {
+      position: 'absolute',
+      right: 18,
+      top: 26,
+      width: 52,
+      height: 52,
+      borderRadius: 26,
+      backgroundColor: couleurs.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    bas: { paddingHorizontal: espace.m, paddingBottom: espace.m, gap: espace.m },
+    points: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: espace.s, minHeight: 24 },
+    point: { height: 8, borderRadius: rayon.rond, backgroundColor: couleurs.primaire },
+  }),
+);

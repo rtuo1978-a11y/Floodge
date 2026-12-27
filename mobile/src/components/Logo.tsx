@@ -51,7 +51,7 @@ export function NomMarque({ taille = 28, inverse = false }: { taille?: number; i
       couleur={inverse ? couleurs.surFonce : couleurs.primaire}
     >
       Flow
-      <Texte variante="affiche" style={{ fontSize: taille, letterSpacing: -taille * 0.03 }} couleur={inverse ? '#BAE6FD' : couleurs.texte}>
+      <Texte variante="affiche" style={{ fontSize: taille, letterSpacing: -taille * 0.03 }} couleur={inverse ? '#BAE6FD' : couleurs.titre}>
         Manage
       </Texte>
     </Texte>
@@ -80,7 +80,7 @@ export function LogoComplet({
       <View style={{ alignItems: vertical ? 'center' : 'flex-start' }}>
         <NomMarque taille={vertical ? taille * 0.5 : taille * 0.62} inverse={inverse} />
         {signature ? (
-          <Texte variante="petit" couleur={inverse ? couleurs.primaireDoux : couleurs.texteSecondaire} style={{ marginTop: espace.xxs }}>
+          <Texte variante="petit" couleur={inverse ? couleurs.surFonce : couleurs.texteSecondaire} style={{ marginTop: espace.xxs }}>
             Anticiper, alerter, protéger.
           </Texte>
         ) : null}

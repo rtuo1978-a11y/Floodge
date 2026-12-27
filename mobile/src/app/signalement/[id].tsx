@@ -7,7 +7,7 @@ import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { ilYa, NIVEAUX_INONDATION, NIVEAUX_RISQUE, STATUTS_SIGNALEMENT } from '../../lib/format';
 import type { Signalement } from '../../lib/types';
-import { couleurs, espace, rayon } from '../../theme';
+import { couleurs, espace, rayon, selonMode } from '../../theme';
 
 function Info({ icone: Icone, texte }: { icone: typeof MapPin; texte: string }) {
   return (
@@ -158,6 +158,8 @@ export default function SignalementEcran() {
   );
 }
 
-const styles = StyleSheet.create({
-  photo: { width: '100%', height: 220, borderRadius: rayon.m, marginBottom: espace.sm },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    photo: { width: '100%', height: 220, borderRadius: rayon.m, marginBottom: espace.sm },
+  }),
+);

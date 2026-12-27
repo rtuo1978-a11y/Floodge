@@ -124,8 +124,17 @@ Sur la carte, l'eau est un **rond** de couleur, un point noir est un **carré bl
 
 Toutes les animations passent par `useMouvementReduit()` : avec « Réduire les animations », l'état final s'affiche directement.
 
+## Mode sombre
+
+- Suit le réglage du téléphone, ou se choisit dans Profil, *Apparence* (`src/lib/apparence.tsx`). Fond `#0B1B2B` de la charte, contraste minimal mesuré : 5,2:1.
+- Une constante qui utilise `couleurs` en dehors d'un composant doit passer par `selonMode(() => ...)`, sinon elle garde les couleurs du jour.
+- `surFonce` : texte sur un bloc bleu, une photo ou le SOS (toujours blanc). `surAplat` : texte sur un aplat de niveau ou de statut (devient sombre la nuit).
+
+## Mode conduite
+
+Une information et un geste : l'écran entier prend la couleur du niveau, le bouton « Eau ici » fait 200 px de haut, tout est annoncé à voix haute. Couleurs fixes, sombres de jour comme de nuit. Sans données à jour, l'écran ne dit jamais que la route est libre.
+
 ## Suite
 
-- **Mode sombre** : les jetons sémantiques sont prêts ; il reste à définir la palette sombre et à tester les contrastes séparément.
 - **Taille de texte du système** : vérifier les écrans avec la plus grande taille de police Android/iOS.
 - **Figma** : reporter ces jetons dans une bibliothèque Figma (styles de couleur et de texte du même nom) pour que maquettes et code restent alignés.
