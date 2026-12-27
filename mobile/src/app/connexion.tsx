@@ -39,9 +39,9 @@ export default function Connexion() {
               <Logo taille={76} />
             </View>
             <View style={{ marginTop: espace.m }}>
-              <NomMarque taille={34} inverse />
+              <NomMarque taille={34} />
             </View>
-            <Texte variante="corps" couleur={couleurs.surFonce} style={{ marginTop: espace.xs }}>
+            <Texte variante="corps" couleur={couleurs.surHeros} style={{ marginTop: espace.xs }}>
               Anticiper, alerter, protéger.
             </Texte>
           </SafeAreaView>
@@ -98,7 +98,7 @@ export default function Connexion() {
 
 const styles = selonMode(() =>
   StyleSheet.create({
-    hero: { backgroundColor: couleurs.herosEau, paddingTop: espace.xl, paddingBottom: espace.xxl + espace.l, alignItems: 'center' },
+    hero: { backgroundColor: couleurs.heros, paddingTop: espace.xl, paddingBottom: espace.xxl + espace.l, alignItems: 'center' },
     vague: { position: 'absolute', bottom: -1, left: 0, right: 0 },
     cadreLogo: { borderRadius: 22, borderWidth: 3, borderColor: couleurs.contourClair, padding: 2 },
     formulaire: {

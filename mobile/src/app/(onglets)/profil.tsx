@@ -119,15 +119,15 @@ export default function ProfilEcran() {
       {/* Carte d'identité + statistiques */}
       <View style={[styles.identite, ombre.moyenne]}>
         <View style={styles.vague} pointerEvents="none">
-          <Vagues hauteur={70} couleur={couleurs.herosEau} opacite={0.7} />
+          <Vagues hauteur={70} couleur={couleurs.herosVague} opacite={0.7} />
         </View>
         <View style={ui.ligne}>
           <Avatar nom={utilisateur.nom} taille={60} />
           <View style={{ flex: 1 }}>
-            <Texte variante="titre2" couleur={couleurs.surFonce}>
+            <Texte variante="titre2" couleur={couleurs.surHeros}>
               {utilisateur.nom}
             </Texte>
-            <Texte variante="petit" couleur={couleurs.surFonce}>
+            <Texte variante="petit" couleur={couleurs.surHeros}>
               {[utilisateur.organisation?.nom ?? ROLES[role], utilisateur.commune].filter(Boolean).join(' · ')}
             </Texte>
           </View>
@@ -139,10 +139,10 @@ export default function ProfilEcran() {
             { valeur: String(mesSignalements.length), libelle: 'signalements' },
           ].map((s) => (
             <View key={s.libelle} style={styles.stat}>
-              <Texte variante="titre1" couleur={couleurs.surFonce}>
+              <Texte variante="titre1" couleur={couleurs.surHeros}>
                 {s.valeur}
               </Texte>
-              <Texte variante="petit" couleur={couleurs.surFonce}>
+              <Texte variante="petit" couleur={couleurs.surHeros}>
                 {s.libelle}
               </Texte>
             </View>
@@ -343,7 +343,7 @@ const styles = selonMode(() =>
     stats: {
       flexDirection: 'row',
       marginTop: espace.m,
-      backgroundColor: couleurs.voileClair,
+      backgroundColor: couleurs.herosVoile,
       borderRadius: rayon.l,
       paddingVertical: espace.sm,
     },

@@ -20,7 +20,7 @@ import { espace, rayon } from '../theme';
 /** Toujours sombre et très contrasté, de jour comme de nuit : on ne regarde l'écran qu'une seconde. */
 const C = {
   fond: '#0B1B2B', texte: '#FFFFFF', discret: '#C3D2DF', bouton: '#1B344B',
-  libre: '#2E7D32', jaune: '#F2C200', orange: '#C2410C', rouge: '#C62828', action: '#7CBBF0', encre: '#0B1B2B',
+  libre: '#2E7D32', orangeClair: '#FFB454', orange: '#C2410C', rouge: '#C62828', action: '#7CBBF0', encre: '#0B1B2B',
 };
 const ACTUALISER_MS = 45_000;
 const ANNULER_S = 5;
@@ -209,7 +209,7 @@ export default function ConduiteEcran() {
     if (!ici || donnees === 'chargement') return { fond: C.bouton, texte: C.texte, icone: Route, gros: 'Un instant', petit: 'Recherche de votre position' };
     if (devant) {
       const niveau = devant.signalement.niveau;
-      const fond = niveau === 'ELEVE' ? C.rouge : niveau === 'MODERE' ? C.orange : C.jaune;
+      const fond = niveau === 'ELEVE' ? C.rouge : niveau === 'MODERE' ? C.orange : C.orangeClair;
       return {
         fond, texte: niveau === 'FAIBLE' ? C.encre : C.texte,
         icone: niveau === 'ELEVE' ? TriangleExclamationPoint : WavesHorizontal,

@@ -93,23 +93,23 @@ function Bilan({ bilan }: { bilan: BilanCauses | null }) {
       }
     >
       <View style={styles.vague} pointerEvents="none">
-        <Vagues hauteur={90} couleur={couleurs.herosEau} opacite={0.65} dureeMs={7000} sens={-1} />
+        <Vagues hauteur={90} couleur={couleurs.herosVague} opacite={0.6} dureeMs={7000} sens={-1} />
         <View style={[StyleSheet.absoluteFill, { top: 22 }]}>
-          <Vagues hauteur={70} couleur={couleurs.herosTurquoise} opacite={0.75} />
+          <Vagues hauteur={70} couleur={couleurs.herosVague} opacite={0.75} />
         </View>
       </View>
       <View style={styles.chiffre}>
-        <Texte variante="affiche" couleur={couleurs.surFonce} style={{ fontSize: 56, lineHeight: 64 }}>
+        <Texte variante="affiche" couleur={couleurs.surHeros} style={{ fontSize: 56, lineHeight: 64 }}>
           {nombre(traites)}
         </Texte>
-        <Texte variante="corps" couleur={couleurs.surFonce} style={{ flex: 1, paddingBottom: espace.s }}>
+        <Texte variante="corps" couleur={couleurs.surHeros} style={{ flex: 1, paddingBottom: espace.s }}>
           {total ? `point${bilan!.traites > 1 ? 's' : ''} noir${bilan!.traites > 1 ? 's' : ''} traité${bilan!.traites > 1 ? 's' : ''} sur ${total}` : 'point noir traité'}
         </Texte>
       </View>
-      <BarreProgression valeur={total ? bilan!.traites / total : 0} couleur={couleurs.surFonce} fond={couleurs.voileClairFort} />
+      <BarreProgression valeur={total ? bilan!.traites / total : 0} couleur={couleurs.surHeros} fond={couleurs.herosVoile} />
       <View style={styles.plastique}>
-        <Recycle size={22} color={couleurs.surFonce} />
-        <Texte variante="corpsGras" couleur={couleurs.surFonce} style={{ flex: 1 }}>
+        <Recycle size={22} color={couleurs.surHeros} />
+        <Texte variante="corpsGras" couleur={couleurs.surHeros} style={{ flex: 1 }}>
           {nombre(kg)} kg de plastique retirés et triés
         </Texte>
       </View>

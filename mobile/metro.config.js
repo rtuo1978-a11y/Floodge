@@ -1,4 +1,4 @@
-// Aperçu web (npm run web) : remplace les modules qui n'existent que sur téléphone
+// Version web : remplace les modules qui n'existent que sur téléphone
 const { getDefaultConfig } = require('expo/metro-config');
 const path = require('path');
 const config = getDefaultConfig(__dirname);

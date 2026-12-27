@@ -8,86 +8,83 @@
  * Contrastes vérifiés (WCAG AA, texte normal ≥ 4,5:1) : voir design/design-system.md.
  */
 
-// ---------- Couleurs de base (charte « Personas, affordance et couleurs ») ----------
+// ---------- Couleurs de base ----------
+// Blanc et bleu ciel dominent ; bleu marine, vert, orange et rouge servent aux actions et aux niveaux.
 const palette = {
-  // marque
-  nuit: '#0F2A43',
-  eau: '#0B5FA5',
-  eauPresse: '#094D87',
-  eauPresseDoux: '#CFE3F4',
-  eau100: '#E3EFF9',
-  eau50: '#F1F7FC',
-  turquoise: '#1B7F79',
-  turquoiseTexte: '#14655F', // turquoise assombri : le #1B7F79 n'atteint pas 4,5:1 sur fond clair
-  turquoise50: '#E3F3F2',
-  // niveaux d'alerte
+  blanc: '#FFFFFF',
+  // bleu ciel : grands blocs, fonds, bordures
+  ciel: '#7CCBF7',
+  cielVif: '#4DB2EE',
+  ciel200: '#BFE4FA',
+  ciel100: '#DDF1FD',
+  ciel50: '#F0F9FF',
+  // bleu marine : titres, boutons, liens
+  marine: '#123A66',
+  marinePresse: '#0B2A4C',
+  // niveaux et retours
   vert: '#2E7D32',
-  vert50: '#EDF7EE',
-  jaune: '#F2C200',
-  jauneTexte: '#7A5C00', // le jaune pur est illisible en texte
-  jaune50: '#FFF6D6',
+  vert50: '#EAF6EB',
+  orangeClair: '#FFB454',
+  orangeTexte: '#8A4B00', // l'orange clair est illisible en texte
+  orange25: '#FFF4E2',
   orange: '#C2410C',
-  orange50: '#FFF1EA',
+  orange50: '#FFEDE3',
   rouge: '#C62828',
   rougePresse: '#A31F1F',
   rouge50: '#FDECEC',
   rouge100: '#FBDADA',
-  bordeaux: '#8E1B1B',
-  violet: '#6A1B9A',
-  violet50: '#F3E8F9',
-  // neutres
-  fond: '#F5F8FA',
-  gris100: '#EAF0F5',
-  gris200: '#DCE5EC',
-  gris300: '#BECCD8',
-  gris500: '#5B6B7B',
-  gris600: '#4A5A6A',
-  encre: '#1A1A1A',
-  blanc: '#FFFFFF',
+  // textes
+  gris500: '#56687A',
+  gris600: '#43566A',
+  encre: '#14212E',
 };
 
 // ---------- Couleurs sémantiques (à utiliser dans les écrans) ----------
 const clair = {
-  // marque : bleu = « je peux agir et je peux faire confiance »
-  primaire: palette.eau,
-  primaireFonce: palette.nuit,
-  primairePresse: palette.eauPresse,
-  primaireDoux: palette.eau100,
-  primaireTresDoux: palette.eau50,
-  secondairePresse: palette.eauPresseDoux,
+  // actions : bleu marine
+  primaire: palette.marine,
+  primaireFonce: palette.marine,
+  primairePresse: palette.marinePresse,
+  primaireDoux: palette.ciel100,
+  primaireTresDoux: palette.ciel50,
+  secondairePresse: palette.ciel200,
   surPrimaire: palette.blanc,
-  // grands blocs colorés avec du texte blanc, de jour comme de nuit
-  heros: palette.nuit,
-  herosEau: palette.eau,
-  herosTurquoise: palette.turquoise,
+  // grands blocs bleu ciel, avec du texte marine
+  heros: palette.ciel,
+  surHeros: palette.marinePresse,
+  herosVague: palette.cielVif,
+  herosVoile: 'rgba(255, 255, 255, 0.42)',
+  // bloc marine, pour le second choix d'un écran
+  marine: palette.marine,
+  marineVague: '#1F5C99',
   // marqueur de point noir sur la carte
-  pointNoir: palette.nuit,
+  pointNoir: palette.marine,
   surPointNoir: palette.blanc,
-  // éléments secondaires, prévention et recyclage
-  secondaire: palette.turquoiseTexte,
-  secondairePlein: palette.turquoise,
-  secondaireDoux: palette.turquoise50,
-  // voiles blancs posés sur un fond bleu ou rouge (statistiques, icônes)
+  // prévention et recyclage : vert
+  secondaire: palette.vert,
+  secondairePlein: palette.vert,
+  secondaireDoux: palette.vert50,
+  // voiles blancs posés sur le marine ou le rouge
   voileClair: 'rgba(255, 255, 255, 0.12)',
   voileClairFort: 'rgba(255, 255, 255, 0.18)',
-  contourClair: 'rgba(255, 255, 255, 0.35)',
+  contourClair: 'rgba(255, 255, 255, 0.7)',
 
   // récompenses (badges, podium)
-  or: '#8A6100',
-  orDoux: palette.jaune50,
+  or: palette.orangeTexte,
+  orDoux: palette.orange25,
   argent: palette.gris600,
-  bronze: '#9A3412',
+  bronze: palette.orange,
 
-  // surfaces
-  fond: palette.fond,
+  // surfaces : blanc, relevé de bleu ciel
+  fond: '#E9F6FE',
   surface: palette.blanc,
-  surfaceAlt: palette.gris100,
+  surfaceAlt: palette.ciel100,
   segmentActif: palette.blanc,
-  bordure: palette.gris200,
-  bordureForte: palette.gris300,
+  bordure: '#CFE8F8',
+  bordureForte: '#93C6E6',
 
   // texte
-  titre: palette.nuit,
+  titre: palette.marine,
   texte: palette.encre,
   texteSecondaire: palette.gris600,
   texteDesactive: palette.gris500,
@@ -106,62 +103,61 @@ const clair = {
   sosPresse: palette.rougePresse,
   sosDoux: palette.rouge100,
 
-  // niveaux de danger : vert → jaune → orange → rouge, toujours avec une icône et un mot
-  info: palette.eau,
-  infoDoux: palette.eau100,
+  // niveaux : vert → orange clair → orange → rouge, toujours avec une icône et un mot
+  info: palette.marine,
+  infoDoux: palette.ciel100,
   sure: palette.vert,
   sureDoux: palette.vert50,
-  vigilance: palette.jauneTexte,
-  vigilancePlein: palette.jaune,
-  vigilanceDoux: palette.jaune50,
+  vigilance: palette.orangeTexte,
+  vigilancePlein: palette.orangeClair,
+  vigilanceDoux: palette.orange25,
   surVigilance: palette.encre,
   risque: palette.orange,
   risqueDoux: palette.orange50,
   danger: palette.rouge,
   dangerDoux: palette.rouge50,
 
-  // violet : intervention en cours, dans l'espace secours seulement
-  intervention: palette.violet,
-  interventionDoux: palette.violet50,
-
   // graphiques : deux séries distinguables par les daltoniens
-  serieEau: '#0B5FA5',
-  serieCauses: '#2A9D8F',
+  serieEau: '#1E88D2',
+  serieCauses: palette.vert,
 
   // eau dessinée (illustrations)
-  eauClaire: '#5BA7DE',
-  eauProfonde: '#1F78BF',
+  eauClaire: palette.cielVif,
+  eauProfonde: '#2A93DD',
 
-  voile: 'rgba(15, 42, 67, 0.5)',
+  voile: 'rgba(11, 42, 76, 0.55)',
 };
 
 export type Couleurs = typeof clair;
 
 /**
- * Version de nuit (fond #0B1B2B de la charte). Les couleurs de texte sont éclaircies pour garder
- * au moins 4,5:1 ; les niveaux restent vert, jaune, orange, rouge.
+ * Version de nuit. Les couleurs de texte sont éclaircies pour garder
+ * au moins 4,5:1 ; les niveaux restent vert, orange clair, orange, rouge.
  */
 const nuit: Couleurs = {
   ...clair,
-  primaire: '#7CBBF0',
+  primaire: '#8FD0F8',
   primaireFonce: '#D3E8FA',
   primairePresse: '#A3D0F5',
   primaireDoux: '#17395A',
   primaireTresDoux: '#132F4A',
   secondairePresse: '#1F4A73',
   surPrimaire: '#0B1B2B',
-  heros: '#12385A',
-  herosEau: '#0B4F8A',
-  herosTurquoise: '#14655F',
+  heros: '#134A78',
+  surHeros: '#FFFFFF',
+  herosVague: '#1C6CA8',
+  herosVoile: 'rgba(255, 255, 255, 0.1)',
+  marine: '#17395A',
+  marineVague: '#235A8C',
   pointNoir: '#E3EDF5',
   surPointNoir: '#0F2A43',
-  secondaire: '#74D0C8',
-  secondairePlein: '#2FA39B',
-  secondaireDoux: '#123F40',
-  or: '#F0C75E',
-  orDoux: '#3B3212',
+  secondaire: '#86D08B',
+  secondairePlein: '#4CA653',
+  secondaireDoux: '#17392A',
+  or: '#FFD9A3',
+  orDoux: '#3D2D16',
   argent: '#C3CFDA',
-  bronze: '#E9A27A',
+  bronze: '#FF9D66',
   fond: '#0B1B2B',
   surface: '#13283C',
   surfaceAlt: '#1B344B',
@@ -178,20 +174,18 @@ const nuit: Couleurs = {
   erreur: '#FF9C96',
   erreurDoux: '#47202A',
   sosDoux: '#47202A',
-  info: '#7CBBF0',
+  info: '#8FD0F8',
   infoDoux: '#17395A',
   sure: '#86D08B',
   sureDoux: '#17392A',
-  vigilance: '#F5D34D',
-  vigilanceDoux: '#3B3212',
-  risque: '#FFAC80',
+  vigilance: '#FFD9A3',
+  vigilanceDoux: '#3D2D16',
+  risque: '#FF9D66',
   risqueDoux: '#46291D',
   danger: '#FF9C96',
   dangerDoux: '#47202A',
-  intervention: '#D6A9EE',
-  interventionDoux: '#38234A',
-  serieEau: '#3B82D0',
-  serieCauses: '#32B0A0',
+  serieEau: '#4C9BE0',
+  serieCauses: '#3F9B46',
   voile: 'rgba(5, 14, 24, 0.65)',
 };
 

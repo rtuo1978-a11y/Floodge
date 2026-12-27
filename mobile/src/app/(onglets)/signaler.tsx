@@ -180,8 +180,9 @@ export default function SignalerEcran() {
             titre="L'eau monte"
             texte="Une rue, une cour ou une maison est inondée maintenant."
             icone={WavesHorizontal}
-            fond={couleurs.herosEau}
-            vague={couleurs.eauProfonde}
+            fond={couleurs.heros}
+            sur={couleurs.surHeros}
+            vague={couleurs.herosVague}
             onPress={() => choisir('inondation')}
           />
         </Apparition>
@@ -190,8 +191,9 @@ export default function SignalerEcran() {
             titre="Un point noir"
             texte="Caniveau bouché, ordures, pont abîmé : ce qui causera la prochaine inondation."
             icone={Construction}
-            fond={couleurs.heros}
-            vague={couleurs.herosTurquoise}
+            fond={couleurs.marine}
+            sur={couleurs.surFonce}
+            vague={couleurs.marineVague}
             onPress={() => choisir('cause')}
           />
         </Apparition>
@@ -416,7 +418,7 @@ function Titre({ texte, aide }: { texte: string; aide?: string }) {
   );
 }
 
-function Tuile(p: { titre: string; texte: string; icone: LucideIcon; fond: string; vague: string; onPress: () => void }) {
+function Tuile(p: { titre: string; texte: string; icone: LucideIcon; fond: string; sur: string; vague: string; onPress: () => void }) {
   return (
     <Pressable
       onPress={p.onPress}
@@ -428,13 +430,13 @@ function Tuile(p: { titre: string; texte: string; icone: LucideIcon; fond: strin
         <Vagues hauteur={64} couleur={p.vague} opacite={0.55} />
       </View>
       <View style={styles.iconeTuile}>
-        <p.icone size={32} color={couleurs.surFonce} strokeWidth={2.2} />
+        <p.icone size={32} color={p.sur} strokeWidth={2.2} />
       </View>
       <View style={{ flex: 1 }}>
-        <Texte variante="titre1" couleur={couleurs.surFonce}>
+        <Texte variante="titre1" couleur={p.sur}>
           {p.titre}
         </Texte>
-        <Texte variante="corps" couleur={couleurs.surFonce}>
+        <Texte variante="corps" couleur={p.sur}>
           {p.texte}
         </Texte>
       </View>
