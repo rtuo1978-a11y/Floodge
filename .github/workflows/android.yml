@@ -1,4 +1,5 @@
 # Fabrique l'application Android (APK) à chaque changement de mobile/ sur integration.
+# Une étiquette v… (ex. v0.1.0) publie en plus l'APK sur la page Releases, si l'essai réussit.
 # Résultat : onglet Actions → dernière exécution → Artifacts → FlowManage-android.
 name: Application Android
 
@@ -6,6 +7,7 @@ on:
   push:
     branches: [integration]
     paths: ['mobile/**', '.github/workflows/android.yml']
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -108,3 +110,31 @@ jobs:
           name: captures-demarrage
           path: mobile/captures
           if-no-files-found: ignore
+
+  publier:
+    name: Publier le téléchargement
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [apk, demarrage]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: FlowManage-android
+      - name: Créer la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<'FIN'
+          Application Android FlowManage, version de démonstration (projet étudiant).
+
+          1. Télécharger `FlowManage.apk` sur le téléphone.
+          2. L'ouvrir et accepter l'installation. Android affiche un avertissement, car l'application ne vient pas du Play Store.
+
+          Les zones à risque affichées sont des données de démonstration. En cas d'urgence réelle, appeler le 180.
+
+          Sur iPhone : ouvrir https://flowmanage-11ro.onrender.com dans Safari, puis Partager → Sur l'écran d'accueil.
+          FIN
+          gh release create "$GITHUB_REF_NAME" FlowManage.apk --verify-tag --title "FlowManage $GITHUB_REF_NAME" --notes-file notes.md

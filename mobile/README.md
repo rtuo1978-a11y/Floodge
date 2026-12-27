@@ -77,6 +77,10 @@ Mise en ligne gratuite : `docs/deploiement.md` (branche `integration`).
 
 ## Application Android (APK)
 
+Téléchargement direct : https://github.com/rtuo1978-a11y/Floodge/releases/latest/download/FlowManage.apk
+
+Publier une nouvelle version : augmenter `version` dans `app.json`, puis `git tag v0.2.0 && git push origin v0.2.0` depuis `integration`.
+
 GitHub la fabrique tout seul à chaque changement de `mobile/` sur `integration` (`.github/workflows/android.yml`), sans compte Expo.
 
 1. GitHub → onglet **Actions** → dernière exécution d'**Application Android** (être connecté à GitHub).
@@ -84,6 +88,10 @@ GitHub la fabrique tout seul à chaque changement de `mobile/` sur `integration`
 3. Envoyer `FlowManage.apk` sur le téléphone, l'ouvrir et accepter l'installation depuis cette source.
 
 L'APK est signé avec la clé de test d'Android : bon pour une démonstration, pas pour le Play Store. Les notifications téléphone verrouillé demandent en plus Firebase (voir plus haut).
+
+## iPhone
+
+Un APK ne s'installe pas sur iPhone. Ouvrir le site dans **Safari** → **Partager** → **Sur l'écran d'accueil** : l'icône FlowManage ouvre l'application en plein écran. Une version App Store ou TestFlight demande un compte Apple Developer payant.
 
 ## Carte
 
