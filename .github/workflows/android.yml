@@ -1,0 +1,105 @@
+# Fabrique l'application Android (APK) à chaque changement de mobile/ sur integration.
+# Résultat : onglet Actions → dernière exécution → Artifacts → FlowManage-android.
+name: Application Android
+
+on:
+  push:
+    branches: [integration]
+    paths: ['mobile/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Adresse publique du serveur, aucun secret ici
+  EXPO_PUBLIC_API_URL: https://flowmanage-11ro.onrender.com/api/v1
+  CI: '1'
+
+jobs:
+  apk:
+    name: Fabriquer l'APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx expo prebuild --platform android --no-install
+      - name: Compiler
+        run: |
+          cd android
+          chmod +x gradlew
+          set -o pipefail
+          if ! ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" 2>&1 | tee /tmp/gradle.log; then
+            grep -A12 "What went wrong" /tmp/gradle.log | head -40 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' | sed 's/^/::error::/'
+            echo
+            exit 1
+          fi
+      - run: |
+          cp android/app/build/outputs/apk/release/app-release.apk FlowManage.apk
+          echo "::notice::APK de $(du -h FlowManage.apk | cut -f1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlowManage-android
+          path: mobile/FlowManage.apk
+          retention-days: 90
+
+  demarrage:
+    name: Vérifier qu'elle démarre
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g"
+      - name: Autoriser l'accélération de l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          disable-animations: true
+          working-directory: mobile
+          script: bash scripts/tester-demarrage.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-demarrage
+          path: mobile/captures
+          if-no-files-found: ignore

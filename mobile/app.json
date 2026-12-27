@@ -46,7 +46,8 @@
         "expo-image-picker",
         {
           "cameraPermission": "FlowManage utilise l'appareil photo pour joindre une photo à vos signalements.",
-          "photosPermission": "FlowManage accède à vos photos pour les joindre à vos signalements."
+          "photosPermission": "FlowManage accède à vos photos pour les joindre à vos signalements.",
+          "microphonePermission": false
         }
       ],
       [
