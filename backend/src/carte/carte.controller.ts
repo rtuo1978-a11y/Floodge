@@ -22,6 +22,7 @@ import {
 import { Interne, Public } from '../common/decorators.js';
 import { NiveauRisque } from '../generated/prisma/enums.js';
 import { CarteClient } from '../integrations/carte.client.js';
+import { PluieService } from '../meteo/pluie.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SignalementsService } from '../signalements/signalements.service.js';
 
@@ -48,7 +49,11 @@ class ZoneImportDto {
 }
 
 class ImportZonesDto {
-  @IsArray() @ArrayMaxSize(2000) @ValidateNested({ each: true }) @Type(() => ZoneImportDto) zones: ZoneImportDto[];
+  @IsArray()
+  @ArrayMaxSize(2000)
+  @ValidateNested({ each: true })
+  @Type(() => ZoneImportDto)
+  zones: ZoneImportDto[];
 }
 
 class MajRisqueDto {
@@ -70,7 +75,11 @@ class ObservationDto {
 }
 
 class ImportObservationsDto {
-  @IsArray() @ArrayMaxSize(5000) @ValidateNested({ each: true }) @Type(() => ObservationDto) observations: ObservationDto[];
+  @IsArray()
+  @ArrayMaxSize(5000)
+  @ValidateNested({ each: true })
+  @Type(() => ObservationDto)
+  observations: ObservationDto[];
 }
 
 @ApiTags('carte')
@@ -80,16 +89,24 @@ export class CarteController {
     private readonly prisma: PrismaService,
     private readonly carte: CarteClient,
     private readonly signalements: SignalementsService,
+    private readonly pluie: PluieService,
   ) {}
 
   /** Zones à risque au format GeoJSON (FeatureCollection) pour la carte. */
   @Public()
   @Get('zones')
   async zones(@Query('commune') commune?: string) {
-    const zones = await this.prisma.zoneRisque.findMany({ where: { commune }, orderBy: { nom: 'asc' } });
+    const zones = await this.prisma.zoneRisque.findMany({
+      where: { commune },
+      orderBy: { nom: 'asc' },
+    });
     return {
       type: 'FeatureCollection',
-      features: zones.map(({ geometrie, ...props }) => ({ type: 'Feature', geometry: geometrie, properties: props })),
+      features: zones.map(({ geometrie, ...props }) => ({
+        type: 'Feature',
+        geometry: geometrie,
+        properties: props,
+      })),
     };
   }
 
@@ -98,7 +115,10 @@ export class CarteController {
   @Get('meteo/observations')
   observations(@Query('heures') heures?: string) {
     const depuis = new Date(Date.now() - (Number(heures) || 24) * 3_600_000);
-    return this.prisma.observationMeteo.findMany({ where: { observeLe: { gte: depuis } }, orderBy: { observeLe: 'desc' } });
+    return this.prisma.observationMeteo.findMany({
+      where: { observeLe: { gte: depuis } },
+      orderBy: { observeLe: 'desc' },
+    });
   }
 
   /** Itinéraire qui évite les rues signalées inondées. */
@@ -106,7 +126,10 @@ export class CarteController {
   @Post('carte/itineraire-sur')
   async itineraireSur(@Body() dto: ItineraireDto) {
     const points = await this.signalements.pointsInondes(12);
-    const res = await this.carte.itineraireSur({ ...dto, pointsInondes: points });
+    const res = await this.carte.itineraireSur({
+      ...dto,
+      pointsInondes: points,
+    });
     if (!res) throw new ServiceUnavailableException('Service de cartographie indisponible');
     return res;
   }
@@ -124,7 +147,11 @@ export class CarteController {
   async importerZones(@Body() dto: ImportZonesDto) {
     for (const z of dto.zones) {
       const data = { ...z, geometrie: z.geometrie as object };
-      await this.prisma.zoneRisque.upsert({ where: { code: z.code }, create: data, update: data });
+      await this.prisma.zoneRisque.upsert({
+        where: { code: z.code },
+        create: data,
+        update: data,
+      });
     }
     return { importees: dto.zones.length };
   }
@@ -139,9 +166,18 @@ export class CarteController {
   @Post('interne/meteo/observations')
   async importerObservations(@Body() dto: ImportObservationsDto) {
     const res = await this.prisma.observationMeteo.createMany({
-      data: dto.observations.map((o) => ({ ...o, observeLe: new Date(o.observeLe) })),
+      data: dto.observations.map((o) => ({
+        ...o,
+        observeLe: new Date(o.observeLe),
+      })),
       skipDuplicates: true,
     });
-    return { importees: res.count, ignorees: dto.observations.length - res.count };
+    // Seuil de pluie dépassé → alerte en brouillon + notification aux autorités
+    const alertesProposees = await this.pluie.verifierSeuils(dto.observations.map((o) => o.stationCode));
+    return {
+      importees: res.count,
+      ignorees: dto.observations.length - res.count,
+      alertesProposees,
+    };
   }
 }

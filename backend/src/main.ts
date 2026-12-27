@@ -1,23 +1,18 @@
-import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { join } from 'node:path';
 import { AppModule } from './app.module.js';
+import { configurer } from './configurer.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  app.setGlobalPrefix('api/v1');
-  app.enableCors();
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
-  // Photos enregistrées en local quand Supabase Storage n'est pas configuré
-  app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads/' });
+  configurer(app);
 
   const swagger = new DocumentBuilder()
     .setTitle('FlowManage API')
     .setDescription("API de prévention et de gestion des inondations en Côte d'Ivoire")
-    .setVersion('0.1.0')
+    .setVersion('0.2.0')
     .addBearerAuth()
     .addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'interne')
     .build();

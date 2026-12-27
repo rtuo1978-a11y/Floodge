@@ -1,13 +1,14 @@
 /**
  * Données de démonstration : npm run seed
  * Comptes créés (mot de passe : FlowManage2026!) :
- *   admin@flowmanage.ci, autorite@flowmanage.ci, secours@flowmanage.ci, citoyen1@flowmanage.ci … citoyen3@flowmanage.ci
+ *   admin@flowmanage.ci, recyclage@flowmanage.ci, voirie@flowmanage.ci
+ *   autorite@flowmanage.ci, secours@flowmanage.ci, citoyen1@flowmanage.ci … citoyen3@flowmanage.ci
  */
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '../src/generated/prisma/client.js';
-import type { MomentConseil, NiveauRisque, Role } from '../src/generated/prisma/enums.js';
+import type { MomentConseil, NiveauRisque, Role, TypeOrganisation } from '../src/generated/prisma/enums.js';
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
@@ -57,21 +58,37 @@ const BADGES = [
   { code: 'SENTINELLE', nom: 'Sentinelle', description: 'Premier signalement envoyé', icone: 'eye' },
   { code: 'VIGIE_QUARTIER', nom: 'Vigie du quartier', description: '5 signalements confirmés par les autorités', icone: 'shield' },
   { code: 'SOLIDAIRE', nom: 'Solidaire', description: '10 signalements d’autres habitants confirmés', icone: 'people' },
+  { code: 'GARDIEN_CANIVEAUX', nom: 'Gardien des caniveaux', description: '3 points noirs validés', icone: 'recycle' },
   { code: 'MEILLEUR_CITOYEN', nom: 'Meilleur citoyen du mois', description: 'Premier du classement mensuel', icone: 'trophy' },
+];
+
+// ⚠️ Organisations de DÉMONSTRATION (fictives) : à remplacer par les vrais partenaires une fois les accords signés.
+const ORGANISATIONS: { nom: string; type: TypeOrganisation; commune?: string }[] = [
+  { nom: 'Mairie de Cocody (démo)', type: 'MAIRIE', commune: 'Cocody' },
+  { nom: 'Recyclage Lagune (démo)', type: 'ENTREPRISE_RECYCLAGE' },
+  { nom: 'Voirie et assainissement (démo)', type: 'SERVICE_TECHNIQUE' },
 ];
 
 async function main() {
   const motDePasse = await bcrypt.hash('FlowManage2026!', 10);
-  const comptes: { email: string; nom: string; role: Role; commune: string }[] = [
+  const organisations: Record<string, string> = {};
+  for (const o of ORGANISATIONS) {
+    const { id } = await prisma.organisation.upsert({ where: { nom: o.nom }, create: { ...o, estDemo: true }, update: {} });
+    organisations[o.type] = id;
+  }
+
+  const comptes: { email: string; nom: string; role: Role; commune: string; organisationId?: string }[] = [
     { email: 'admin@flowmanage.ci', nom: 'Admin FlowManage', role: 'ADMIN', commune: 'Plateau' },
-    { email: 'autorite@flowmanage.ci', nom: 'Agent Mairie Cocody', role: 'AUTORITE', commune: 'Cocody' },
+    { email: 'autorite@flowmanage.ci', nom: 'Agent Mairie Cocody', role: 'AUTORITE', commune: 'Cocody', organisationId: organisations.MAIRIE },
+    { email: 'recyclage@flowmanage.ci', nom: 'Équipe Recyclage Lagune', role: 'PARTENAIRE', commune: 'Cocody', organisationId: organisations.ENTREPRISE_RECYCLAGE },
+    { email: 'voirie@flowmanage.ci', nom: 'Équipe Voirie', role: 'PARTENAIRE', commune: 'Cocody', organisationId: organisations.SERVICE_TECHNIQUE },
     { email: 'secours@flowmanage.ci', nom: 'Équipe GSPM', role: 'SECOURISTE', commune: 'Cocody' },
     { email: 'citoyen1@flowmanage.ci', nom: 'Awa Koné', role: 'CITOYEN', commune: 'Cocody' },
     { email: 'citoyen2@flowmanage.ci', nom: 'Yao Kouassi', role: 'CITOYEN', commune: 'Cocody' },
     { email: 'citoyen3@flowmanage.ci', nom: 'Fatou Traoré', role: 'CITOYEN', commune: 'Yopougon' },
   ];
   for (const c of comptes) {
-    await prisma.user.upsert({ where: { email: c.email }, create: { ...c, motDePasse }, update: { role: c.role } });
+    await prisma.user.upsert({ where: { email: c.email }, create: { ...c, motDePasse }, update: { role: c.role, organisationId: c.organisationId ?? null } });
   }
 
   for (const z of ZONES) {
@@ -97,7 +114,7 @@ async function main() {
     await prisma.badge.upsert({ where: { code: b.code }, create: b, update: b });
   }
 
-  console.log(`✔ ${comptes.length} comptes, ${ZONES.length} zones, ${CONSEILS.length} conseils, ${BADGES.length} badges`);
+  console.log(`✔ ${comptes.length} comptes, ${ORGANISATIONS.length} organisations, ${ZONES.length} zones, ${CONSEILS.length} conseils, ${BADGES.length} badges`);
 }
 
 main()

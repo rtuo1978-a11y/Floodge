@@ -36,3 +36,16 @@ describe('Barème « Meilleur citoyen »', () => {
     expect(fin.getFullYear()).toBe(2027);
   });
 });
+
+describe('Points noirs', () => {
+  const vide = { userId: 'u', signalementsCrees: 0, signalementsConfirmes: 0, signalementsRejetes: 0, confirmationsDonnees: 0 };
+
+  it('compte les points noirs utiles dans le score', () => {
+    expect(scoreMensuel({ ...vide, causesValidees: 2, causesTraitees: 1, causesRejetees: 1 })).toBe(35);
+  });
+
+  it('débloque Gardien des caniveaux à 3 validations', () => {
+    expect(badgesMerites({ ...vide, causesValidees: 2 })).toEqual([]);
+    expect(badgesMerites({ ...vide, causesValidees: 3 })).toEqual(['GARDIEN_CANIVEAUX']);
+  });
+});

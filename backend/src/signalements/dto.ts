@@ -21,10 +21,12 @@ export class CreerSignalementDto {
   @IsLongitude() longitude: number;
   @IsEnum(NiveauInondation) niveau: NiveauInondation;
 
+  /** Facultative : une phrase par défaut est écrite selon le niveau */
+  @IsOptional()
   @IsString()
   @MinLength(5, { message: 'Décrivez la situation en quelques mots' })
   @MaxLength(1000)
-  description: string;
+  description?: string;
 
   /** URL renvoyée par POST /signalements/photo */
   @IsOptional() @IsUrl({ require_tld: false }) photoUrl?: string;
@@ -41,8 +43,18 @@ export class FiltreSignalementsDto {
   @IsOptional() @IsEnum(StatutSignalement) statut?: StatutSignalement;
   @IsOptional() @IsString() commune?: string;
   /** Signalements des N dernières heures (défaut 48) */
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(24 * 30) heures?: number;
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(24 * 30)
+  heures?: number;
   @IsOptional() @Type(() => Number) @IsLatitude() lat?: number;
   @IsOptional() @Type(() => Number) @IsLongitude() lng?: number;
-  @IsOptional() @Type(() => Number) @IsNumber() @Min(0.1) @Max(100) rayonKm?: number;
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0.1)
+  @Max(100)
+  rayonKm?: number;
 }

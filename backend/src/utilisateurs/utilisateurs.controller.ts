@@ -1,6 +1,6 @@
-import { Body, Controller, Get, NotFoundException, Param, Patch } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Patch } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { IsEnum, IsLatitude, IsLongitude, IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID } from 'class-validator';
 import { sansSecret } from '../auth/auth.service.js';
 import { Roles, UtilisateurCourant, type UtilisateurConnecte } from '../common/decorators.js';
 import { Role } from '../generated/prisma/enums.js';
@@ -18,6 +18,8 @@ class MajProfilDto {
 
 class ChangerRoleDto {
   @IsEnum(Role) role: Role;
+  /** Organisation de l'agent. Obligatoire pour PARTENAIRE ; null pour la retirer. */
+  @IsOptional() @IsUUID() organisationId?: string | null;
 }
 
 @ApiTags('utilisateurs')
@@ -30,7 +32,10 @@ export class UtilisateursController {
   async moi(@UtilisateurCourant() u: UtilisateurConnecte) {
     const user = await this.prisma.user.findUnique({
       where: { id: u.id },
-      include: { badges: { include: { badge: true }, orderBy: { obtenuLe: 'desc' } } },
+      include: {
+        organisation: { select: { id: true, nom: true, type: true } },
+        badges: { include: { badge: true }, orderBy: { obtenuLe: 'desc' } },
+      },
     });
     if (!user) throw new NotFoundException();
     const { badges, ...reste } = user;
@@ -46,13 +51,33 @@ export class UtilisateursController {
   @Roles(Role.ADMIN)
   @Patch(':id/role')
   async changerRole(@Param('id') id: string, @Body() dto: ChangerRoleDto) {
-    return sansSecret(await this.prisma.user.update({ where: { id }, data: { role: dto.role } }));
+    if (dto.role === 'PARTENAIRE' && !dto.organisationId) {
+      throw new BadRequestException("Choisissez l'organisation du partenaire");
+    }
+    if (
+      dto.organisationId &&
+      !(await this.prisma.organisation.findUnique({
+        where: { id: dto.organisationId },
+      }))
+    ) {
+      throw new BadRequestException('Organisation introuvable');
+    }
+    // Un citoyen ou un secouriste ne garde pas l'accès aux dossiers d'une organisation
+    const organisationId = dto.role === 'CITOYEN' || dto.role === 'SECOURISTE' ? null : dto.organisationId;
+    return sansSecret(
+      await this.prisma.user.update({
+        where: { id },
+        data: { role: dto.role, organisationId },
+      }),
+    );
   }
 
   @Roles(Role.ADMIN)
   @Get()
   async lister() {
-    const users = await this.prisma.user.findMany({ orderBy: { createdAt: 'desc' } });
+    const users = await this.prisma.user.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
     return users.map(sansSecret);
   }
 }

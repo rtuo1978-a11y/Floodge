@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
+import { STATUTS_PUBLICS } from '../causes/regles-causes.js';
 import { NotificationsService } from '../integrations/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { BADGES, badgesMerites, bornesMois, classer, periodeMois, type ActiviteMensuelle } from './bareme.js';
@@ -15,7 +16,10 @@ export class BadgesService {
 
   /** Ajoute (ou retire) des points, sans descendre sous zéro, puis vérifie les badges. */
   async ajouterPoints(userId: string, points: number) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { points: true } });
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { points: true },
+    });
     if (!user) return;
     await this.prisma.user.update({
       where: { id: userId },
@@ -25,12 +29,22 @@ export class BadgesService {
   }
 
   async verifierBadges(userId: string) {
-    const [signalementsCrees, signalementsConfirmes, confirmationsDonnees] = await Promise.all([
+    const [signalementsCrees, signalementsConfirmes, confirmationsDonnees, causesValidees] = await Promise.all([
       this.prisma.signalement.count({ where: { auteurId: userId } }),
-      this.prisma.signalement.count({ where: { auteurId: userId, statut: 'CONFIRME' } }),
+      this.prisma.signalement.count({
+        where: { auteurId: userId, statut: { in: ['CONFIRME', 'RESOLU'] } },
+      }),
       this.prisma.confirmation.count({ where: { userId } }),
+      this.prisma.cause.count({
+        where: { auteurId: userId, statut: { in: STATUTS_PUBLICS } },
+      }),
     ]);
-    for (const code of badgesMerites({ signalementsCrees, signalementsConfirmes, confirmationsDonnees })) {
+    for (const code of badgesMerites({
+      signalementsCrees,
+      signalementsConfirmes,
+      confirmationsDonnees,
+      causesValidees,
+    })) {
       await this.attribuer(userId, code, '');
     }
   }
@@ -40,11 +54,18 @@ export class BadgesService {
     const { debut, fin } = bornesMois(periode);
     const periodeFiltre = { gte: debut, lt: fin };
 
-    const [crees, confirmes, rejetes, confirmations] = await Promise.all([
-      this.prisma.signalement.groupBy({ by: ['auteurId'], where: { createdAt: periodeFiltre }, _count: true }),
+    const [crees, confirmes, rejetes, confirmations, causes] = await Promise.all([
       this.prisma.signalement.groupBy({
         by: ['auteurId'],
-        where: { createdAt: periodeFiltre, statut: { in: ['CONFIRME', 'RESOLU'] } },
+        where: { createdAt: periodeFiltre },
+        _count: true,
+      }),
+      this.prisma.signalement.groupBy({
+        by: ['auteurId'],
+        where: {
+          createdAt: periodeFiltre,
+          statut: { in: ['CONFIRME', 'RESOLU'] },
+        },
         _count: true,
       }),
       this.prisma.signalement.groupBy({
@@ -52,7 +73,16 @@ export class BadgesService {
         where: { createdAt: periodeFiltre, statut: 'REJETE' },
         _count: true,
       }),
-      this.prisma.confirmation.groupBy({ by: ['userId'], where: { createdAt: periodeFiltre }, _count: true }),
+      this.prisma.confirmation.groupBy({
+        by: ['userId'],
+        where: { createdAt: periodeFiltre },
+        _count: true,
+      }),
+      this.prisma.cause.groupBy({
+        by: ['auteurId', 'statut'],
+        where: { createdAt: periodeFiltre },
+        _count: true,
+      }),
     ]);
 
     const activites = new Map<string, ActiviteMensuelle>();
@@ -72,6 +102,14 @@ export class BadgesService {
     confirmes.forEach((r) => (get(r.auteurId).signalementsConfirmes = r._count));
     rejetes.forEach((r) => (get(r.auteurId).signalementsRejetes = r._count));
     confirmations.forEach((r) => (get(r.userId).confirmationsDonnees = r._count));
+
+    for (const c of causes) {
+      if (c.statut === 'A_VERIFIER') continue;
+      const a = get(c.auteurId);
+      if (c.statut === 'REJETE') a.causesRejetees = (a.causesRejetees ?? 0) + c._count;
+      else a.causesValidees = (a.causesValidees ?? 0) + c._count;
+      if (c.statut === 'TRAITE') a.causesTraitees = (a.causesTraitees ?? 0) + c._count;
+    }
 
     const classes = classer([...activites.values()]).slice(0, limite);
     const users = await this.prisma.user.findMany({

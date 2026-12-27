@@ -24,10 +24,11 @@ export class AlertesController {
     return this.alertes.brouillons();
   }
 
+  /** Une alerte publiée. Brouillons et archives : autorités seulement. */
   @Public()
   @Get(':id')
-  trouver(@Param('id') id: string) {
-    return this.alertes.trouver(id);
+  trouver(@Param('id') id: string, @UtilisateurCourant() u?: UtilisateurConnecte) {
+    return this.alertes.trouver(id, u);
   }
 
   @Roles('AUTORITE', 'ADMIN')

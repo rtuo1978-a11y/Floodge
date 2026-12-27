@@ -2,10 +2,11 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { AlertesService } from '../alertes/alertes.service.js';
 import { POINTS } from '../badges/bareme.js';
 import { BadgesService } from '../badges/badges.service.js';
-import { boiteAutour, distanceMetres, pointDansGeometrie, type Point } from '../common/geo.js';
+import { boiteAutour, distanceMetres } from '../common/geo.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import { CarteClient } from '../integrations/carte.client.js';
 import { IaClient } from '../integrations/ia.client.js';
+import { LocalisationService } from '../integrations/localisation.service.js';
+import { StockageService } from '../integrations/stockage.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { evaluer, SEUILS, type SignalementRegle } from '../regles/regles.js';
 import { ChangerStatutDto, CreerSignalementDto, FiltreSignalementsDto } from './dto.js';
@@ -15,24 +16,41 @@ const AVEC_AUTEUR = {
   _count: { select: { confirmations: true } },
 } satisfies Prisma.SignalementInclude;
 
+/** La description est facultative : dans l'urgence, le niveau d'eau et la position suffisent. */
+const DESCRIPTION_DEFAUT: Record<CreerSignalementDto['niveau'], string> = {
+  FAIBLE: 'Eau peu profonde, on peut encore passer.',
+  MODERE: "De l'eau jusqu'aux genoux, circulation perturbée.",
+  ELEVE: 'Niveau dangereux : ne pas passer.',
+};
+
 @Injectable()
 export class SignalementsService {
   private readonly logger = new Logger(SignalementsService.name);
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly carte: CarteClient,
+    private readonly localisation: LocalisationService,
+    private readonly stockage: StockageService,
     private readonly ia: IaClient,
     private readonly alertes: AlertesService,
     private readonly badges: BadgesService,
   ) {}
 
   async creer(dto: CreerSignalementDto, auteurId: string) {
+    if (dto.photoUrl) this.stockage.exigerPhotoInterne(dto.photoUrl);
+    const description = dto.description?.trim() || DESCRIPTION_DEFAUT[dto.niveau];
+
     // 1. Où est-ce ? (commune + zone à risque)
-    const { zoneId, commune } = await this.localiser(dto);
+    const { zoneId, commune } = await this.localisation.localiser(dto);
 
     const signalement = await this.prisma.signalement.create({
-      data: { ...dto, commune: dto.commune ?? commune, zoneId, auteurId },
+      data: {
+        ...dto,
+        description,
+        commune: dto.commune ?? commune,
+        zoneId,
+        auteurId,
+      },
       include: AVEC_AUTEUR,
     });
 
@@ -44,7 +62,7 @@ export class SignalementsService {
     await this.badges.ajouterPoints(auteurId, POINTS.SIGNALEMENT_CREE);
 
     // 3. Analyse IA en arrière-plan (ne bloque pas la réponse)
-    void this.analyser(signalement.id, dto, signalement.commune);
+    void this.analyser(signalement.id, { ...dto, description }, signalement.commune);
 
     // 4. Moteur de règles : faut-il proposer une alerte ?
     await this.appliquerRegles(signalement.id);
@@ -71,9 +89,7 @@ export class SignalementsService {
       orderBy: { createdAt: 'desc' },
       take: 500,
     });
-    return ici && f.rayonKm
-      ? resultats.filter((s) => distanceMetres(ici, s) <= f.rayonKm! * 1000)
-      : resultats;
+    return ici && f.rayonKm ? resultats.filter((s) => distanceMetres(ici, s) <= f.rayonKm! * 1000) : resultats;
   }
 
   mesSignalements(userId: string) {
@@ -87,7 +103,10 @@ export class SignalementsService {
   async trouver(id: string) {
     const s = await this.prisma.signalement.findUnique({
       where: { id },
-      include: { ...AVEC_AUTEUR, zone: { select: { nom: true, niveau: true } } },
+      include: {
+        ...AVEC_AUTEUR,
+        zone: { select: { nom: true, niveau: true } },
+      },
     });
     if (!s) throw new NotFoundException('Signalement introuvable');
     return s;
@@ -104,7 +123,9 @@ export class SignalementsService {
       where: { signalementId_userId: { signalementId: id, userId } },
     });
     if (!deja) {
-      await this.prisma.confirmation.create({ data: { signalementId: id, userId } });
+      await this.prisma.confirmation.create({
+        data: { signalementId: id, userId },
+      });
       await this.badges.ajouterPoints(userId, POINTS.CONFIRMATION_DONNEE);
       await this.appliquerRegles(id);
     }
@@ -134,22 +155,16 @@ export class SignalementsService {
         statut: { in: ['EN_ATTENTE', 'CONFIRME'] },
         niveau: { in: ['MODERE', 'ELEVE'] },
       },
-      select: { id: true, latitude: true, longitude: true, niveau: true, statut: true, commune: true, createdAt: true },
+      select: {
+        id: true,
+        latitude: true,
+        longitude: true,
+        niveau: true,
+        statut: true,
+        commune: true,
+        createdAt: true,
+      },
     });
-  }
-
-  /** Service cartographie si disponible, sinon recherche dans les zones de la base. */
-  private async localiser(p: Point): Promise<{ zoneId: string | null; commune: string | null }> {
-    const loc = await this.carte.localiser(p);
-    if (loc) {
-      const zone = loc.zone
-        ? await this.prisma.zoneRisque.findUnique({ where: { code: loc.zone.code }, select: { id: true } })
-        : null;
-      return { zoneId: zone?.id ?? null, commune: loc.commune ?? loc.zone?.commune ?? null };
-    }
-    const zones = await this.prisma.zoneRisque.findMany({ select: { id: true, commune: true, geometrie: true } });
-    const zone = zones.find((z) => pointDansGeometrie(p, z.geometrie));
-    return { zoneId: zone?.id ?? null, commune: zone?.commune ?? null };
   }
 
   private async appliquerRegles(id: string) {
@@ -172,16 +187,19 @@ export class SignalementsService {
         ...s,
         confirmateurs: s.confirmations.map((c) => c.userId),
       });
-      const existantes = await this.alertes.recentesPres(
-        nouveau,
-        new Date(Date.now() - SEUILS.ANTI_DOUBLON_H * 3_600_000),
-      );
+      const existantes = await this.alertes.recentesPres(nouveau, new Date(Date.now() - SEUILS.ANTI_DOUBLON_H * 3_600_000));
       const decision = evaluer(
         versRegle(nouveau),
         recents.map(versRegle),
         existantes.flatMap((a) =>
           a.latitude !== null && a.longitude !== null
-            ? [{ latitude: a.latitude, longitude: a.longitude, createdAt: a.createdAt }]
+            ? [
+                {
+                  latitude: a.latitude,
+                  longitude: a.longitude,
+                  createdAt: a.createdAt,
+                },
+              ]
             : [],
         ),
       );
@@ -198,10 +216,32 @@ export class SignalementsService {
     }
   }
 
-  private async analyser(id: string, dto: CreerSignalementDto, commune: string | null) {
-    const analyse = await this.ia.analyserSignalement({ description: dto.description, niveau: dto.niveau, commune });
-    if (analyse) {
-      await this.prisma.signalement.update({ where: { id }, data: { analyseIa: { ...analyse } } }).catch(() => null);
+  /** Analyse du texte et de la photo. L'IA aide à trier, l'humain décide. */
+  private async analyser(id: string, dto: CreerSignalementDto & { description: string }, commune: string | null) {
+    try {
+      const image = dto.photoUrl ? await this.stockage.lirePhoto(dto.photoUrl) : null;
+      const [texte, photo] = await Promise.all([
+        this.ia.analyserSignalement({
+          description: dto.description,
+          niveau: dto.niveau,
+          commune,
+        }),
+        image ? this.ia.analyserPhoto(image) : null,
+      ]);
+      if (!texte && !photo) return;
+      // Des personnes en danger sur la photo comptent autant que dans la description
+      const besoinSecours = !!texte?.besoinSecours || !!photo?.personnesEnDanger;
+      const analyseIa = {
+        ...texte,
+        besoinSecours,
+        ...(photo ? { photo: { ...photo } } : {}),
+      };
+      await this.prisma.signalement.update({
+        where: { id },
+        data: { analyseIa },
+      });
+    } catch (e) {
+      this.logger.warn(`Analyse IA du signalement ${id} : ${(e as Error).message}`);
     }
   }
 }

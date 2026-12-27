@@ -16,6 +16,7 @@ enum Role {
   SECOURISTE
   AUTORITE
   ADMIN
+  PARTENAIRE // agent d'une mairie, d'une entreprise de recyclage ou d'un service technique
 }
 
 enum NiveauInondation {
@@ -40,8 +41,9 @@ enum NiveauRisque {
 
 enum NiveauAlerte {
   INFO
-  VIGILANCE
-  DANGER
+  VIGILANCE // jaune : pluie annoncée, on se prépare
+  RISQUE // orange : risque élevé, route difficile
+  DANGER // rouge : inondation en cours, évacuation
 }
 
 enum TypeAlerte {
@@ -66,6 +68,46 @@ enum StatutSecours {
   PRISE_EN_CHARGE
   TERMINEE
   ANNULEE
+}
+
+// ---------- Points noirs : ce qui va causer la prochaine inondation ----------
+
+enum TypeCause {
+  CANIVEAU_BOUCHE
+  ORDURES_CANAL
+  CONSTRUCTION_BAS_FOND
+  PONT_ABIME
+  AUTRE
+}
+
+enum PrioriteCause {
+  BASSE
+  MOYENNE
+  HAUTE
+  URGENTE
+}
+
+enum StatutCause {
+  A_VERIFIER // envoyée par un citoyen, pas encore visible du public
+  VALIDE // vérifiée par FlowManage, visible sur la carte
+  TRANSMIS // affectée à une organisation
+  EN_COURS // l'organisation intervient (jusqu'à la clôture)
+  TRAITE // dossier clôturé par l'autorité
+  REJETE
+}
+
+enum TypeOrganisation {
+  MAIRIE
+  ENTREPRISE_RECYCLAGE
+  SERVICE_TECHNIQUE
+}
+
+enum StatutIntervention {
+  DEMANDEE
+  EN_COURS
+  PREUVE_ENVOYEE // en attente de clôture par l'autorité
+  CLOTUREE
+  REFUSEE
 }
 
 enum MomentConseil {
@@ -96,6 +138,12 @@ model User {
   demandesSecours       DemandeSecours[] @relation("demandeur")
   interventions         DemandeSecours[] @relation("secouriste")
   badges                BadgeUtilisateur[]
+
+  /// Organisation de l'agent (rôle PARTENAIRE, ou agent de mairie)
+  organisationId String?
+  organisation   Organisation? @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+  causes         Cause[]       @relation("auteurCause")
+  causesModerees Cause[]       @relation("moderateurCause")
 }
 
 model Signalement {
@@ -150,6 +198,7 @@ model ZoneRisque {
 
   signalements Signalement[]
   alertes      Alerte[]
+  causes       Cause[]
 }
 
 model Alerte {
@@ -171,9 +220,12 @@ model Alerte {
   auteur       User?         @relation(fields: [auteurId], references: [id])
   publieeLe    DateTime?
   expireLe     DateTime?
+  /// Règle à l'origine de l'alerte automatique (ex. "PLUIE:ABJ-AEROPORT"), pour éviter les doublons
+  declencheur  String?
   createdAt    DateTime      @default(now())
 
   @@index([statut, publieeLe])
+  @@index([declencheur, createdAt])
 }
 
 model DemandeSecours {
@@ -241,4 +293,97 @@ model BadgeUtilisateur {
   obtenuLe  DateTime @default(now())
 
   @@unique([userId, badgeId, periode])
+}
+
+// ---------- Points noirs, partenaires et interventions (dossier src/causes/) ----------
+
+/// Mairie, entreprise de recyclage ou service technique qui traite les points noirs
+model Organisation {
+  id        String           @id @default(uuid())
+  nom       String           @unique
+  type      TypeOrganisation
+  commune   String? // zone couverte ; null = toutes les communes
+  telephone String?
+  email     String?
+  actif     Boolean          @default(true)
+  estDemo   Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  agents        User[]
+  causes        Cause[]
+  interventions Intervention[]
+}
+
+/// Cause d'inondation signalée par un citoyen (photo + GPS)
+model Cause {
+  id             String        @id @default(uuid())
+  auteurId       String
+  auteur         User          @relation("auteurCause", fields: [auteurId], references: [id], onDelete: Cascade)
+  type           TypeCause
+  description    String?
+  photoUrl       String
+  latitude       Float
+  longitude      Float
+  commune        String?
+  quartier       String?
+  priorite       PrioriteCause
+  statut         StatutCause   @default(A_VERIFIER)
+  /// Organisation responsable du traitement
+  organisationId String?
+  organisation   Organisation? @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+  moderateurId   String?
+  moderateur     User?         @relation("moderateurCause", fields: [moderateurId], references: [id], onDelete: SetNull)
+  modereeLe      DateTime?
+  motifRejet     String?
+  clotureeLe     DateTime?
+  zoneId         String?
+  zone           ZoneRisque?   @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  analyseIa      Json? // { causeVisible, typeEstime, prioriteSuggeree, confiance, resume, personneIdentifiable }
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  interventions Intervention[]
+  evenements    EvenementCause[]
+
+  @@index([statut, createdAt])
+  @@index([auteurId])
+  @@index([organisationId])
+}
+
+/// Demande adressée à une organisation pour traiter un point noir
+model Intervention {
+  id              String             @id @default(uuid())
+  causeId         String
+  cause           Cause              @relation(fields: [causeId], references: [id], onDelete: Cascade)
+  organisationId  String
+  organisation    Organisation       @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  statut          StatutIntervention @default(DEMANDEE)
+  consigne        String? // message de l'autorité
+  motifRefus      String?
+  /// Preuve de traitement : photo ou commentaire
+  preuvePhotoUrl  String?
+  commentaire     String?
+  /// Plastique collecté et revendu (déclaré par le partenaire)
+  plastiqueKg     Float?
+  recetteFcfa     Int?
+  demandeeLe      DateTime           @default(now())
+  commenceeLe     DateTime?
+  preuveLe        DateTime?
+  clotureeLe      DateTime?
+
+  @@index([organisationId, statut])
+  @@index([causeId])
+}
+
+/// Historique d'un point noir : qui a fait quoi, quand
+model EvenementCause {
+  id          String      @id @default(uuid())
+  causeId     String
+  cause       Cause       @relation(fields: [causeId], references: [id], onDelete: Cascade)
+  statut      StatutCause // statut après l'événement
+  libelle     String
+  acteurId    String? // jamais renvoyé au public
+  createdAt   DateTime    @default(now())
+
+  @@index([causeId, createdAt])
 }

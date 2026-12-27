@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const TYPES_AUTORISES: Record<string, string> = {
@@ -10,6 +10,9 @@ const TYPES_AUTORISES: Record<string, string> = {
   'image/png': 'png',
   'image/webp': 'webp',
 };
+
+/** Chemin de nos photos : dossier/date/uuid.ext (rien d'autre n'est lu ni accepté). */
+const CHEMIN_PHOTO = /^(signalements|causes)\/\d{4}-\d{2}-\d{2}\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
 
 /**
  * Stockage des photos de signalement.
@@ -32,12 +35,15 @@ export class StockageService {
     if (!this.supabase) this.logger.warn('Supabase Storage non configuré : photos enregistrées dans ./uploads');
   }
 
-  async enregistrerPhoto(fichier: { buffer: Buffer; mimetype: string; size: number }): Promise<string> {
+  async enregistrerPhoto(
+    fichier: { buffer: Buffer; mimetype: string; size: number },
+    dossier: 'signalements' | 'causes' = 'signalements',
+  ): Promise<string> {
     const ext = TYPES_AUTORISES[fichier.mimetype];
     if (!ext) throw new BadRequestException('Format accepté : JPEG, PNG ou WebP');
     if (fichier.size > 8 * 1024 * 1024) throw new BadRequestException('Photo trop lourde (8 Mo maximum)');
 
-    const nom = `signalements/${new Date().toISOString().slice(0, 10)}/${randomUUID()}.${ext}`;
+    const nom = `${dossier}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}.${ext}`;
 
     if (this.supabase) {
       const { error } = await this.supabase.storage
@@ -51,5 +57,33 @@ export class StockageService {
     await mkdir(join(chemin, '..'), { recursive: true });
     await writeFile(chemin, fichier.buffer);
     return `${this.urlPublique}/uploads/${nom}`;
+  }
+
+  /** Refuse une photo hébergée ailleurs : le serveur ne doit jamais télécharger une adresse choisie par un utilisateur. */
+  exigerPhotoInterne(url: string) {
+    if (!this.cheminInterne(url)) throw new BadRequestException("Photo inconnue : envoyez-la d'abord par la route /photo");
+  }
+
+  /** Contenu d'une de nos photos (pour l'analyse IA). null si elle est introuvable. */
+  async lirePhoto(url: string): Promise<{ contenu: Buffer; type: string } | null> {
+    const nom = this.cheminInterne(url);
+    if (!nom) return null;
+    const ext = nom.split('.').pop()!;
+    const type = Object.entries(TYPES_AUTORISES).find(([, e]) => e === ext)![0];
+    if (this.supabase) {
+      const { data } = await this.supabase.storage.from(this.bucket).download(nom);
+      return data ? { contenu: Buffer.from(await data.arrayBuffer()), type } : null;
+    }
+    const contenu = await readFile(join(process.cwd(), 'uploads', nom)).catch(() => null);
+    return contenu ? { contenu, type } : null;
+  }
+
+  private cheminInterne(url: string): string | null {
+    const base = this.supabase
+      ? this.supabase.storage.from(this.bucket).getPublicUrl('').data.publicUrl.replace(/\/*$/, '/')
+      : `${this.urlPublique}/uploads/`;
+    if (!url.startsWith(base)) return null;
+    const nom = url.slice(base.length);
+    return CHEMIN_PHOTO.test(nom) ? nom : null;
   }
 }

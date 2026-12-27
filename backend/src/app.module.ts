@@ -8,14 +8,17 @@ import { AlertesService } from './alertes/alertes.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BadgesController } from './badges/badges.controller.js';
 import { BadgesService } from './badges/badges.service.js';
+import { CausesModule } from './causes/causes.module.js';
 import { CarteController } from './carte/carte.controller.js';
 import { AuthGuard } from './common/auth.guard.js';
 import { Public } from './common/decorators.js';
 import { ConseilsController } from './conseils/conseils.controller.js';
 import { CarteClient } from './integrations/carte.client.js';
 import { IaClient } from './integrations/ia.client.js';
+import { LocalisationService } from './integrations/localisation.service.js';
 import { NotificationsService } from './integrations/notifications.service.js';
 import { StockageService } from './integrations/stockage.service.js';
+import { PluieService } from './meteo/pluie.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SecoursController, SecoursService } from './secours/secours.controller.js';
 import { SignalementsController } from './signalements/signalements.controller.js';
@@ -26,15 +29,35 @@ class SanteController {
   @Public()
   @Get('sante')
   sante() {
-    return { statut: 'ok', service: 'flowmanage-backend', heure: new Date().toISOString() };
+    return {
+      statut: 'ok',
+      service: 'flowmanage-backend',
+      heure: new Date().toISOString(),
+    };
   }
 }
 
 /** Services partagés par tous les modules. */
 @Global()
 @Module({
-  providers: [IaClient, CarteClient, NotificationsService, StockageService, BadgesService, AlertesService],
-  exports: [IaClient, CarteClient, NotificationsService, StockageService, BadgesService, AlertesService],
+  providers: [
+    IaClient,
+    CarteClient,
+    LocalisationService,
+    NotificationsService,
+    StockageService,
+    BadgesService,
+    AlertesService,
+  ],
+  exports: [
+    IaClient,
+    CarteClient,
+    LocalisationService,
+    NotificationsService,
+    StockageService,
+    BadgesService,
+    AlertesService,
+  ],
 })
 class PartageModule {}
 
@@ -53,6 +76,7 @@ class PartageModule {}
     PrismaModule,
     PartageModule,
     AuthModule,
+    CausesModule,
   ],
   controllers: [
     SanteController,
@@ -63,6 +87,6 @@ class PartageModule {}
     ConseilsController,
     BadgesController,
   ],
-  providers: [{ provide: APP_GUARD, useClass: AuthGuard }, SignalementsService, SecoursService],
+  providers: [{ provide: APP_GUARD, useClass: AuthGuard }, SignalementsService, SecoursService, PluieService],
 })
 export class AppModule {}
