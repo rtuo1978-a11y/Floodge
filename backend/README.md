@@ -14,7 +14,7 @@ cp .env.example .env   # puis remplir les valeurs Supabase
 ### Créer la base sur Supabase
 
 1. Créer un projet sur [supabase.com](https://supabase.com) (région la plus proche : `eu-west`).
-2. *Project Settings → Database* : copier les URL **Transaction pooler** (`DATABASE_URL`) et **Direct connection** (`DIRECT_URL`) dans `.env`.
+2. *Connect* : copier l'adresse **Session pooler** (port 5432) dans `DATABASE_URL`.
 3. *Storage* : créer un bucket **public** nommé `photos`, puis copier `SUPABASE_URL` et la clé `service_role` dans `.env`.
 4. Créer les tables et les données de démonstration :
 
@@ -27,7 +27,7 @@ npm run seed
 > `npx prisma migrate resolve --applied 20261117100000_init` puis `npm run prisma:deploy`.
 > Pour modifier le schéma ensuite : `npm run prisma:migrate -- --name ma_modification`, et committer le dossier créé.
 
-> Pas de Supabase sous la main ? Une base PostgreSQL locale marche aussi : mettre la même URL dans `DATABASE_URL` et `DIRECT_URL`.
+> Pas de Supabase sous la main ? Une base PostgreSQL locale marche aussi : mettre son URL dans `DATABASE_URL`.
 
 ## Lancer
 

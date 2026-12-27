@@ -8,8 +8,8 @@ export default defineConfig({
     seed: 'tsx prisma/seed.ts',
   },
   datasource: {
-    // Supabase : URL "Direct connection" (port 5432) pour les migrations.
+    // Facultatif : une autre adresse pour les migrations. Sur Supabase, le « Session pooler » (port 5432) convient aux deux.
     // Valeur vide acceptée pour `prisma generate`, qui n'a pas besoin de la base.
-    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? '',
+    url: process.env.DIRECT_URL || process.env.DATABASE_URL || '',
   },
 });
