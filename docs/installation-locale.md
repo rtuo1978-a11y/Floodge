@@ -69,7 +69,7 @@ PUBLIC_URL=http://localhost:3000
 Puis créer les tables, les données de démonstration et lancer :
 
 ```powershell
-npx prisma migrate dev --name init
+npm run prisma:deploy
 npm run seed
 npm run start:dev
 ```
@@ -82,6 +82,7 @@ npm run start:dev
 cd FlowManage\ia
 ollama pull qwen2.5:3b
 ollama create flowmanage -f Modelfile
+ollama pull qwen2.5vl:3b
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
@@ -150,6 +151,7 @@ Mot de passe pour tous les comptes : **`FlowManage2026!`**
 | `citoyen1@flowmanage.ci` | carte, signalement, alertes vocales, conseils, SOS, badges |
 | `citoyen2@flowmanage.ci`, `citoyen3@flowmanage.ci` | confirmer les signalements des autres |
 | `autorite@flowmanage.ci` | Profil → *Espace autorités* : publier les alertes, vérifier les signalements |
+| `recyclage@flowmanage.ci` | Profil → *Espace partenaire* : intervenir sur un point noir, envoyer la preuve |
 | `secours@flowmanage.ci` | Profil → *Espace secours* : prendre en charge les SOS |
 
 ## Scénario de démonstration
@@ -158,7 +160,8 @@ Mot de passe pour tous les comptes : **`FlowManage2026!`**
 2. Le moteur de règles propose une alerte : se connecter en `autorite@flowmanage.ci` → *Espace autorités* → **Publier**.
 3. Avec un compte citoyen : onglet **Alertes** → l'alerte apparaît et peut être **écoutée**.
 4. Appuyer sur **SOS** → se connecter en `secours@flowmanage.ci` → *Espace secours* → **Prendre en charge**.
-5. Simuler un épisode de pluie : http://localhost:4000/risque/simuler?code=ABJ-COCODY-PALMERAIE&pluie=120&prevision=60&eleves=2
+5. **Point noir** : Signaler → *Un point noir* ; `autorite@` valide et transmet ; `recyclage@` commence puis envoie la preuve ; `autorite@` clôture.
+6. Simuler un épisode de pluie : http://localhost:4000/risque/simuler?code=ABJ-COCODY-PALMERAIE&pluie=120&prevision=60&eleves=2
 
 ## Problèmes fréquents
 
