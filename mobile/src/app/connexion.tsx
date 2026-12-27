@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Lock, Mail } from 'lucide-react-native';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Logo, NomMarque } from '../components/Logo';
@@ -14,6 +14,7 @@ export default function Connexion() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
+  const champMotDePasse = useRef<TextInput>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [chargement, setChargement] = useState(false);
 
@@ -30,7 +31,7 @@ export default function Connexion() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: couleurs.fond }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: couleurs.fond }} behavior="padding">
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         {/* En-tête de marque */}
         <View style={styles.hero}>
@@ -69,8 +70,12 @@ export default function Connexion() {
             autoComplete="email"
             textContentType="emailAddress"
             placeholder="exemple@mail.com"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => champMotDePasse.current?.focus()}
           />
           <Champ
+            ref={champMotDePasse}
             libelle="Mot de passe"
             icone={Lock}
             value={motDePasse}
@@ -78,7 +83,8 @@ export default function Connexion() {
             secureTextEntry
             autoComplete="password"
             textContentType="password"
-            onSubmitEditing={valider}
+            returnKeyType="go"
+            onSubmitEditing={() => email && motDePasse && valider()}
           />
           <Bouton libelle="Se connecter" onPress={valider} chargement={chargement} desactive={!email || !motDePasse} />
 

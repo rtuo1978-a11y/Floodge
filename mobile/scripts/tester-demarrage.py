@@ -43,7 +43,7 @@ def echouer(etape):
     with open('captures/journal.txt', 'w') as f:
         f.write(journal)
     vus = ' | '.join(t for t in (texte(n).strip() for n in ecran()) if t)[:900]
-    erreurs = [l[31:] for l in journal.splitlines() if re.search(r'AndroidRuntime: |ReactNativeJS: |Caused by', l)][:25]
+    erreurs = [l[31:] for l in journal.splitlines() if re.search(r'E AndroidRuntime: |ReactNativeJS: |Caused by', l)][:25]
     msg = f"{etape}\nÀ l'écran : {vus}\n" + '\n'.join(erreurs)
     print('::error::' + msg.replace('%', '%25').replace('\r', '').replace('\n', '%0A'))
     sys.exit(1)
@@ -75,12 +75,12 @@ try:
         echouer('Champs de connexion introuvables')
     toucher(champs()[0])
     adb('shell', 'input', 'text', 'essai@flowmanage.test')
-    toucher(champs()[1])
+    adb('shell', 'input', 'keyevent', '66')  # touche « Suivant » du clavier
+    time.sleep(2)
     adb('shell', 'input', 'text', 'motdepasse-essai')
-    adb('shell', 'input', 'keyevent', '111')  # ferme le clavier
     time.sleep(1)
     capture('2-connexion')
-    toucher(attendre('Se connecter', 'Connexion'))
+    adb('shell', 'input', 'keyevent', '66')  # touche « OK » du clavier
     attendre('Eau : 0', 'Données de la carte')
     attendre('OpenStreetMap', 'Carte')
     time.sleep(5)
