@@ -17,6 +17,7 @@ import {
   TextInput,
   View,
   type StyleProp,
+  type TextInputInstance,
   type TextInputProps,
   type TextProps,
   type TextStyle,
@@ -229,7 +230,7 @@ export function Champ({
   multiline,
   style,
   ...props
-}: TextInputProps & { ref?: Ref<TextInput>; libelle: string; aide?: string; erreur?: string | null; icone?: LucideIcon }) {
+}: TextInputProps & { ref?: Ref<TextInputInstance>; libelle: string; aide?: string; erreur?: string | null; icone?: LucideIcon }) {
   const [focus, setFocus] = useState(false);
   const bordure = erreur ? couleurs.erreur : focus ? couleurs.primaire : couleurs.bordure;
   return (
