@@ -30,3 +30,6 @@ backend/src/generated/
 .idea/
 .vscode/
 *.gguf
+
+# Dataset local de vision
+ia/entrainement/donnees/Flood10k/
