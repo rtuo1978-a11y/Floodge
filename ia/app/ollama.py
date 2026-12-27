@@ -78,6 +78,7 @@ async def est_disponible_modele(modele: str) -> bool:
 
 
 async def analyser_image(image: bytes, mime_type: str = "image/jpeg") -> dict[str, Any]:
+    """Photo d'inondation : y a-t-il de l'eau, à quel niveau ?"""
     consigne = (
         "Analyse cette photo pour FlowManage, application d'inondation en Côte d'Ivoire. "
         "Ne suppose pas qu'une route mouillée signifie une inondation. "
@@ -97,6 +98,11 @@ async def analyser_image(image: bytes, mime_type: str = "image/jpeg") -> dict[st
         },
         "required": ["inondee", "niveau", "confiance", "resume", "personnesEnDanger"],
     }
+    return await regarder(image, consigne, schema)
+
+
+async def regarder(image: bytes, consigne: str, schema: dict[str, Any]) -> dict[str, Any]:
+    """Pose une question au modèle de vision sur une image ; réponse conforme au schéma JSON."""
     corps = {
         "model": settings.ollama_vision_modele,
         "messages": [{

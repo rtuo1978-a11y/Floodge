@@ -4,16 +4,17 @@ Lancer : uvicorn app.main:app --reload --port 8000
 Documentation : http://localhost:8000/docs
 """
 
-import logging
 import io
+import logging
 
-from fastapi import Depends, FastAPI, Header, HTTPException, UploadFile, File
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from PIL import Image, UnidentifiedImageError
 from pydantic import ValidationError
 
 from . import ollama, prompts, repli
 from .config import settings
 from .schemas import (
+    AnalyseCause,
     AnalyseSignalement,
     Conseils,
     DemandeAnalyse,
@@ -23,6 +24,7 @@ from .schemas import (
     ReponseChat,
     TexteVocal,
     AnalysePhoto,
+    TypeCause,
 )
 
 log = logging.getLogger("flowmanage.ia")
@@ -52,8 +54,8 @@ async def sante():
     }
 
 
-@app.post("/analyse-photo", response_model=AnalysePhoto, dependencies=[Depends(verifier_cle)])
-async def analyse_photo(photo: UploadFile = File(...)) -> AnalysePhoto:
+async def lire_photo(photo: UploadFile) -> bytes:
+    """Vérifie la photo reçue et la réduit (1280 px) avant de la donner au modèle."""
     if photo.content_type not in {"image/jpeg", "image/png", "image/webp"}:
         raise HTTPException(status_code=415, detail="Format photo invalide: JPEG, PNG ou WebP attendu")
 
@@ -73,8 +75,12 @@ async def analyse_photo(photo: UploadFile = File(...)) -> AnalysePhoto:
     image.thumbnail((1280, 1280))
     sortie = io.BytesIO()
     image.save(sortie, format="JPEG", quality=82)
-    image_reduite = sortie.getvalue()
+    return sortie.getvalue()
 
+
+@app.post("/analyse-photo", response_model=AnalysePhoto, dependencies=[Depends(verifier_cle)])
+async def analyse_photo(photo: UploadFile = File(...)) -> AnalysePhoto:
+    image_reduite = await lire_photo(photo)
     try:
         brut = await ollama.analyser_image(image_reduite, "image/jpeg")
         return AnalysePhoto.model_validate({**brut, "source": "ollama"})
@@ -86,6 +92,33 @@ async def analyse_photo(photo: UploadFile = File(...)) -> AnalysePhoto:
             confiance=0.0,
             resume="Analyse automatique impossible; vérification humaine requise.",
             personnesEnDanger=False,
+            source="regles",
+        )
+
+
+@app.post("/analyse-cause", response_model=AnalyseCause, dependencies=[Depends(verifier_cle)])
+async def analyse_cause(
+    photo: UploadFile = File(...),
+    type: TypeCause = Form(...),
+    description: str = Form(default="", max_length=1000),
+) -> AnalyseCause:
+    """Photo d'un point noir : montre-t-elle bien la cause annoncée ?"""
+    image = await lire_photo(photo)
+    schema = AnalyseCause.model_json_schema()
+    schema["properties"].pop("source", None)
+    consigne = prompts.CAUSE.format(type=type, description=description.strip() or "aucune")
+    try:
+        brut = await ollama.regarder(image, consigne, schema)
+        return AnalyseCause.model_validate({**brut, "source": "ollama"})
+    except (ollama.OllamaIndisponible, ValidationError) as e:
+        log.warning("Point noir non analysé : modèle de vision indisponible (%s)", e)
+        return AnalyseCause(
+            causeVisible=False,
+            typeEstime=type,
+            prioriteSuggeree="MOYENNE",
+            confiance=0.0,
+            resume="Analyse automatique impossible; vérification humaine requise.",
+            personneIdentifiable=False,
             source="regles",
         )
 

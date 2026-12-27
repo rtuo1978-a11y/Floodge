@@ -79,7 +79,8 @@ def analyser(description: str, niveau: Niveau) -> AnalyseSignalement:
 def texte_vocal(titre: str, message: str, niveau: str, commune: str | None) -> str:
     action = {
         "DANGER": "Mettez-vous immédiatement en hauteur et évitez de vous déplacer.",
-        "VIGILANCE": "Évitez les bas-fonds et ne traversez pas les rues inondées.",
+        "RISQUE": "Évitez les bas-fonds et ne traversez pas les rues inondées.",
+        "VIGILANCE": "Préparez-vous et mettez vos affaires en hauteur.",
         "INFO": "Restez informés sur l'application FlowManage.",
     }.get(niveau, "Restez prudents.")
     lieu = f" à {commune}" if commune else ""

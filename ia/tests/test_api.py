@@ -188,3 +188,47 @@ def test_analyse_photo_format_invalide():
         files={"photo": ("document.txt", b"bonjour", "text/plain")},
     )
     assert r.status_code == 415
+
+
+def test_analyse_cause_ollama(monkeypatch):
+    recu = {}
+
+    async def reponse(image, consigne, schema):
+        recu.update(consigne=consigne, schema=schema)
+        return {
+            "causeVisible": True,
+            "typeEstime": "ORDURES_CANAL",
+            "prioriteSuggeree": "HAUTE",
+            "confiance": 0.8,
+            "resume": "Canal rempli de bouteilles en plastique.",
+            "personneIdentifiable": False,
+        }
+
+    monkeypatch.setattr(ollama, "regarder", reponse)
+    r = client.post(
+        "/analyse-cause",
+        files={"photo": ("canal.png", petite_photo_png(), "image/png")},
+        data={"type": "CANIVEAU_BOUCHE", "description": "Bouché {depuis} mars"},
+    )
+    assert r.status_code == 200
+    assert r.json()["typeEstime"] == "ORDURES_CANAL"
+    assert "Bouché {depuis} mars" in recu["consigne"]
+    assert "source" not in recu["schema"]["properties"]
+
+
+def test_analyse_cause_sans_ollama_demande_un_humain(monkeypatch):
+    async def echec(*args, **kwargs):
+        raise ollama.OllamaIndisponible("éteint")
+
+    monkeypatch.setattr(ollama, "regarder", echec)
+    photo = {"photo": ("x.png", petite_photo_png(), "image/png")}
+    d = client.post("/analyse-cause", files=photo, data={"type": "PONT_ABIME"}).json()
+    assert d["source"] == "regles"
+    assert d["confiance"] == 0
+    assert client.post("/analyse-cause", files=photo, data={"type": "INCONNU"}).status_code == 422
+
+
+def test_texte_vocal_accepte_le_niveau_risque(ollama_eteint):
+    r = client.post("/texte-vocal", json={"titre": "Risque à Abobo", "message": "60 mm en 6 h.", "niveau": "RISQUE"})
+    assert r.status_code == 200
+    assert "bas-fonds" in r.json()["texte"]

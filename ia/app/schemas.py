@@ -40,7 +40,7 @@ class AnalyseSignalement(BaseModel):
 class DemandeTexteVocal(BaseModel):
     titre: str = Field(max_length=200)
     message: str = Field(max_length=2000)
-    niveau: Literal["INFO", "VIGILANCE", "DANGER"]
+    niveau: Literal["INFO", "VIGILANCE", "RISQUE", "DANGER"]
     commune: str | None = None
 
     @field_validator("titre", "message")
@@ -103,6 +103,21 @@ class DemandeChat(BaseModel):
 
 class ReponseChat(BaseModel):
     reponse: str
+    source: Source = "ollama"
+
+
+TypeCause = Literal["CANIVEAU_BOUCHE", "ORDURES_CANAL", "CONSTRUCTION_BAS_FOND", "PONT_ABIME", "AUTRE"]
+
+
+class AnalyseCause(BaseModel):
+    """Avis sur la photo d'un « point noir ». L'IA aide le modérateur, elle ne valide rien."""
+
+    causeVisible: bool
+    typeEstime: TypeCause
+    prioriteSuggeree: Literal["BASSE", "MOYENNE", "HAUTE", "URGENTE"]
+    confiance: float = Field(ge=0, le=1)
+    resume: str = Field(max_length=200)
+    personneIdentifiable: bool = Field(description="Visage ou plaque d'immatriculation reconnaissable")
     source: Source = "ollama"
 
 
