@@ -92,6 +92,16 @@ Types : `CANIVEAU_BOUCHE`, `ORDURES_CANAL`, `CONSTRUCTION_BAS_FOND`, `PONT_ABIME
 | POST | `/interventions/:id/preuve` | agent de l'organisation | `{ photoUrl?, commentaire?, plastiqueKg?, recetteFcfa? }` (photo ou commentaire) | intervention |
 | PATCH | `/interventions/:id/renvoyer` | 👮 AUTORITE, ADMIN | `{ motif }` | intervention (complément demandé) |
 
+## Rapports (mairie)
+
+Paramètres communs : `?debut=AAAA-MM-JJ&fin=AAAA-MM-JJ&commune=` (défaut : 90 derniers jours, 3 ans maximum). Accès 👮 AUTORITE, ADMIN.
+
+| Méthode | Route | Réponse |
+|---|---|---|
+| GET | `/rapports` | `{ periode, communes[], totaux, evolution[], quartiers[] }` |
+| GET | `/rapports/export.pdf` | rapport de réunion : chiffres, évolution, carte de risque, points noirs à traiter |
+| GET | `/rapports/export.xlsx` | 6 feuilles : synthèse, évolution, quartiers, zones, inondations, points noirs |
+
 ## Secours (SOS)
 
 | Méthode | Route | Accès | Corps / paramètres | Réponse |
