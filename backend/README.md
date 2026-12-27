@@ -64,6 +64,7 @@ src/
 ├── utilisateurs/     profil, jeton push, rôles (admin)
 ├── signalements/     signalement citoyen, photo, confirmation, vérification
 ├── causes/           points noirs, partenaires, interventions (module séparé)
+├── rapports/         tableau de bord de la mairie, exports PDF et Excel
 ├── meteo/            seuils de pluie → alerte proposée
 ├── regles/           règles pures : signalements concordants, seuils de pluie
 ├── alertes/          brouillon → publication → notification push + texte vocal
@@ -96,6 +97,8 @@ prisma/
 5. L'autorité clôture → `TRAITE`, ou demande un complément.
 
 L'identité du citoyen n'est montrée qu'aux autorités, jamais au public ni au partenaire.
+
+**Rapports de la mairie** (`GET /rapports`, `/rapports/export.pdf`, `/rapports/export.xlsx`) : chiffres, évolution, quartiers, carte de risque et points noirs, par période et par commune. Aucun nom ni texte libre de citoyen.
 
 **Pluie → alerte** : à chaque import de mesures, les cumuls 1 h, 6 h et 24 h sont comparés aux seuils de `src/regles/pluie.ts` (Vigilance, Risque, Danger). Une alerte **brouillon** est créée et les autorités sont prévenues. ⚠️ Seuils de départ, à valider avec la SODEXAM.
 
