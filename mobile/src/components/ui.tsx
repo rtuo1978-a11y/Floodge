@@ -24,7 +24,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { StyleNiveau } from '../lib/format';
 import { useMouvementReduit } from './anim';
-import { couleurs, espace, ombre, rayon, taille, typo, type VarianteTypo } from '../theme';
+import { modeSombre, couleurs, espace, ombre, rayon, taille, typo, type VarianteTypo, selonMode } from '../theme';
 
 // ============================================================ Texte
 
@@ -109,13 +109,13 @@ export function Ecran({
 
 type VarianteBouton = 'primaire' | 'secondaire' | 'contour' | 'danger' | 'fantome';
 
-const STYLES_BOUTON: Record<VarianteBouton, { fond: string; presse: string; texte: string; bordure?: string }> = {
+const STYLES_BOUTON: Record<VarianteBouton, { fond: string; presse: string; texte: string; bordure?: string }> = selonMode(() => ({
   primaire: { fond: couleurs.primaire, presse: couleurs.primairePresse, texte: couleurs.surPrimaire },
   secondaire: { fond: couleurs.primaireDoux, presse: couleurs.secondairePresse, texte: couleurs.primaireFonce },
   contour: { fond: couleurs.surface, presse: couleurs.surfaceAlt, texte: couleurs.primaire, bordure: couleurs.bordureForte },
   danger: { fond: couleurs.sos, presse: couleurs.sosPresse, texte: couleurs.surFonce },
   fantome: { fond: 'transparent', presse: couleurs.primaireTresDoux, texte: couleurs.primaire },
-};
+}));
 
 export function Bouton({
   libelle,
@@ -445,7 +445,7 @@ export function Segments<T extends string>({
             accessibilityState={{ selected: actif }}
             style={[styles.segment, actif ? [styles.segmentActif, ombre.faible] : null]}
           >
-            <Texte variante="petitGras" couleur={actif ? couleurs.primaire : couleurs.texteSecondaire}>
+            <Texte variante="petitGras" couleur={actif ? (modeSombre() ? couleurs.primaireFonce : couleurs.primaire) : couleurs.texteSecondaire}>
               {o.libelle}
             </Texte>
           </Pressable>
@@ -473,6 +473,8 @@ export function Avatar({ nom, taille: t = 56 }: { nom: string; taille?: number }
         height: t,
         borderRadius: t / 2,
         backgroundColor: couleurs.primaireDoux,
+        borderWidth: modeSombre() ? 2 : 0,
+        borderColor: couleurs.bordureForte,
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -530,92 +532,94 @@ export function LigneListe({
 
 // ============================================================ Styles
 
-export const styles = StyleSheet.create({
-  ecran: { flex: 1, backgroundColor: couleurs.fond },
-  contenu: { padding: espace.m, paddingBottom: espace.xxl },
-  entete: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, marginTop: espace.s, marginBottom: espace.l },
-  ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.s },
-  ligneCentree: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espace.s },
-  entre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espace.s },
-  bouton: {
-    borderRadius: rayon.m,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: espace.m,
-    paddingVertical: espace.s,
-    marginVertical: espace.xs,
-  },
-  boutonIcone: {
-    width: taille.cible,
-    height: taille.cible,
-    borderRadius: rayon.rond,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  champ: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espace.s,
-    backgroundColor: couleurs.surface,
-    borderRadius: rayon.m,
-    paddingHorizontal: espace.m,
-  },
-  carte: {
-    backgroundColor: couleurs.surface,
-    borderRadius: rayon.l,
-    padding: espace.m,
-    marginBottom: espace.sm,
-    borderWidth: 1,
-    borderColor: couleurs.bordure,
-    overflow: 'hidden',
-  },
-  pastille: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espace.xs,
-    alignSelf: 'flex-start',
-    borderRadius: rayon.rond,
-    paddingHorizontal: espace.s,
-    paddingVertical: espace.xs,
-  },
-  bandeau: {
-    flexDirection: 'row',
-    gap: espace.sm,
-    borderRadius: rayon.m,
-    padding: espace.m,
-    marginBottom: espace.m,
-  },
-  enTeteSection: { flexDirection: 'row', alignItems: 'center', marginTop: espace.l, marginBottom: espace.sm },
-  etatVide: { alignItems: 'center', paddingVertical: espace.xl, paddingHorizontal: espace.l },
-  pastilleIcone: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: couleurs.primaireDoux,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: espace.m,
-  },
-  segments: {
-    flexDirection: 'row',
-    backgroundColor: couleurs.surfaceAlt,
-    borderRadius: rayon.m,
-    padding: espace.xs,
-    gap: espace.xs,
-  },
-  segment: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: rayon.s },
-  segmentActif: { backgroundColor: couleurs.surface },
-  ligneListe: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espace.sm,
-    paddingVertical: espace.sm,
-    paddingHorizontal: espace.m,
-    minHeight: 64,
-  },
-  iconeRonde: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  separateur: { height: 1, backgroundColor: couleurs.bordure, marginLeft: 68 },
-});
+export const styles = selonMode(() =>
+  StyleSheet.create({
+    ecran: { flex: 1, backgroundColor: couleurs.fond },
+    contenu: { padding: espace.m, paddingBottom: espace.xxl },
+    entete: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, marginTop: espace.s, marginBottom: espace.l },
+    ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.s },
+    ligneCentree: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espace.s },
+    entre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espace.s },
+    bouton: {
+      borderRadius: rayon.m,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: espace.m,
+      paddingVertical: espace.s,
+      marginVertical: espace.xs,
+    },
+    boutonIcone: {
+      width: taille.cible,
+      height: taille.cible,
+      borderRadius: rayon.rond,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    champ: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: espace.s,
+      backgroundColor: couleurs.surface,
+      borderRadius: rayon.m,
+      paddingHorizontal: espace.m,
+    },
+    carte: {
+      backgroundColor: couleurs.surface,
+      borderRadius: rayon.l,
+      padding: espace.m,
+      marginBottom: espace.sm,
+      borderWidth: 1,
+      borderColor: couleurs.bordure,
+      overflow: 'hidden',
+    },
+    pastille: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: espace.xs,
+      alignSelf: 'flex-start',
+      borderRadius: rayon.rond,
+      paddingHorizontal: espace.s,
+      paddingVertical: espace.xs,
+    },
+    bandeau: {
+      flexDirection: 'row',
+      gap: espace.sm,
+      borderRadius: rayon.m,
+      padding: espace.m,
+      marginBottom: espace.m,
+    },
+    enTeteSection: { flexDirection: 'row', alignItems: 'center', marginTop: espace.l, marginBottom: espace.sm },
+    etatVide: { alignItems: 'center', paddingVertical: espace.xl, paddingHorizontal: espace.l },
+    pastilleIcone: {
+      width: 72,
+      height: 72,
+      borderRadius: 36,
+      backgroundColor: couleurs.primaireDoux,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: espace.m,
+    },
+    segments: {
+      flexDirection: 'row',
+      backgroundColor: couleurs.surfaceAlt,
+      borderRadius: rayon.m,
+      padding: espace.xs,
+      gap: espace.xs,
+    },
+    segment: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: rayon.s },
+    segmentActif: { backgroundColor: couleurs.segmentActif },
+    ligneListe: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: espace.sm,
+      paddingVertical: espace.sm,
+      paddingHorizontal: espace.m,
+      minHeight: 64,
+    },
+    iconeRonde: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+    separateur: { height: 1, backgroundColor: couleurs.bordure, marginLeft: 68 },
+  }),
+);
 
 // ============================================================ Pastille de niveau
 

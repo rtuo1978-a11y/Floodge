@@ -1,7 +1,7 @@
 import { MoveHorizontal } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
 import { Image, PanResponder, StyleSheet, View } from 'react-native';
-import { couleurs, espace, ombre, rayon } from '../theme';
+import { couleurs, espace, ombre, rayon, selonMode } from '../theme';
 import { Texte } from './ui';
 
 /**
@@ -67,24 +67,26 @@ export function AvantApres({ avant, apres, hauteur = 240 }: { avant: string; apr
   );
 }
 
-const styles = StyleSheet.create({
-  cadre: { borderRadius: rayon.l, overflow: 'hidden', backgroundColor: couleurs.surfaceAlt },
-  avant: { position: 'absolute', top: 0, bottom: 0, left: 0, overflow: 'hidden' },
-  etiquette: {
-    position: 'absolute',
-    top: espace.s,
-    backgroundColor: couleurs.voile,
-    borderRadius: rayon.s,
-    paddingHorizontal: espace.s,
-    paddingVertical: espace.xs,
-  },
-  trait: { position: 'absolute', top: 0, bottom: 0, width: 4, backgroundColor: couleurs.surface, alignItems: 'center', justifyContent: 'center' },
-  poignee: {
-    width: 48,
-    height: 48,
-    borderRadius: rayon.rond,
-    backgroundColor: couleurs.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    cadre: { borderRadius: rayon.l, overflow: 'hidden', backgroundColor: couleurs.surfaceAlt },
+    avant: { position: 'absolute', top: 0, bottom: 0, left: 0, overflow: 'hidden' },
+    etiquette: {
+      position: 'absolute',
+      top: espace.s,
+      backgroundColor: couleurs.voile,
+      borderRadius: rayon.s,
+      paddingHorizontal: espace.s,
+      paddingVertical: espace.xs,
+    },
+    trait: { position: 'absolute', top: 0, bottom: 0, width: 4, backgroundColor: couleurs.surface, alignItems: 'center', justifyContent: 'center' },
+    poignee: {
+      width: 48,
+      height: 48,
+      borderRadius: rayon.rond,
+      backgroundColor: couleurs.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  }),
+);

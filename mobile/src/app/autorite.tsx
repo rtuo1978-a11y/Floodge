@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Bot, ChevronRight, CircleCheck, Construction, Eye, FileCheck, Megaphone, Send, TriangleExclamationPoint, X } from 'lucide-react-native';
+import { Bot, ChartColumn, ChevronRight, CircleCheck, Construction, Eye, FileCheck, Megaphone, Send, TriangleExclamationPoint, X } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { Apparition } from '../components/anim';
@@ -84,6 +84,14 @@ export default function AutoriteEcran() {
           titre="Points noirs"
           sousTitre="Vérifier, confier à un partenaire, clôturer"
           onPress={() => router.push('/gestion-causes')}
+          droite={<ChevronRight size={20} color={couleurs.texteSecondaire} />}
+        />
+        <View style={ui.separateur} />
+        <LigneListe
+          icone={ChartColumn}
+          titre="Tableau de bord"
+          sousTitre="Chiffres par quartier, exports PDF et Excel"
+          onPress={() => router.push('/tableau-de-bord')}
           droite={<ChevronRight size={20} color={couleurs.texteSecondaire} />}
         />
       </Carte>

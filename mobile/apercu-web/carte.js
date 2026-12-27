@@ -4,7 +4,7 @@ import React, { createContext, forwardRef, useContext, useImperativeHandle, useS
 const Ctx = createContext(null);
 export const PROVIDER_GOOGLE = 'google';
 
-const MapView = forwardRef(function MapView({ initialRegion, children, onPress, onLongPress }, ref) {
+const MapView = forwardRef(function MapView({ initialRegion, children, onPress, onLongPress, userInterfaceStyle }, ref) {
   const [taille, setTaille] = useState({ w: 390, h: 760 });
   const region = initialRegion;
   useImperativeHandle(ref, () => ({ fitToCoordinates() {}, animateToRegion() {} }));
@@ -21,7 +21,7 @@ const MapView = forwardRef(function MapView({ initialRegion, children, onPress, 
   };
   const fond = {
     position: 'absolute', inset: 0, overflow: 'hidden',
-    background: 'linear-gradient(170deg,#F3F6EE 0%,#EDF2E8 50%,#E3EEF5 68%,#D3E6F3 100%)',
+    background: userInterfaceStyle === 'dark' ? '#16293b' : 'linear-gradient(170deg,#F3F6EE 0%,#EDF2E8 50%,#E3EEF5 68%,#D3E6F3 100%)',
   };
   return React.createElement('div', {
     style: fond,
@@ -32,10 +32,10 @@ const MapView = forwardRef(function MapView({ initialRegion, children, onPress, 
   },
     React.createElement('svg', { width: taille.w, height: taille.h, style: { position: 'absolute', inset: 0 } },
       // lagune Ébrié (décor)
-      React.createElement('path', { d: `M0 ${taille.h*0.66} C ${taille.w*0.25} ${taille.h*0.58}, ${taille.w*0.5} ${taille.h*0.72}, ${taille.w} ${taille.h*0.62} L ${taille.w} ${taille.h*0.74} C ${taille.w*0.6} ${taille.h*0.82}, ${taille.w*0.3} ${taille.h*0.7}, 0 ${taille.h*0.78} Z`, fill: '#bcd7ee' }),
+      React.createElement('path', { d: `M0 ${taille.h*0.66} C ${taille.w*0.25} ${taille.h*0.58}, ${taille.w*0.5} ${taille.h*0.72}, ${taille.w} ${taille.h*0.62} L ${taille.w} ${taille.h*0.74} C ${taille.w*0.6} ${taille.h*0.82}, ${taille.w*0.3} ${taille.h*0.7}, 0 ${taille.h*0.78} Z`, fill: userInterfaceStyle === 'dark' ? '#0a3b63' : '#bcd7ee' }),
       // routes (décor)
       ...[[0.1,0.2,0.9,0.35],[0.05,0.5,0.95,0.45],[0.45,0.05,0.5,0.95],[0.2,0.9,0.75,0.1]].map(([a,b,c,d],i) =>
-        React.createElement('line', { key: 'r'+i, x1: a*taille.w, y1: b*taille.h, x2: c*taille.w, y2: d*taille.h, stroke: '#ffffff', strokeWidth: 5, strokeLinecap: 'round' })),
+        React.createElement('line', { key: 'r'+i, x1: a*taille.w, y1: b*taille.h, x2: c*taille.w, y2: d*taille.h, stroke: userInterfaceStyle === 'dark' ? '#2c475f' : '#ffffff', strokeWidth: 5, strokeLinecap: 'round' })),
       React.createElement(Ctx.Provider, { value: proj }, children),
     ),
     React.createElement('div', { style: { position: 'absolute', right: 6, bottom: 2, fontSize: 9, color: '#789', fontFamily: 'sans-serif' } }, 'Aperçu web — Google Maps sur téléphone'),

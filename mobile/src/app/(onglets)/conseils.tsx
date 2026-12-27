@@ -9,7 +9,7 @@ import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import type { Conseil, MomentConseil } from '../../lib/types';
 import { lire } from '../../lib/voix';
-import { couleurs, espace, ombre, rayon } from '../../theme';
+import { couleurs, espace, ombre, rayon, selonMode } from '../../theme';
 
 const MOMENTS: { cle: MomentConseil; libelle: string; intro: string; icone: LucideIcon }[] = [
   { cle: 'AVANT', libelle: 'Avant', intro: 'Préparez-vous pendant la saison des pluies.', icone: CloudRain },
@@ -110,13 +110,13 @@ export default function ConseilsEcran() {
       <View style={[styles.ia, ombre.moyenne]}>
         <View style={[styles.conseil, { marginBottom: espace.m }]}>
           <View style={styles.iconeIa}>
-            <Sparkles size={20} color={couleurs.surPrimaire} />
+            <Sparkles size={20} color={couleurs.surFonce} />
           </View>
           <View style={{ flex: 1 }}>
             <Texte variante="titre3" couleur={couleurs.surFonce}>
               Conseils pour ma situation
             </Texte>
-            <Texte variante="petit" couleur={couleurs.primaireDoux}>
+            <Texte variante="petit" couleur={couleurs.surFonce}>
               Décrivez ce que vous vivez, l'IA FlowManage vous répond.
             </Texte>
           </View>
@@ -178,42 +178,44 @@ export default function ConseilsEcran() {
   );
 }
 
-const styles = StyleSheet.create({
-  intro: { flexDirection: 'row', alignItems: 'center', gap: espace.s, marginVertical: espace.m },
-  conseil: { flexDirection: 'row', alignItems: 'flex-start', gap: espace.sm },
-  numero: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: couleurs.primaireDoux,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ia: { backgroundColor: couleurs.primaire, borderRadius: rayon.xl, padding: espace.m, marginTop: espace.l },
-  iconeIa: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: couleurs.voileClairFort,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  zoneSaisie: { backgroundColor: couleurs.surface, borderRadius: rayon.l, padding: espace.m },
-  lienAssistant: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espace.sm,
-    borderRadius: rayon.l,
-    borderWidth: 1,
-    borderColor: couleurs.bordure,
-    padding: espace.m,
-  },
-  iconeAssistant: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: couleurs.primaireDoux,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    intro: { flexDirection: 'row', alignItems: 'center', gap: espace.s, marginVertical: espace.m },
+    conseil: { flexDirection: 'row', alignItems: 'flex-start', gap: espace.sm },
+    numero: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: couleurs.primaireDoux,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    ia: { backgroundColor: couleurs.herosEau, borderRadius: rayon.xl, padding: espace.m, marginTop: espace.l },
+    iconeIa: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: couleurs.voileClairFort,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    zoneSaisie: { backgroundColor: couleurs.surface, borderRadius: rayon.l, padding: espace.m },
+    lienAssistant: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: espace.sm,
+      borderRadius: rayon.l,
+      borderWidth: 1,
+      borderColor: couleurs.bordure,
+      padding: espace.m,
+    },
+    iconeAssistant: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: couleurs.primaireDoux,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  }),
+);

@@ -2,7 +2,7 @@ import { MapPin } from 'lucide-react-native';
 import { Image, StyleSheet, View } from 'react-native';
 import { ilYa, lieuCause, PRIORITES, STATUTS_CAUSE, TYPES_CAUSE } from '../lib/format';
 import type { Cause } from '../lib/types';
-import { couleurs, espace, rayon } from '../theme';
+import { couleurs, espace, rayon, selonMode } from '../theme';
 import { Carte, PastilleNiveau, Texte } from './ui';
 
 /** Un point noir dans une liste : photo, type, lieu, avancement. */
@@ -33,9 +33,11 @@ export function CarteCause({ cause: c, onPress, priorite = false }: { cause: Cau
   );
 }
 
-const styles = StyleSheet.create({
-  ligne: { flexDirection: 'row', gap: espace.sm },
-  lieu: { flexDirection: 'row', alignItems: 'center', gap: espace.xs },
-  vignette: { width: 88, height: 88, borderRadius: rayon.m, backgroundColor: couleurs.surfaceAlt },
-  pastilles: { flexDirection: 'row', flexWrap: 'wrap', gap: espace.xs },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    ligne: { flexDirection: 'row', gap: espace.sm },
+    lieu: { flexDirection: 'row', alignItems: 'center', gap: espace.xs },
+    vignette: { width: 88, height: 88, borderRadius: rayon.m, backgroundColor: couleurs.surfaceAlt },
+    pastilles: { flexDirection: 'row', flexWrap: 'wrap', gap: espace.xs },
+  }),
+);

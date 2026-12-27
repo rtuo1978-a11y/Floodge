@@ -10,7 +10,7 @@ import { api } from '../lib/api';
 import { nombre } from '../lib/format';
 import { haptique } from '../lib/haptique';
 import type { BilanCauses, Cause } from '../lib/types';
-import { couleurs, espace, ombre, rayon } from '../theme';
+import { couleurs, espace, ombre, rayon, selonMode } from '../theme';
 
 /** Points noirs : ce qui a été signalé, ce qui a été nettoyé, et mes propres signalements. */
 export default function PointsNoirsEcran() {
@@ -93,9 +93,9 @@ function Bilan({ bilan }: { bilan: BilanCauses | null }) {
       }
     >
       <View style={styles.vague} pointerEvents="none">
-        <Vagues hauteur={90} couleur={couleurs.primaire} opacite={0.65} dureeMs={7000} sens={-1} />
+        <Vagues hauteur={90} couleur={couleurs.herosEau} opacite={0.65} dureeMs={7000} sens={-1} />
         <View style={[StyleSheet.absoluteFill, { top: 22 }]}>
-          <Vagues hauteur={70} couleur={couleurs.secondairePlein} opacite={0.75} />
+          <Vagues hauteur={70} couleur={couleurs.herosTurquoise} opacite={0.75} />
         </View>
       </View>
       <View style={styles.chiffre}>
@@ -117,9 +117,11 @@ function Bilan({ bilan }: { bilan: BilanCauses | null }) {
   );
 }
 
-const styles = StyleSheet.create({
-  bilan: { backgroundColor: couleurs.primaireFonce, borderRadius: rayon.xl, padding: espace.l, paddingBottom: espace.m, overflow: 'hidden' },
-  vague: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 72 },
-  chiffre: { flexDirection: 'row', alignItems: 'flex-end', gap: espace.sm, marginBottom: espace.sm },
-  plastique: { flexDirection: 'row', alignItems: 'center', gap: espace.s, marginTop: espace.xl },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    bilan: { backgroundColor: couleurs.heros, borderRadius: rayon.xl, padding: espace.l, paddingBottom: espace.m, overflow: 'hidden' },
+    vague: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 72 },
+    chiffre: { flexDirection: 'row', alignItems: 'flex-end', gap: espace.sm, marginBottom: espace.sm },
+    plastique: { flexDirection: 'row', alignItems: 'center', gap: espace.s, marginTop: espace.xl },
+  }),
+);

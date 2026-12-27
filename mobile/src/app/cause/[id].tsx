@@ -11,7 +11,7 @@ import { useAuth } from '../../lib/auth';
 import { ilYa, lieuCause, nombre, PRIORITES, STATUTS_CAUSE, TYPES_CAUSE, TYPES_ORGANISATION } from '../../lib/format';
 import { haptique } from '../../lib/haptique';
 import type { CauseDetail, Organisation, PrioriteCause } from '../../lib/types';
-import { couleurs, espace, rayon } from '../../theme';
+import { couleurs, espace, rayon, selonMode } from '../../theme';
 
 /** Dossier d'un point noir : photo, avancement, et les actions permises à celui qui regarde. */
 export default function CauseEcran() {
@@ -150,7 +150,7 @@ function Frise({ c }: { c: CauseDetail }) {
           <View style={styles.etape} accessible accessibilityLabel={l.date ? `${l.texte}, ${l.date}` : `À venir : ${l.texte}`}>
             <View style={{ alignItems: 'center' }}>
               <View style={[styles.rond, l.s ? { backgroundColor: l.s.couleur, borderColor: l.s.couleur } : null]}>
-                {l.s ? <l.s.icone size={16} color={couleurs.surFonce} strokeWidth={2.4} /> : null}
+                {l.s ? <l.s.icone size={16} color={couleurs.surAplat} strokeWidth={2.4} /> : null}
               </View>
               {i < lignes.length - 1 ? <View style={[styles.lien, { backgroundColor: lignes[i + 1].s ? couleurs.primaire : couleurs.bordure }]} /> : null}
             </View>
@@ -325,18 +325,20 @@ function Cloture({ c, action, agir }: PropsAction) {
   );
 }
 
-const styles = StyleSheet.create({
-  photo: { width: '100%', height: 240, borderRadius: rayon.l, backgroundColor: couleurs.surfaceAlt },
-  etape: { flexDirection: 'row', gap: espace.sm },
-  rond: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: couleurs.bordureForte,
-    backgroundColor: couleurs.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lien: { flex: 1, width: 3, minHeight: 16 },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    photo: { width: '100%', height: 240, borderRadius: rayon.l, backgroundColor: couleurs.surfaceAlt },
+    etape: { flexDirection: 'row', gap: espace.sm },
+    rond: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      borderWidth: 2,
+      borderColor: couleurs.bordureForte,
+      backgroundColor: couleurs.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    lien: { flex: 1, width: 3, minHeight: 16 },
+  }),
+);

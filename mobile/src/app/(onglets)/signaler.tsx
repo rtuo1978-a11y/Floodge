@@ -28,9 +28,10 @@ import { useFileAttente } from '../../lib/fileAttente';
 import { aplat, NIVEAUX_INONDATION, TYPES_CAUSE } from '../../lib/format';
 import { haptique } from '../../lib/haptique';
 import { choisirPhoto, type PhotoChoisie } from '../../lib/photo';
+import { styleCarte } from '../../lib/styleCarte';
 import { ABIDJAN, positionActuelle } from '../../lib/position';
 import type { NiveauInondation, Point, TypeCause } from '../../lib/types';
-import { couleurs, espace, ombre, rayon } from '../../theme';
+import { couleurs, espace, ombre, rayon, selonMode } from '../../theme';
 
 type Genre = 'inondation' | 'cause';
 const NB_ETAPES = 3;
@@ -137,7 +138,7 @@ export default function SignalerEcran() {
           <View style={styles.merci} accessibilityLiveRegion="assertive">
             <Rebond>
               <View style={[styles.rondMerci, { backgroundColor: differe ? couleurs.primaireFonce : couleurs.succes }]}>
-                {differe ? <CloudOff size={48} color={couleurs.surFonce} /> : <CircleCheck size={52} color={couleurs.surFonce} strokeWidth={2.2} />}
+                {differe ? <CloudOff size={48} color={couleurs.surAplat} /> : <CircleCheck size={52} color={couleurs.surAplat} strokeWidth={2.2} />}
               </View>
             </Rebond>
             <Texte variante="titre1" style={{ textAlign: 'center', marginTop: espace.l }}>
@@ -179,7 +180,7 @@ export default function SignalerEcran() {
             titre="L'eau monte"
             texte="Une rue, une cour ou une maison est inondée maintenant."
             icone={WavesHorizontal}
-            fond={couleurs.primaire}
+            fond={couleurs.herosEau}
             vague={couleurs.eauProfonde}
             onPress={() => choisir('inondation')}
           />
@@ -189,8 +190,8 @@ export default function SignalerEcran() {
             titre="Un point noir"
             texte="Caniveau bouché, ordures, pont abîmé : ce qui causera la prochaine inondation."
             icone={Construction}
-            fond={couleurs.primaireFonce}
-            vague={couleurs.secondairePlein}
+            fond={couleurs.heros}
+            vague={couleurs.herosTurquoise}
             onPress={() => choisir('cause')}
           />
         </Apparition>
@@ -253,8 +254,8 @@ export default function SignalerEcran() {
                 accessibilityLabel="Prendre une photo"
                 style={({ pressed }) => [styles.declencheur, ombre.moyenne, pressed ? { backgroundColor: couleurs.primairePresse, transform: [{ scale: 0.98 }] } : null]}
               >
-                <Camera size={64} color={couleurs.surFonce} strokeWidth={1.8} />
-                <Texte variante="titre2" couleur={couleurs.surFonce}>
+                <Camera size={64} color={couleurs.surPrimaire} strokeWidth={1.8} />
+                <Texte variante="titre2" couleur={couleurs.surPrimaire}>
                   Prendre une photo
                 </Texte>
               </Pressable>
@@ -272,6 +273,7 @@ export default function SignalerEcran() {
             {position || !recherche ? (
               <MapView
                 key={position ? 'gps' : 'defaut'}
+                {...styleCarte()}
                 style={StyleSheet.absoluteFill}
                 provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
                 initialRegion={{ ...(position ?? ABIDJAN), latitudeDelta: position ? 0.006 : 0.12, longitudeDelta: position ? 0.006 : 0.12 }}
@@ -367,7 +369,7 @@ export default function SignalerEcran() {
                     couleur={couleurs.primaireFonce}
                     doux={couleurs.primaireDoux}
                     plein={couleurs.primaireFonce}
-                    surPlein={couleurs.surFonce}
+                    surPlein={couleurs.surAplat}
                     onPress={() => setType(t)}
                   />
                 ))}
@@ -481,28 +483,30 @@ function Choix(p: {
   );
 }
 
-const styles = StyleSheet.create({
-  ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.s },
-  progression: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, marginBottom: espace.l },
-  tuile: { minHeight: 176, borderRadius: rayon.xl, padding: espace.l, marginBottom: espace.m, gap: espace.m, overflow: 'hidden' },
-  vagueTuile: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 56 },
-  iconeTuile: { width: 56, height: 56, borderRadius: rayon.l, backgroundColor: couleurs.voileClairFort, alignItems: 'center', justifyContent: 'center' },
-  declencheur: {
-    height: 280,
-    borderRadius: rayon.xl,
-    backgroundColor: couleurs.primaire,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: espace.m,
-    marginBottom: espace.s,
-  },
-  photo: { width: '100%', height: 280, borderRadius: rayon.xl, marginBottom: espace.s },
-  carte: { height: 260, borderRadius: rayon.xl, overflow: 'hidden', backgroundColor: couleurs.surfaceAlt },
-  attente: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: espace.m },
-  choix: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, borderWidth: 2, borderRadius: rayon.l, padding: espace.sm, minHeight: 72 },
-  iconeChoix: { width: 48, height: 48, borderRadius: rayon.m, alignItems: 'center', justifyContent: 'center' },
-  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  radioPlein: { width: 12, height: 12, borderRadius: 6 },
-  merci: { alignItems: 'center', paddingVertical: espace.xl },
-  rondMerci: { width: 104, height: 104, borderRadius: rayon.rond, alignItems: 'center', justifyContent: 'center' },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.s },
+    progression: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, marginBottom: espace.l },
+    tuile: { minHeight: 176, borderRadius: rayon.xl, padding: espace.l, marginBottom: espace.m, gap: espace.m, overflow: 'hidden' },
+    vagueTuile: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 56 },
+    iconeTuile: { width: 56, height: 56, borderRadius: rayon.l, backgroundColor: couleurs.voileClairFort, alignItems: 'center', justifyContent: 'center' },
+    declencheur: {
+      height: 280,
+      borderRadius: rayon.xl,
+      backgroundColor: couleurs.primaire,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: espace.m,
+      marginBottom: espace.s,
+    },
+    photo: { width: '100%', height: 280, borderRadius: rayon.xl, marginBottom: espace.s },
+    carte: { height: 260, borderRadius: rayon.xl, overflow: 'hidden', backgroundColor: couleurs.surfaceAlt },
+    attente: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: espace.m },
+    choix: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, borderWidth: 2, borderRadius: rayon.l, padding: espace.sm, minHeight: 72 },
+    iconeChoix: { width: 48, height: 48, borderRadius: rayon.m, alignItems: 'center', justifyContent: 'center' },
+    radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+    radioPlein: { width: 12, height: 12, borderRadius: 6 },
+    merci: { alignItems: 'center', paddingVertical: espace.xl },
+    rondMerci: { width: 104, height: 104, borderRadius: rayon.rond, alignItems: 'center', justifyContent: 'center' },
+  }),
+);

@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Check, Construction, LocateFixed, MapPin, RefreshCw, Route, Siren, Volume2, X } from 'lucide-react-native';
+import { Car, Check, Construction, LocateFixed, MapPin, RefreshCw, Route, Siren, Volume2, X } from 'lucide-react-native';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import MapView, { Marker, Polygon, Polyline, PROVIDER_GOOGLE, type LatLng } from 'react-native-maps';
@@ -9,10 +9,11 @@ import { haptique } from '../../lib/haptique';
 import { Bouton, BoutonIcone, PastilleNiveau, Texte } from '../../components/ui';
 import { api } from '../../lib/api';
 import { aplat, distance, duree, ilYa, lieuCause, NIVEAUX_ALERTE, NIVEAUX_INONDATION, NIVEAUX_RISQUE, ORDRE_ALERTES, STATUTS_CAUSE, TYPES_CAUSE } from '../../lib/format';
+import { styleCarte } from '../../lib/styleCarte';
 import { ABIDJAN, decoderPolyline, positionActuelle } from '../../lib/position';
 import { lire } from '../../lib/voix';
 import type { Alerte, Cause, Itineraire, NiveauRisque, Point, Signalement, ZoneFeature } from '../../lib/types';
-import { couleurs, espace, ombre, rayon, taille } from '../../theme';
+import { couleurs, espace, ombre, rayon, taille, selonMode } from '../../theme';
 
 /** Anneaux extérieurs d'une zone GeoJSON → coordonnées react-native-maps */
 function contours(z: ZoneFeature): LatLng[][] {
@@ -169,6 +170,7 @@ export default function CarteEcran() {
     <View style={{ flex: 1, backgroundColor: couleurs.fond }}>
       <MapView
         ref={carte}
+        {...styleCarte()}
         style={StyleSheet.absoluteFill}
         provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
         initialRegion={{
@@ -230,7 +232,7 @@ export default function CarteEcran() {
             <Marker
               key={c.id}
               coordinate={c}
-              pinColor={couleurs.primaireFonce}
+              pinColor={couleurs.pointNoir}
               title={`Point noir : ${t.libelle}`}
               tracksViewChanges={false}
               accessibilityLabel={`Point noir : ${t.libelle}`}
@@ -240,7 +242,7 @@ export default function CarteEcran() {
               }}
             >
               <View style={[styles.marqueur, styles.marqueurCause]}>
-                <t.icone size={16} color={couleurs.surFonce} strokeWidth={2.5} />
+                <t.icone size={16} color={couleurs.surPointNoir} strokeWidth={2.5} />
               </View>
             </Marker>
           );
@@ -311,7 +313,7 @@ export default function CarteEcran() {
 
         {erreur ? (
           <Pressable onPress={charger} style={[styles.alerte, { backgroundColor: couleurs.erreur }]} accessibilityRole="button">
-            <Texte variante="petitGras" couleur={couleurs.surFonce}>
+            <Texte variante="petitGras" couleur={couleurs.surAplat}>
               {erreur} — toucher pour réessayer
             </Texte>
           </Pressable>
@@ -386,7 +388,27 @@ export default function CarteEcran() {
       {/* ---------- Bas : boutons flottants + panneau contextuel ---------- */}
       <View style={styles.bas} pointerEvents="box-none">
         <View style={styles.flottants} pointerEvents="box-none">
-          <BoutonIcone icone={LocateFixed} libelle="Centrer sur ma position" onPress={recentrer} />
+          <View style={{ gap: espace.s }}>
+            <BoutonIcone icone={LocateFixed} libelle="Centrer sur ma position" onPress={recentrer} />
+            <Pressable
+              onPress={() => {
+                haptique.appui();
+                router.push(
+                  destination
+                    ? { pathname: '/conduite', params: { lat: String(destination.latitude), lng: String(destination.longitude) } }
+                    : '/conduite',
+                );
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Mode conduite"
+              style={({ pressed }) => [styles.conduire, ombre.moyenne, { opacity: pressed ? 0.8 : 1 }]}
+            >
+              <Car size={24} color={couleurs.surFonce} />
+              <Texte variante="boutonPetit" couleur={couleurs.surFonce}>
+                Je conduis
+              </Texte>
+            </Pressable>
+          </View>
           <Pressable
             onPress={() => {
               haptique.appui();
@@ -534,105 +556,116 @@ function Panneau({
   );
 }
 
-const styles = StyleSheet.create({
-  haut: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    paddingHorizontal: espace.m,
-    gap: espace.s,
-  },
-  barre: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espace.sm,
-    backgroundColor: couleurs.surface,
-    borderRadius: rayon.l,
-    paddingLeft: espace.sm,
-    paddingRight: espace.xs,
-    paddingVertical: espace.s,
-    marginTop: espace.s,
-  },
-  alerte: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espace.sm,
-    borderRadius: rayon.l,
-    paddingHorizontal: espace.m,
-    paddingVertical: espace.sm,
-    minHeight: taille.cible,
-  },
-  legende: { gap: espace.s, paddingVertical: espace.xs },
-  puce: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espace.xs,
-    backgroundColor: couleurs.surface,
-    borderRadius: rayon.rond,
-    paddingHorizontal: espace.sm,
-    minHeight: 48,
-  },
-  pointLegende: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  puceActive: { backgroundColor: couleurs.primaire },
-  marqueur: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2.5,
-    borderColor: couleurs.surface,
-  },
-  marqueurCause: { borderRadius: 8, backgroundColor: couleurs.primaireFonce },
-  bas: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  flottants: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    paddingHorizontal: espace.m,
-    marginBottom: espace.sm,
-  },
-  sos: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: couleurs.surface,
-  },
-  panneau: {
-    backgroundColor: couleurs.surface,
-    borderTopLeftRadius: rayon.xl,
-    borderTopRightRadius: rayon.xl,
-    paddingHorizontal: espace.m,
-    paddingTop: espace.s,
-    paddingBottom: espace.m,
-    gap: espace.s,
-  },
-  poignee: {
-    alignSelf: 'center',
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: couleurs.bordureForte,
-    marginBottom: espace.xs,
-  },
-  entreHaut: { flexDirection: 'row', alignItems: 'flex-start', gap: espace.s },
-  ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.s },
-  iconeAide: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: couleurs.primaireDoux,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    haut: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      paddingHorizontal: espace.m,
+      gap: espace.s,
+    },
+    barre: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: espace.sm,
+      backgroundColor: couleurs.surface,
+      borderRadius: rayon.l,
+      paddingLeft: espace.sm,
+      paddingRight: espace.xs,
+      paddingVertical: espace.s,
+      marginTop: espace.s,
+    },
+    alerte: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: espace.sm,
+      borderRadius: rayon.l,
+      paddingHorizontal: espace.m,
+      paddingVertical: espace.sm,
+      minHeight: taille.cible,
+    },
+    legende: { gap: espace.s, paddingVertical: espace.xs },
+    puce: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: espace.xs,
+      backgroundColor: couleurs.surface,
+      borderRadius: rayon.rond,
+      paddingHorizontal: espace.sm,
+      minHeight: 48,
+    },
+    pointLegende: {
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    puceActive: { backgroundColor: couleurs.primaire },
+    marqueur: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 2.5,
+      borderColor: couleurs.surface,
+    },
+    conduire: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: espace.s,
+      minHeight: 56,
+      paddingHorizontal: espace.m,
+      borderRadius: rayon.rond,
+      backgroundColor: couleurs.heros,
+    },
+    marqueurCause: { borderRadius: 8, backgroundColor: couleurs.pointNoir },
+    bas: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+    flottants: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-end',
+      paddingHorizontal: espace.m,
+      marginBottom: espace.sm,
+    },
+    sos: {
+      width: 68,
+      height: 68,
+      borderRadius: 34,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 4,
+      borderColor: couleurs.surface,
+    },
+    panneau: {
+      backgroundColor: couleurs.surface,
+      borderTopLeftRadius: rayon.xl,
+      borderTopRightRadius: rayon.xl,
+      paddingHorizontal: espace.m,
+      paddingTop: espace.s,
+      paddingBottom: espace.m,
+      gap: espace.s,
+    },
+    poignee: {
+      alignSelf: 'center',
+      width: 40,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: couleurs.bordureForte,
+      marginBottom: espace.xs,
+    },
+    entreHaut: { flexDirection: 'row', alignItems: 'flex-start', gap: espace.s },
+    ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.s },
+    iconeAide: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: couleurs.primaireDoux,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  }),
+);

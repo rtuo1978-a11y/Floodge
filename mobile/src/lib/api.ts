@@ -14,6 +14,7 @@ import type {
   Organisation,
   Point,
   PrioriteCause,
+  ResumeRapport,
   Session,
   Signalement,
   StatutCause,
@@ -33,6 +34,8 @@ let jeton: string | null = null;
 export const definirJeton = (t: string | null) => {
   jeton = t;
 };
+
+export const enTeteJeton = (): Record<string, string> => (jeton ? { authorization: `Bearer ${jeton}` } : {});
 
 export class ErreurApi extends Error {
   constructor(
@@ -65,7 +68,7 @@ async function requete<T>(chemin: string, options: { method?: string; body?: unk
   return json as T;
 }
 
-const qs = (params: Record<string, string | number | undefined | null>) => {
+export const qs = (params: Record<string, string | number | undefined | null>) => {
   const p = Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '');
   return p.length ? `?${p.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}` : '';
 };
@@ -123,6 +126,9 @@ export const api = {
   transmettreCause: (id: string, d: { organisationId: string; consigne?: string }) =>
     requete<CauseDetail>(`/causes/${id}/transmettre`, { body: d }),
   cloturerCause: (id: string) => requete<CauseDetail>(`/causes/${id}/cloturer`, { method: 'PATCH' }),
+
+  // Tableau de bord de la mairie
+  rapport: (f: { debut?: string; fin?: string; commune?: string }) => requete<ResumeRapport>(`/rapports${qs(f)}`),
 
   // Partenaires et interventions
   organisations: () => requete<Organisation[]>('/organisations'),

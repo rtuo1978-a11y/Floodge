@@ -47,7 +47,7 @@ const palette = {
 };
 
 // ---------- Couleurs sémantiques (à utiliser dans les écrans) ----------
-export const couleurs = {
+const clair = {
   // marque : bleu = « je peux agir et je peux faire confiance »
   primaire: palette.eau,
   primaireFonce: palette.nuit,
@@ -56,6 +56,13 @@ export const couleurs = {
   primaireTresDoux: palette.eau50,
   secondairePresse: palette.eauPresseDoux,
   surPrimaire: palette.blanc,
+  // grands blocs colorés avec du texte blanc, de jour comme de nuit
+  heros: palette.nuit,
+  herosEau: palette.eau,
+  herosTurquoise: palette.turquoise,
+  // marqueur de point noir sur la carte
+  pointNoir: palette.nuit,
+  surPointNoir: palette.blanc,
   // éléments secondaires, prévention et recyclage
   secondaire: palette.turquoiseTexte,
   secondairePlein: palette.turquoise,
@@ -75,6 +82,7 @@ export const couleurs = {
   fond: palette.fond,
   surface: palette.blanc,
   surfaceAlt: palette.gris100,
+  segmentActif: palette.blanc,
   bordure: palette.gris200,
   bordureForte: palette.gris300,
 
@@ -84,6 +92,8 @@ export const couleurs = {
   texteSecondaire: palette.gris600,
   texteDesactive: palette.gris500,
   surFonce: palette.blanc,
+  /** Texte posé sur un aplat de niveau ou de statut (sombre la nuit, car ces couleurs y sont claires) */
+  surAplat: palette.blanc,
 
   // retours
   succes: palette.vert,
@@ -114,12 +124,106 @@ export const couleurs = {
   intervention: palette.violet,
   interventionDoux: palette.violet50,
 
+  // graphiques : deux séries distinguables par les daltoniens
+  serieEau: '#0B5FA5',
+  serieCauses: '#2A9D8F',
+
   // eau dessinée (illustrations)
   eauClaire: '#5BA7DE',
   eauProfonde: '#1F78BF',
 
   voile: 'rgba(15, 42, 67, 0.5)',
 };
+
+export type Couleurs = typeof clair;
+
+/**
+ * Version de nuit (fond #0B1B2B de la charte). Les couleurs de texte sont éclaircies pour garder
+ * au moins 4,5:1 ; les niveaux restent vert, jaune, orange, rouge.
+ */
+const nuit: Couleurs = {
+  ...clair,
+  primaire: '#7CBBF0',
+  primaireFonce: '#D3E8FA',
+  primairePresse: '#A3D0F5',
+  primaireDoux: '#17395A',
+  primaireTresDoux: '#132F4A',
+  secondairePresse: '#1F4A73',
+  surPrimaire: '#0B1B2B',
+  heros: '#12385A',
+  herosEau: '#0B4F8A',
+  herosTurquoise: '#14655F',
+  pointNoir: '#E3EDF5',
+  surPointNoir: '#0F2A43',
+  secondaire: '#74D0C8',
+  secondairePlein: '#2FA39B',
+  secondaireDoux: '#123F40',
+  or: '#F0C75E',
+  orDoux: '#3B3212',
+  argent: '#C3CFDA',
+  bronze: '#E9A27A',
+  fond: '#0B1B2B',
+  surface: '#13283C',
+  surfaceAlt: '#1B344B',
+  segmentActif: '#2B4C6B',
+  bordure: '#27435C',
+  bordureForte: '#4A6883',
+  titre: '#F1F6FA',
+  texte: '#E8EFF5',
+  texteSecondaire: '#B1C1CF',
+  texteDesactive: '#94A7B8',
+  surAplat: '#0B1B2B',
+  succes: '#86D08B',
+  succesDoux: '#17392A',
+  erreur: '#FF9C96',
+  erreurDoux: '#47202A',
+  sosDoux: '#47202A',
+  info: '#7CBBF0',
+  infoDoux: '#17395A',
+  sure: '#86D08B',
+  sureDoux: '#17392A',
+  vigilance: '#F5D34D',
+  vigilanceDoux: '#3B3212',
+  risque: '#FFAC80',
+  risqueDoux: '#46291D',
+  danger: '#FF9C96',
+  dangerDoux: '#47202A',
+  intervention: '#D6A9EE',
+  interventionDoux: '#38234A',
+  serieEau: '#3B82D0',
+  serieCauses: '#32B0A0',
+  voile: 'rgba(5, 14, 24, 0.65)',
+};
+
+// ---------- Jour / nuit ----------
+export type Mode = 'clair' | 'sombre';
+const PALETTES: Record<Mode, Couleurs> = { clair, sombre: nuit };
+
+/** Couleurs du mode en cours. L'objet est mis à jour sur place par `appliquerMode`. */
+export const couleurs: Couleurs = { ...clair };
+let modeActuel: Mode = 'clair';
+export const modeSombre = () => modeActuel === 'sombre';
+
+const recettes: (() => void)[] = [];
+
+/**
+ * Styles ou constantes qui dépendent des couleurs. À utiliser à la place d'un objet simple :
+ *   const styles = selonMode(() => StyleSheet.create({ ... }));
+ * La fabrique est rejouée quand le mode change. Écrire directement `couleurs.x` dans un composant marche aussi.
+ */
+export function selonMode<T extends object>(fabrique: () => T): T {
+  const objet = { ...fabrique() };
+  recettes.push(() => Object.assign(objet, fabrique()));
+  return objet;
+}
+
+/** Appelé par ThemeProvider, qui remonte ensuite l'affichage. */
+export function appliquerMode(mode: Mode) {
+  if (mode === modeActuel) return;
+  modeActuel = mode;
+  Object.assign(couleurs, PALETTES[mode]);
+  recettes.forEach((r) => r());
+}
 
 // ---------- Typographie ----------
 // Titres : Lexend (conçue pour la lisibilité) — Texte : Atkinson Hyperlegible

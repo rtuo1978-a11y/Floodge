@@ -5,7 +5,7 @@ import { api } from '../lib/api';
 import { haptique } from '../lib/haptique';
 import { choisirPhoto, type PhotoChoisie } from '../lib/photo';
 import type { Intervention } from '../lib/types';
-import { couleurs, espace, rayon } from '../theme';
+import { couleurs, espace, rayon, selonMode } from '../theme';
 import { Bandeau, Bouton, Carte, Champ, EnTeteSection, Texte } from './ui';
 
 /** « 12,5 » → 12.5 ; vide ou invalide → undefined */
@@ -114,6 +114,8 @@ export function ActionsPartenaire({ intervention: i, apres }: { intervention: In
   );
 }
 
-const styles = StyleSheet.create({
-  photo: { width: '100%', height: 200, borderRadius: rayon.m, marginBottom: espace.s },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    photo: { width: '100%', height: 200, borderRadius: rayon.m, marginBottom: espace.s },
+  }),
+);

@@ -8,7 +8,7 @@ import { useAuth } from '../lib/auth';
 import { ilYa } from '../lib/format';
 import { positionActuelle } from '../lib/position';
 import type { DemandeSecours } from '../lib/types';
-import { couleurs, espace, ombre, rayon, taille } from '../theme';
+import { couleurs, espace, ombre, rayon, taille, selonMode } from '../theme';
 
 /** Durée d'appui nécessaire : évite les déclenchements par erreur (poche, enfant…). */
 const DUREE_MAINTIEN_MS = 1500;
@@ -124,7 +124,7 @@ export default function SosEcran() {
             {enCours.secouriste ? ` · pris en charge par ${enCours.secouriste.nom}` : ' · en attente d’une équipe'}
           </Texte>
           <View style={styles.consigne}>
-            <ShieldCheck size={20} color={couleurs.sos} />
+            <ShieldCheck size={20} color={couleurs.danger} />
             <Texte variante="petit" style={{ flex: 1 }}>
               Restez en hauteur, gardez votre téléphone allumé et faites-vous voir (lampe, tissu de couleur).
             </Texte>
@@ -204,7 +204,7 @@ export default function SosEcran() {
             accessibilityLabel={`Appeler ${n.libelle}, ${n.numero}`}
             style={({ pressed }) => [styles.numero, { backgroundColor: pressed ? couleurs.surfaceAlt : couleurs.surface }]}
           >
-            <Phone size={18} color={couleurs.sos} />
+            <Phone size={18} color={couleurs.danger} />
             <Texte variante="titre2">{n.numero}</Texte>
             <Texte variante="legende" couleur={couleurs.texteSecondaire} style={{ textAlign: 'center' }}>
               {n.libelle}
@@ -216,63 +216,65 @@ export default function SosEcran() {
   );
 }
 
-const styles = StyleSheet.create({
-  zoneBouton: { alignItems: 'center', justifyContent: 'center', height: taille.sos + 56, marginBottom: espace.m },
-  halo: {
-    position: 'absolute',
-    width: taille.sos + 40,
-    height: taille.sos + 40,
-    borderRadius: (taille.sos + 40) / 2,
-    backgroundColor: couleurs.sosDoux,
-  },
-  boutonSos: {
-    width: taille.sos,
-    height: taille.sos,
-    borderRadius: taille.sos / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 6,
-    borderColor: couleurs.surface,
-    paddingHorizontal: espace.m,
-    overflow: 'hidden',
-  },
-  contenuSos: { alignItems: 'center', zIndex: 1 },
-  remplissage: {
-    position: 'absolute',
-    width: taille.sos,
-    height: taille.sos,
-    borderRadius: taille.sos / 2,
-    backgroundColor: couleurs.sosPresse,
-  },
-  suivi: { backgroundColor: couleurs.sos, borderRadius: rayon.xl, padding: espace.l, alignItems: 'center', gap: espace.s },
-  iconeSuivi: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: couleurs.voileClairFort,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  consigne: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espace.s,
-    backgroundColor: couleurs.surface,
-    borderRadius: rayon.m,
-    padding: espace.sm,
-    marginTop: espace.s,
-    alignSelf: 'stretch',
-  },
-  numeros: { flexDirection: 'row', gap: espace.s },
-  numero: {
-    flex: 1,
-    minHeight: 96,
-    borderRadius: rayon.l,
-    borderWidth: 1,
-    borderColor: couleurs.bordure,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: espace.xxs,
-    padding: espace.s,
-  },
-});
+const styles = selonMode(() =>
+  StyleSheet.create({
+    zoneBouton: { alignItems: 'center', justifyContent: 'center', height: taille.sos + 56, marginBottom: espace.m },
+    halo: {
+      position: 'absolute',
+      width: taille.sos + 40,
+      height: taille.sos + 40,
+      borderRadius: (taille.sos + 40) / 2,
+      backgroundColor: couleurs.sosDoux,
+    },
+    boutonSos: {
+      width: taille.sos,
+      height: taille.sos,
+      borderRadius: taille.sos / 2,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 6,
+      borderColor: couleurs.surface,
+      paddingHorizontal: espace.m,
+      overflow: 'hidden',
+    },
+    contenuSos: { alignItems: 'center', zIndex: 1 },
+    remplissage: {
+      position: 'absolute',
+      width: taille.sos,
+      height: taille.sos,
+      borderRadius: taille.sos / 2,
+      backgroundColor: couleurs.sosPresse,
+    },
+    suivi: { backgroundColor: couleurs.sos, borderRadius: rayon.xl, padding: espace.l, alignItems: 'center', gap: espace.s },
+    iconeSuivi: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
+      backgroundColor: couleurs.voileClairFort,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    consigne: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: espace.s,
+      backgroundColor: couleurs.surface,
+      borderRadius: rayon.m,
+      padding: espace.sm,
+      marginTop: espace.s,
+      alignSelf: 'stretch',
+    },
+    numeros: { flexDirection: 'row', gap: espace.s },
+    numero: {
+      flex: 1,
+      minHeight: 96,
+      borderRadius: rayon.l,
+      borderWidth: 1,
+      borderColor: couleurs.bordure,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: espace.xxs,
+      padding: espace.s,
+    },
+  }),
+);
