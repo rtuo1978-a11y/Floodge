@@ -4,17 +4,24 @@ import type { Point } from './types';
 /** Centre d'Abidjan, utilisé si la position n'est pas disponible. */
 export const ABIDJAN: Point = { latitude: 5.345, longitude: -4.01 };
 
-/** Position GPS actuelle (demande l'autorisation si besoin). null si refusée. */
+let connue: Point | null = null;
+/** Dernière position obtenue depuis l'ouverture de l'app, sans attendre le GPS. */
+export const positionConnue = () => connue;
+
+const point = (p: Location.LocationObject): Point => ({ latitude: p.coords.latitude, longitude: p.coords.longitude });
+/** `null` si la réponse n'arrive pas à temps : un GPS muet ne doit jamais bloquer un écran. */
+const auPlus = <T,>(ms: number, p: Promise<T>): Promise<T | null> =>
+  Promise.race([p, new Promise<null>((fin) => setTimeout(() => fin(null), ms))]);
+
+/** Position GPS actuelle (demande l'autorisation si besoin). null si refusée ou introuvable. */
 export async function positionActuelle(): Promise<Point | null> {
-  const { status } = await Location.requestForegroundPermissionsAsync();
-  if (status !== 'granted') return null;
-  try {
-    const p = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-    return { latitude: p.coords.latitude, longitude: p.coords.longitude };
-  } catch {
-    const derniere = await Location.getLastKnownPositionAsync();
-    return derniere ? { latitude: derniere.coords.latitude, longitude: derniere.coords.longitude } : null;
-  }
+  const droit = await auPlus(30_000, Location.requestForegroundPermissionsAsync());
+  if (droit?.status !== 'granted') return null;
+  const gps = await auPlus(12_000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).catch(() => null));
+  // Sans réponse du GPS : la dernière position du téléphone, si elle a moins de 10 minutes
+  const p = gps ?? (await auPlus(3_000, Location.getLastKnownPositionAsync({ maxAge: 600_000 }).catch(() => null)));
+  if (p) connue = point(p);
+  return p ? point(p) : null;
 }
 
 /** Décode une polyline Google (itinéraires). */

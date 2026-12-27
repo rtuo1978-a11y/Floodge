@@ -10,7 +10,7 @@ import { Bouton, BoutonIcone, PastilleNiveau, Texte } from '../../components/ui'
 import { api } from '../../lib/api';
 import { aplat, distance, duree, ilYa, lieuCause, NIVEAUX_ALERTE, NIVEAUX_INONDATION, NIVEAUX_RISQUE, ORDRE_ALERTES, STATUTS_CAUSE, TYPES_CAUSE } from '../../lib/format';
 import { styleCarte } from '../../lib/styleCarte';
-import { ABIDJAN, decoderPolyline, positionActuelle } from '../../lib/position';
+import { ABIDJAN, decoderPolyline, positionActuelle, positionConnue } from '../../lib/position';
 import { lire } from '../../lib/voix';
 import type { Alerte, Cause, Itineraire, NiveauRisque, Point, Signalement, ZoneFeature } from '../../lib/types';
 import { couleurs, espace, ombre, rayon, taille, selonMode } from '../../theme';
@@ -65,12 +65,10 @@ export default function CarteEcran() {
     setErreur(null);
     setChargement(true);
     try {
-      const pos = await positionActuelle();
-      setPosition(pos);
       const [z, s, a, c] = await Promise.all([
         api.zones(),
         api.signalements({ heures: 48 }),
-        api.alertes(pos ?? undefined),
+        api.alertes(positionConnue() ?? undefined),
         api.causes(),
       ]);
       setCauses(c.filter((x) => x.statut !== 'TRAITE'));
@@ -84,10 +82,19 @@ export default function CarteEcran() {
     }
   }, []);
 
+  // La carte s'affiche tout de suite ; la position arrive après et trie les alertes par distance
+  const localiser = useCallback(async () => {
+    const pos = await positionActuelle().catch(() => null);
+    if (!pos) return;
+    setPosition(pos);
+    await api.alertes(pos).then(setAlertes, () => undefined);
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       void charger();
-    }, [charger]),
+      void localiser();
+    }, [charger, localiser]),
   );
 
   function recentrer() {

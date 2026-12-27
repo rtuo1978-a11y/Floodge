@@ -7,7 +7,7 @@ import { Bandeau, Bouton, Carte, Ecran, EtatVide, PastilleNiveau, Segments, Sque
 import { haptique } from '../../lib/haptique';
 import { api } from '../../lib/api';
 import { distance, ilYa, NIVEAUX_ALERTE, ORDRE_ALERTES } from '../../lib/format';
-import { positionActuelle } from '../../lib/position';
+import { positionActuelle, positionConnue } from '../../lib/position';
 import type { Alerte, NiveauAlerte } from '../../lib/types';
 import { arreterLecture, lire, texteAlerte } from '../../lib/voix';
 import { couleurs, espace } from '../../theme';
@@ -27,8 +27,7 @@ export default function AlertesEcran() {
     setChargement(true);
     setErreur(null);
     try {
-      const pos = await positionActuelle();
-      const liste = await api.alertes(pos ?? undefined);
+      const liste = await api.alertes(positionConnue() ?? undefined);
       setAlertes(liste);
 
       // Nouvelle alerte DANGER depuis le dernier chargement → lecture vocale automatique
@@ -47,7 +46,13 @@ export default function AlertesEcran() {
   useFocusEffect(
     useCallback(() => {
       void charger();
-      const minuterie = setInterval(charger, INTERVALLE_MS);
+      // Les alertes n'attendent pas le GPS : elles sont triées par distance dès qu'il répond
+      const localiser = () => positionActuelle().catch(() => null);
+      void localiser().then((p) => p && charger());
+      const minuterie = setInterval(() => {
+        void charger();
+        void localiser();
+      }, INTERVALLE_MS);
       return () => clearInterval(minuterie);
     }, [charger]),
   );
