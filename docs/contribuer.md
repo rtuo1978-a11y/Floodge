@@ -11,7 +11,9 @@ main                    ← version stable, démontrable (protégée)
 ```
 
 - Chaque membre travaille **sur la branche de sa partie**, ou sur une sous-branche créée à partir d'elle :
-  `git checkout backend && git checkout -b backend/alertes-push`
+  `git checkout backend && git checkout -b feat-backend-alertes-push`
+  (pas `backend/...` : git refuse ce nom tant que la branche `backend` existe)
+- Une branche ne contient **que son dossier** : ne pas recopier `backend/` ou `mobile/` dans une autre branche, sinon la fusion vers `main` entre en conflit.
 - Quand une fonctionnalité marche, on ouvre une **Pull Request** vers la branche de la partie, puis, quand la partie est stable, de la branche de la partie vers `main`.
 - On ne pousse jamais directement sur `main`.
 
