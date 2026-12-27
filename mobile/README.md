@@ -79,7 +79,7 @@ Mise en ligne gratuite : `docs/deploiement.md` (branche `integration`).
 
 Téléchargement direct : https://github.com/rtuo1978-a11y/Floodge/releases/latest/download/FlowManage.apk
 
-Publier une nouvelle version : augmenter `version` dans `app.json`, puis `git tag v0.2.0 && git push origin v0.2.0` depuis `integration`.
+Publier une nouvelle version : augmenter `version` dans `app.json`, puis sur GitHub : **Releases → Draft a new release**, étiquette `v0.2.0`, cible `integration`, **Publish release**. L'APK s'y ajoute tout seul en 15 minutes environ, si l'essai réussit.
 
 GitHub la fabrique tout seul à chaque changement de `mobile/` sur `integration` (`.github/workflows/android.yml`), sans compte Expo.
 

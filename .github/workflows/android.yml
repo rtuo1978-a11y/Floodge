@@ -137,4 +137,10 @@ jobs:
 
           Sur iPhone : ouvrir https://flowmanage-11ro.onrender.com dans Safari, puis Partager → Sur l'écran d'accueil.
           FIN
-          gh release create "$GITHUB_REF_NAME" FlowManage.apk --verify-tag --title "FlowManage $GITHUB_REF_NAME" --notes-file notes.md
+          # La version existe déjà si elle a été créée depuis le site GitHub : on y ajoute l'APK
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" FlowManage.apk --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "FlowManage $GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" FlowManage.apk --verify-tag --title "FlowManage $GITHUB_REF_NAME" --notes-file notes.md
+          fi
