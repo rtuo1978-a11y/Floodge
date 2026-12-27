@@ -36,6 +36,12 @@ describe('API cartographie', () => {
     expect(res.body.niveau).toBe('TRES_ELEVE');
   });
 
+  it('montre l’effet du nettoyage des caniveaux', async () => {
+    const score = async (n: number) =>
+      (await request(app).get(`/risque/simuler?code=ABJ-ABOBO-GARE&pluie=90&prevision=40&pointsNoirs=${n}`).expect(200)).body.score;
+    expect(await score(5)).toBeGreaterThan(await score(0));
+  });
+
   it('protège les routes internes par la clé', async () => {
     if (!config.cleInterne) return;
     await request(app).post('/risque/recalculer').expect(401);

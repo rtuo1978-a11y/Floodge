@@ -25,6 +25,15 @@ describe('Score de risque', () => {
     expect(calculerScore({ scoreBase: 15, signalements: [{ niveau: 'FAIBLE' }] }).score).toBe(15);
   });
 
+  it('aggrave la pluie quand les caniveaux sont bouchés, sans effet par temps sec', () => {
+    const pluie = { scoreBase: 45, pluieObservee24hMm: 80, pluiePrevue24hMm: 40 };
+    const propre = calculerScore(pluie).score;
+    const bouche = calculerScore({ ...pluie, pointsNoirs: 4 }).score;
+    expect(bouche).toBeGreaterThan(propre);
+    expect(calculerScore({ ...pluie, pointsNoirs: 50 }).score).toBe(calculerScore({ ...pluie, pointsNoirs: 5 }).score);
+    expect(calculerScore({ scoreBase: 45, pointsNoirs: 10 }).score).toBe(45);
+  });
+
   it('convertit un score en niveau', () => {
     expect([10, 30, 60, 90].map(niveauDepuisScore)).toEqual(['FAIBLE', 'MODERE', 'ELEVE', 'TRES_ELEVE']);
   });

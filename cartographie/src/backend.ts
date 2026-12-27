@@ -1,5 +1,5 @@
 import { config } from './config.js';
-import type { NiveauRisque, Observation, PointInonde } from './types.js';
+import type { NiveauRisque, Observation, Point, PointInonde } from './types.js';
 
 /** Appels aux routes /interne du back-end FlowManage (en-tête x-api-key). */
 async function appel<T>(chemin: string, init?: { method?: string; body?: unknown }): Promise<T> {
@@ -21,12 +21,15 @@ export const backend = {
     appel(`/interne/zones/${encodeURIComponent(code)}/risque`, { method: 'PATCH', body: maj }),
 
   envoyerObservations: (observations: Observation[]) =>
-    appel<{ importees: number; ignorees: number }>('/interne/meteo/observations', {
+    appel<{ importees: number; ignorees: number; alertesProposees?: string[] }>('/interne/meteo/observations', {
       method: 'POST',
       body: { observations },
     }),
 
   signalementsRecents: (heures = 12) => appel<PointInonde[]>(`/interne/signalements/recents?heures=${heures}`),
+
+  /** Points noirs vérifiés et non traités (caniveaux bouchés, ordures…) */
+  pointsNoirs: () => appel<Point[]>('/interne/causes/actives'),
 
   observations: (heures = 24) => appel<Observation[]>(`/meteo/observations?heures=${heures}`),
 };

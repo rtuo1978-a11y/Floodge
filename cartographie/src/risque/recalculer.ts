@@ -2,13 +2,15 @@ import { booleanPointInPolygon, distance, point } from '@turf/turf';
 import { backend } from '../backend.js';
 import { pluiePrevue } from '../meteo/prevision.js';
 import { cumulPluie } from '../sodexam/import.js';
-import type { Observation, PointInonde, Station } from '../types.js';
+import type { Observation, Point, PointInonde, Station } from '../types.js';
 import type { ZonesStore } from '../zones/zones.js';
 import { calculerScore } from './score.js';
 
 export interface Sources {
   observations: Observation[];
   signalements: PointInonde[];
+  /** Points noirs vérifiés et pas encore traités */
+  pointsNoirs?: Point[];
   /** Prévision par zone ; null = indisponible */
   prevision: (centre: { latitude: number; longitude: number }) => Promise<number | null>;
 }
@@ -34,11 +36,16 @@ export async function recalculerRisque(store: ZonesStore, stations: Station[], s
       booleanPointInPolygon(point([s.longitude, s.latitude]), zone),
     );
 
+    const pointsNoirs = (sources.pointsNoirs ?? []).filter((c) =>
+      booleanPointInPolygon(point([c.longitude, c.latitude]), zone),
+    ).length;
+
     const r = calculerScore({
       scoreBase: zone.properties.scoreBase,
       pluieObservee24hMm: pluieObservee,
       pluiePrevue24hMm: prevue,
       signalements,
+      pointsNoirs,
     });
     store.majRisque(zone.properties.code, { score: r.score, niveau: r.niveau });
     resultats.push({
@@ -48,6 +55,7 @@ export async function recalculerRisque(store: ZonesStore, stations: Station[], s
       pluieObservee24hMm: pluieObservee,
       pluiePrevue24hMm: prevue,
       nbSignalements: signalements.length,
+      nbPointsNoirs: pointsNoirs,
       ...r,
     });
   }
@@ -56,13 +64,15 @@ export async function recalculerRisque(store: ZonesStore, stations: Station[], s
 
 /** Version branchée sur le back-end et Open-Meteo, avec envoi des nouveaux niveaux. */
 export async function recalculerEtPublier(store: ZonesStore, stations: Station[], observationsLocales: Observation[]) {
-  const [observationsBackend, signalements] = await Promise.all([
+  const [observationsBackend, signalements, pointsNoirs] = await Promise.all([
     backend.observations(24).catch(() => [] as Observation[]),
     backend.signalementsRecents(12).catch(() => [] as PointInonde[]),
+    backend.pointsNoirs().catch(() => [] as Point[]),
   ]);
   const resultats = await recalculerRisque(store, stations, {
     observations: [...observationsBackend, ...observationsLocales],
     signalements,
+    pointsNoirs,
     prevision: (c) => pluiePrevue(c),
   });
 

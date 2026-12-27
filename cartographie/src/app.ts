@@ -108,7 +108,7 @@ export function creerApp(store: ZonesStore, stations: Station[]) {
 
   /**
    * Simulation de scénario (tests, démonstration) :
-   * GET /risque/simuler?code=ABJ-COCODY-PALMERAIE&pluie=120&prevision=60&eleves=2&moderes=1
+   * GET /risque/simuler?code=ABJ-COCODY-PALMERAIE&pluie=120&prevision=60&eleves=2&moderes=1&pointsNoirs=3
    */
   app.get('/risque/simuler', (req, res) => {
     const zone = store.parCode(String(req.query.code ?? ''));
@@ -128,6 +128,7 @@ export function creerApp(store: ZonesStore, stations: Station[]) {
         pluieObservee24hMm: n('pluie'),
         pluiePrevue24hMm: n('prevision'),
         signalements,
+        pointsNoirs: n('pointsNoirs'),
       }),
     });
   });
