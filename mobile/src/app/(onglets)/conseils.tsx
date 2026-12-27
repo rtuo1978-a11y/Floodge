@@ -110,13 +110,13 @@ export default function ConseilsEcran() {
       <View style={[styles.ia, ombre.moyenne]}>
         <View style={[styles.conseil, { marginBottom: espace.m }]}>
           <View style={styles.iconeIa}>
-            <Sparkles size={20} color={couleurs.surFonce} />
+            <Sparkles size={20} color={couleurs.surHeros} />
           </View>
           <View style={{ flex: 1 }}>
-            <Texte variante="titre3" couleur={couleurs.surFonce}>
+            <Texte variante="titre3" couleur={couleurs.surHeros}>
               Conseils pour ma situation
             </Texte>
-            <Texte variante="petit" couleur={couleurs.surFonce}>
+            <Texte variante="petit" couleur={couleurs.surHeros}>
               Décrivez ce que vous vivez, l'IA FlowManage vous répond.
             </Texte>
           </View>
@@ -190,12 +190,12 @@ const styles = selonMode(() =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    ia: { backgroundColor: couleurs.herosEau, borderRadius: rayon.xl, padding: espace.m, marginTop: espace.l },
+    ia: { backgroundColor: couleurs.heros, borderRadius: rayon.xl, padding: espace.m, marginTop: espace.l },
     iconeIa: {
       width: 40,
       height: 40,
       borderRadius: 20,
-      backgroundColor: couleurs.voileClairFort,
+      backgroundColor: couleurs.herosVoile,
       alignItems: 'center',
       justifyContent: 'center',
     },

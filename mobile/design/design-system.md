@@ -8,7 +8,7 @@ Logo et règles de placement : `docs/marque/README.md` (branche `main`).
 
 ## Principes
 
-1. **Le bleu rassure, le rouge alerte.** Le bleu de l'eau est la couleur de la marque. Le rouge est **réservé** au danger et au SOS : on ne l'utilise jamais pour décorer.
+1. **Le bleu rassure, le rouge alerte.** Le bleu ciel et le blanc dominent. Le rouge est **réservé** au danger et au SOS : on ne l'utilise jamais pour décorer.
 2. **Jamais la couleur seule.** Un niveau (inondation, risque, alerte, statut) est toujours affiché avec **une icône et un texte** (`PastilleNiveau`), pour les daltoniens et les écrans abîmés.
 3. **Une action principale par écran**, en bouton plein. Les actions secondaires sont en contour ou fantôme.
 4. **Zones tactiles ≥ 48 px**, espacées d'au moins 8 px.
@@ -19,39 +19,31 @@ Logo et règles de placement : `docs/marque/README.md` (branche `main`).
 
 ### Couleurs sémantiques
 
-Valeurs issues du dossier « Personas, affordance et couleurs ».
+**Blanc et bleu ciel dominent.** Bleu marine, vert, orange et rouge servent aux fonctions, jamais à décorer.
 
-| Jeton | Valeur | Usage |
-|---|---|---|
-| `primaire` | `#0B5FA5` bleu eau | Boutons, liens, onglet actif, bouton Signaler |
-| `primaireFonce` · `titre` | `#0F2A43` bleu nuit | Titres, blocs de bilan, points noirs sur la carte |
-| `secondaire` / `secondairePlein` | `#14655F` / `#1B7F79` turquoise | Prévention, recyclage (texte assombri pour atteindre 4,5:1) |
-| `fond` / `surface` | `#F5F8FA` / `#FFFFFF` | Écrans / cartes |
-| `texte` / `texteSecondaire` | `#1A1A1A` / `#4A5A6A` | Texte / méta-informations |
-| `sos` · `danger` · `erreur` | `#C62828` | Danger réel, SOS, erreurs |
-| `intervention` | `#6A1B9A` violet | Espace secours seulement |
+| Couleur | Valeur | Usage | Jetons |
+|---|---|---|---|
+| Blanc | `#FFFFFF` | Cartes, champs, barre d'onglets | `surface` |
+| Bleu ciel | `#7CCBF7` · `#DDF1FD` · `#E9F6FE` | Grands blocs · fonds d'icônes · fond des écrans | `heros` (texte `surHeros`), `primaireDoux`, `fond` |
+| Bleu marine | `#123A66` | Titres, boutons, liens, points noirs sur la carte | `primaire`, `titre`, `marine`, `pointNoir` |
+| Vert | `#2E7D32` | Sûr, traité, prévention et recyclage | `sure`, `succes`, `secondaire` |
+| Orange clair / orange | `#FFB454` / `#C2410C` | Vigilance / risque élevé, intervention en cours | `vigilance`, `risque` |
+| Rouge | `#C62828` | Danger réel, SOS, erreurs | `danger`, `sos`, `erreur` |
 
 ### Niveaux
 
 | Cran | Texte · aplat | Inondation | Zone | Alerte |
 |---|---|---|---|---|
 | Vert | `#2E7D32` | — | Risque faible | — |
-| Jaune | `#7A5C00` · `#F2C200` avec texte noir | Pieds mouillés | Risque modéré | Vigilance |
+| Orange clair | `#8A4B00` · `#FFB454` avec texte foncé | Pieds mouillés | Risque modéré | Vigilance |
 | Orange | `#C2410C` | Jusqu'aux genoux | Risque élevé | Risque élevé |
 | Rouge | `#C62828` | Danger | Risque très élevé | Danger |
 
-Le jaune ne se lit pas en texte : `StyleNiveau` sépare `couleur` (texte) et `plein` (aplat). Pour un marqueur ou un bandeau, utiliser `aplat(niveau)`.
+`StyleNiveau` sépare `couleur` (texte) et `plein` (aplat). Pour un marqueur ou un bandeau, utiliser `aplat(niveau)`.
 
-Sur la carte, l'eau est un **rond** de couleur, un point noir est un **carré bleu nuit** : la forme suffit à les distinguer.
+Sur la carte, l'eau est un **rond** de couleur, un point noir est un **carré bleu marine** : la forme suffit à les distinguer.
 
-### Contrastes vérifiés (WCAG 2.2 AA, texte normal ≥ 4,5:1)
-
-| Paire | Ratio |
-|---|---|
-| blanc sur `primaire` / `secondairePlein` / vert / orange / rouge | 6,6 / 4,8 / 5,1 / 5,2 / 5,6 |
-| noir sur jaune | 10,4 |
-| vert / jaune texte / orange / rouge sur leur fond doux | 4,7 / 5,8 / 4,7 / 4,9 |
-| `texteSecondaire` sur `fond` | 6,7 |
+Contraste minimal mesuré sur toutes les paires texte / fond, de jour comme de nuit : 4,56:1 (WCAG AA demande 4,5:1).
 
 ### Typographie
 
@@ -126,7 +118,7 @@ Toutes les animations passent par `useMouvementReduit()` : avec « Réduire les 
 
 ## Mode sombre
 
-- Suit le réglage du téléphone, ou se choisit dans Profil, *Apparence* (`src/lib/apparence.tsx`). Fond `#0B1B2B` de la charte, contraste minimal mesuré : 5,2:1.
+- Suit le réglage du téléphone, ou se choisit dans Profil, *Apparence* (`src/lib/apparence.tsx`). Fond `#0B1B2B`.
 - Une constante qui utilise `couleurs` en dehors d'un composant doit passer par `selonMode(() => ...)`, sinon elle garde les couleurs du jour.
 - `surFonce` : texte sur un bloc bleu, une photo ou le SOS (toujours blanc). `surAplat` : texte sur un aplat de niveau ou de statut (devient sombre la nuit).
 

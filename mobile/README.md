@@ -5,7 +5,7 @@ Application des habitants, des autorités et des secours.
 
 > **Logo** : `src/components/Logo.tsx` et icônes d'application dans `assets/` — règles de placement : `docs/marque/README.md` (branche `main`).
 >
-> **Design system** : style « accessible et rassurant » (bleu eau et bleu nuit, rouge réservé au danger et au SOS, icônes Lucide, polices Lexend + Atkinson Hyperlegible, contrastes WCAG AA vérifiés).
+> **Design system** : style « accessible et rassurant » (blanc et bleu ciel, actions en bleu marine, rouge réservé au danger et au SOS, icônes Lucide, polices Lexend + Atkinson Hyperlegible, contrastes WCAG AA vérifiés).
 > - Jetons : `src/theme.ts` — composants : `src/components/ui.tsx`
 > - Documentation : [`design/design-system.md`](design/design-system.md) et spécifications écran par écran : [`design/handoff.md`](design/handoff.md)
 > - Règle d'équipe : aucune couleur, taille ou espacement « en dur » dans les écrans.
@@ -50,14 +50,15 @@ Le code qui parle à l'API est regroupé dans `src/lib/api.ts` (même noms de ro
 
 Comptes de test (après `npm run seed` côté back-end, mot de passe `FlowManage2026!`) : `citoyen1@flowmanage.ci`, `autorite@flowmanage.ci`, `secours@flowmanage.ci`, `recyclage@flowmanage.ci`.
 
-## Voir l'application dans le navigateur (sans téléphone)
+## Version web
 
 ```bash
 npm run web          # ouvre http://localhost:8081
 ```
 
-Dans ce mode, la carte Google est remplacée par une **carte simplifiée** (zones et signalements dessinés sans fond de carte réel) : `react-native-maps` ne fonctionne que sur téléphone. Le reste de l'application est identique. Les remplacements sont dans `apercu-web/` et `metro.config.js`.
-Pour l'aperçu web, mettre `EXPO_PUBLIC_API_URL=http://localhost:3000/api/v1` dans `.env`.
+Même application que sur téléphone. La carte y utilise Leaflet et OpenStreetMap (`apercu-web/carte.js`), car `react-native-maps` n'existe que sur téléphone. En local, mettre `EXPO_PUBLIC_API_URL=http://localhost:3000/api/v1` dans `.env`.
+
+Mise en ligne gratuite : `docs/deploiement.md` (branche `integration`).
 
 ## Notifications push et alertes vocales
 

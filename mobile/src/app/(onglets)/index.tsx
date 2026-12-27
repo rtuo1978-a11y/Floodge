@@ -403,8 +403,8 @@ export default function CarteEcran() {
               accessibilityLabel="Mode conduite"
               style={({ pressed }) => [styles.conduire, ombre.moyenne, { opacity: pressed ? 0.8 : 1 }]}
             >
-              <Car size={24} color={couleurs.surFonce} />
-              <Texte variante="boutonPetit" couleur={couleurs.surFonce}>
+              <Car size={24} color={couleurs.surPrimaire} />
+              <Texte variante="boutonPetit" couleur={couleurs.surPrimaire}>
                 Je conduis
               </Texte>
             </Pressable>
@@ -620,7 +620,7 @@ const styles = selonMode(() =>
       minHeight: 56,
       paddingHorizontal: espace.m,
       borderRadius: rayon.rond,
-      backgroundColor: couleurs.heros,
+      backgroundColor: couleurs.primaire,
     },
     marqueurCause: { borderRadius: 8, backgroundColor: couleurs.pointNoir },
     bas: { position: 'absolute', left: 0, right: 0, bottom: 0 },
