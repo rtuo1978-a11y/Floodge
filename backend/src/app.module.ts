@@ -20,6 +20,7 @@ import { NotificationsService } from './integrations/notifications.service.js';
 import { StockageService } from './integrations/stockage.service.js';
 import { PluieService } from './meteo/pluie.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { RapportsModule } from './rapports/rapports.module.js';
 import { SecoursController, SecoursService } from './secours/secours.controller.js';
 import { SignalementsController } from './signalements/signalements.controller.js';
 import { SignalementsService } from './signalements/signalements.service.js';
@@ -77,6 +78,7 @@ class PartageModule {}
     PartageModule,
     AuthModule,
     CausesModule,
+    RapportsModule,
   ],
   controllers: [
     SanteController,
