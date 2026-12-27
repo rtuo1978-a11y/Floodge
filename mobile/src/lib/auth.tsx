@@ -47,7 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const ouvrir = useCallback(async (session: Session) => {
     definirJeton(session.accessToken);
     await SecureStore.setItemAsync(CLE_JETON, session.accessToken);
-    setUtilisateur(session.user);
+    // Profil complet (badges, organisation) ; la session seule suffit si la requête échoue
+    setUtilisateur(await api.moi().catch(() => session.user));
   }, []);
 
   const valeur = useMemo<ContexteAuth>(

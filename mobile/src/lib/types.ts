@@ -1,10 +1,10 @@
 // Types alignés sur le contrat d'API (docs/api.md, branche main)
 
-export type Role = 'CITOYEN' | 'SECOURISTE' | 'AUTORITE' | 'ADMIN';
+export type Role = 'CITOYEN' | 'SECOURISTE' | 'AUTORITE' | 'ADMIN' | 'PARTENAIRE';
 export type NiveauInondation = 'FAIBLE' | 'MODERE' | 'ELEVE';
 export type StatutSignalement = 'EN_ATTENTE' | 'CONFIRME' | 'REJETE' | 'RESOLU';
 export type NiveauRisque = 'FAIBLE' | 'MODERE' | 'ELEVE' | 'TRES_ELEVE';
-export type NiveauAlerte = 'INFO' | 'VIGILANCE' | 'DANGER';
+export type NiveauAlerte = 'INFO' | 'VIGILANCE' | 'RISQUE' | 'DANGER';
 export type StatutSecours = 'EN_ATTENTE' | 'PRISE_EN_CHARGE' | 'TERMINEE' | 'ANNULEE';
 export type MomentConseil = 'AVANT' | 'PENDANT' | 'APRES';
 
@@ -22,6 +22,7 @@ export interface Utilisateur {
   commune: string | null;
   points: number;
   createdAt: string;
+  organisation?: Organisation | null;
   badges?: { id: string; periode: string; obtenuLe: string; badge: Badge }[];
 }
 
@@ -38,10 +39,12 @@ export interface Signalement extends Point {
   description: string;
   photoUrl: string | null;
   analyseIa: {
-    graviteEstimee: NiveauInondation;
-    credibilite: number;
-    resume: string;
+    // absents si l'IA n'a pu lire que la photo
+    graviteEstimee?: NiveauInondation;
+    credibilite?: number;
+    resume?: string;
     besoinSecours: boolean;
+    photo?: { inondee: boolean; niveau: NiveauInondation; confiance: number; resume: string; personnesEnDanger: boolean };
   } | null;
   auteur: { id: string; nom: string };
   _count: { confirmations: number };
@@ -120,4 +123,75 @@ export interface Itineraire {
   polyline: string;
   sur: boolean;
   pointsInondesSurLeTrajet: Point[];
+}
+
+// ---------- Points noirs (causes d'inondation), partenaires, interventions ----------
+
+export type TypeCause = 'CANIVEAU_BOUCHE' | 'ORDURES_CANAL' | 'CONSTRUCTION_BAS_FOND' | 'PONT_ABIME' | 'AUTRE';
+export type PrioriteCause = 'BASSE' | 'MOYENNE' | 'HAUTE' | 'URGENTE';
+export type StatutCause = 'A_VERIFIER' | 'VALIDE' | 'TRANSMIS' | 'EN_COURS' | 'TRAITE' | 'REJETE';
+export type TypeOrganisation = 'MAIRIE' | 'ENTREPRISE_RECYCLAGE' | 'SERVICE_TECHNIQUE';
+export type StatutIntervention = 'DEMANDEE' | 'EN_COURS' | 'PREUVE_ENVOYEE' | 'CLOTUREE' | 'REFUSEE';
+
+export interface Organisation {
+  id: string;
+  nom: string;
+  type: TypeOrganisation;
+  commune?: string | null;
+  actif?: boolean;
+}
+
+export interface Cause extends Point {
+  id: string;
+  type: TypeCause;
+  description: string | null;
+  photoUrl: string;
+  commune: string | null;
+  quartier: string | null;
+  priorite: PrioriteCause;
+  statut: StatutCause;
+  organisation: Organisation | null;
+  motifRejet?: string | null;
+  clotureeLe: string | null;
+  createdAt: string;
+}
+
+export interface Intervention {
+  id: string;
+  statut: StatutIntervention;
+  organisation: Organisation;
+  consigne?: string | null;
+  motifRefus?: string | null;
+  preuvePhotoUrl: string | null;
+  commentaire: string | null;
+  plastiqueKg: number | null;
+  recetteFcfa?: number | null;
+  demandeeLe: string;
+  cause?: Cause;
+}
+
+/** Détail : certains champs n'arrivent que pour l'auteur, le partenaire ou l'autorité. */
+export interface CauseDetail extends Cause {
+  estAuteur: boolean;
+  auteur?: { id: string; nom: string };
+  zone?: { nom: string; niveau: NiveauRisque } | null;
+  analyseIa?: {
+    causeVisible: boolean;
+    typeEstime: TypeCause;
+    prioriteSuggeree: PrioriteCause;
+    confiance: number;
+    resume: string;
+    personneIdentifiable: boolean;
+  } | null;
+  interventions: Intervention[];
+  evenements: { id: string; statut: StatutCause; libelle: string; createdAt: string }[];
+}
+
+export interface BilanCauses {
+  signales: number;
+  aTraiter: number;
+  enCours: number;
+  traites: number;
+  plastiqueKg: number;
+  recetteFcfa: number;
 }

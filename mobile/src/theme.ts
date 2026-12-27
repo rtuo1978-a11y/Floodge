@@ -8,93 +8,117 @@
  * Contrastes vérifiés (WCAG AA, texte normal ≥ 4,5:1) : voir design/design-system.md.
  */
 
-// ---------- Couleurs de base (primitives) ----------
+// ---------- Couleurs de base (charte « Personas, affordance et couleurs ») ----------
 const palette = {
-  bleu50: '#F0F9FF',
-  bleu100: '#E0F2FE',
-  bleu200: '#BAE6FD',
-  bleu600: '#0284C7',
-  bleu700: '#0369A1',
-  bleu800: '#075985',
-  bleu900: '#0C4A6E',
-  ardoise50: '#F4F8FB',
-  ardoise100: '#EEF2F6',
-  ardoise200: '#E2E8F0',
-  ardoise300: '#CBD5E1',
-  ardoise500: '#64748B',
-  ardoise600: '#475569',
-  ardoise900: '#0F172A',
-  vert50: '#F0FDF4',
-  vert700: '#15803D',
-  ambre50: '#FFFBEB',
-  ambre100: '#FEF3C7',
-  ambre700: '#B45309',
-  rouge50: '#FEF2F2',
-  rouge100: '#FEE2E2',
-  rouge600: '#DC2626',
-  rouge700: '#B91C1C',
-  rouge900: '#7F1D1D',
+  // marque
+  nuit: '#0F2A43',
+  eau: '#0B5FA5',
+  eauPresse: '#094D87',
+  eauPresseDoux: '#CFE3F4',
+  eau100: '#E3EFF9',
+  eau50: '#F1F7FC',
+  turquoise: '#1B7F79',
+  turquoiseTexte: '#14655F', // turquoise assombri : le #1B7F79 n'atteint pas 4,5:1 sur fond clair
+  turquoise50: '#E3F3F2',
+  // niveaux d'alerte
+  vert: '#2E7D32',
+  vert50: '#EDF7EE',
+  jaune: '#F2C200',
+  jauneTexte: '#7A5C00', // le jaune pur est illisible en texte
+  jaune50: '#FFF6D6',
+  orange: '#C2410C',
+  orange50: '#FFF1EA',
+  rouge: '#C62828',
+  rougePresse: '#A31F1F',
+  rouge50: '#FDECEC',
+  rouge100: '#FBDADA',
+  bordeaux: '#8E1B1B',
+  violet: '#6A1B9A',
+  violet50: '#F3E8F9',
+  // neutres
+  fond: '#F5F8FA',
+  gris100: '#EAF0F5',
+  gris200: '#DCE5EC',
+  gris300: '#BECCD8',
+  gris500: '#5B6B7B',
+  gris600: '#4A5A6A',
+  encre: '#1A1A1A',
   blanc: '#FFFFFF',
 };
 
 // ---------- Couleurs sémantiques (à utiliser dans les écrans) ----------
 export const couleurs = {
-  // marque : le bleu de l'eau, rassurant
-  primaire: palette.bleu700,
-  primaireFonce: palette.bleu900,
-  primairePresse: palette.bleu800,
-  primaireDoux: palette.bleu100,
-  primaireTresDoux: palette.bleu50,
-  secondairePresse: '#CDEAFB',
+  // marque : bleu = « je peux agir et je peux faire confiance »
+  primaire: palette.eau,
+  primaireFonce: palette.nuit,
+  primairePresse: palette.eauPresse,
+  primaireDoux: palette.eau100,
+  primaireTresDoux: palette.eau50,
+  secondairePresse: palette.eauPresseDoux,
   surPrimaire: palette.blanc,
+  // éléments secondaires, prévention et recyclage
+  secondaire: palette.turquoiseTexte,
+  secondairePlein: palette.turquoise,
+  secondaireDoux: palette.turquoise50,
   // voiles blancs posés sur un fond bleu ou rouge (statistiques, icônes)
   voileClair: 'rgba(255, 255, 255, 0.12)',
   voileClairFort: 'rgba(255, 255, 255, 0.18)',
   contourClair: 'rgba(255, 255, 255, 0.35)',
 
   // récompenses (badges, podium)
-  or: '#A16207',
-  orDoux: '#FEF9C3',
-  argent: palette.ardoise600,
+  or: '#8A6100',
+  orDoux: palette.jaune50,
+  argent: palette.gris600,
   bronze: '#9A3412',
 
   // surfaces
-  fond: palette.ardoise50,
+  fond: palette.fond,
   surface: palette.blanc,
-  surfaceAlt: palette.ardoise100,
-  bordure: palette.ardoise200,
-  bordureForte: palette.ardoise300,
+  surfaceAlt: palette.gris100,
+  bordure: palette.gris200,
+  bordureForte: palette.gris300,
 
   // texte
-  texte: palette.ardoise900,
-  texteSecondaire: palette.ardoise600,
-  texteDesactive: palette.ardoise500,
+  titre: palette.nuit,
+  texte: palette.encre,
+  texteSecondaire: palette.gris600,
+  texteDesactive: palette.gris500,
   surFonce: palette.blanc,
 
   // retours
-  succes: palette.vert700,
+  succes: palette.vert,
   succesDoux: palette.vert50,
-  erreur: palette.rouge700,
+  erreur: palette.rouge,
   erreurDoux: palette.rouge50,
 
   // urgence : le rouge est RÉSERVÉ au danger et au SOS
-  sos: palette.rouge600,
-  sosPresse: palette.rouge700,
+  sos: palette.rouge,
+  sosPresse: palette.rougePresse,
   sosDoux: palette.rouge100,
 
-  // niveaux (inondation, risque, alerte) : toujours accompagnés d'une icône et d'un texte
-  info: palette.bleu700,
-  infoDoux: palette.bleu100,
-  faible: palette.vert700,
-  faibleDoux: palette.vert50,
-  modere: palette.ambre700,
-  modereDoux: palette.ambre100,
-  eleve: palette.rouge700,
-  eleveDoux: palette.rouge50,
-  tresEleve: palette.rouge900,
-  tresEleveDoux: palette.rouge100,
+  // niveaux de danger : vert → jaune → orange → rouge, toujours avec une icône et un mot
+  info: palette.eau,
+  infoDoux: palette.eau100,
+  sure: palette.vert,
+  sureDoux: palette.vert50,
+  vigilance: palette.jauneTexte,
+  vigilancePlein: palette.jaune,
+  vigilanceDoux: palette.jaune50,
+  surVigilance: palette.encre,
+  risque: palette.orange,
+  risqueDoux: palette.orange50,
+  danger: palette.rouge,
+  dangerDoux: palette.rouge50,
 
-  voile: 'rgba(15, 23, 42, 0.45)',
+  // violet : intervention en cours, dans l'espace secours seulement
+  intervention: palette.violet,
+  interventionDoux: palette.violet50,
+
+  // eau dessinée (illustrations)
+  eauClaire: '#5BA7DE',
+  eauProfonde: '#1F78BF',
+
+  voile: 'rgba(15, 42, 67, 0.5)',
 };
 
 // ---------- Typographie ----------
@@ -117,7 +141,8 @@ export const typo = {
   petit: { fontFamily: polices.texte, fontSize: 14, lineHeight: 20 },
   petitGras: { fontFamily: polices.texteGras, fontSize: 14, lineHeight: 20 },
   legende: { fontFamily: polices.texteGras, fontSize: 12, lineHeight: 16, letterSpacing: 0.4 },
-  bouton: { fontFamily: polices.titreDemi, fontSize: 16, lineHeight: 22 },
+  bouton: { fontFamily: polices.titreDemi, fontSize: 18, lineHeight: 24 },
+  boutonPetit: { fontFamily: polices.titreDemi, fontSize: 16, lineHeight: 22 },
 } as const;
 
 export type VarianteTypo = keyof typeof typo;
@@ -131,8 +156,8 @@ export const rayon = { s: 8, m: 12, l: 16, xl: 24, rond: 999 };
 // ---------- Tailles ----------
 export const taille = {
   cible: 48, // zone tactile minimale (Android 48 dp, iOS 44 pt)
-  bouton: 52,
-  boutonPetit: 44,
+  bouton: 56, // idéal pour des mains mouillées ou sur une moto
+  boutonPetit: 48,
   icone: { s: 16, m: 20, l: 24, xl: 32 },
   sos: 168,
 };
@@ -141,21 +166,21 @@ export const taille = {
 export const ombre = {
   aucune: {},
   faible: {
-    shadowColor: '#0F172A',
+    shadowColor: '#0F2A43',
     shadowOpacity: 0.06,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
   },
   moyenne: {
-    shadowColor: '#0F172A',
+    shadowColor: '#0F2A43',
     shadowOpacity: 0.1,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 4,
   },
   forte: {
-    shadowColor: '#0F172A',
+    shadowColor: '#0F2A43',
     shadowOpacity: 0.16,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 8 },

@@ -30,7 +30,8 @@ import { couleurs, espace, ombre, rayon, taille, typo, type VarianteTypo } from 
 
 export function Texte({
   variante = 'corps',
-  couleur = couleurs.texte,
+  // Titres en bleu nuit, texte courant en gris très foncé
+  couleur = variante.startsWith('titre') || variante === 'affiche' ? couleurs.titre : couleurs.texte,
   style,
   ...props
 }: TextProps & { variante?: VarianteTypo; couleur?: string; style?: StyleProp<TextStyle> }) {
@@ -167,7 +168,7 @@ export function Bouton({
         <View style={styles.ligneCentree}>
           {Icone ? <Icone size={taille.icone.m} color={desactive ? couleurs.texteDesactive : s.texte} strokeWidth={2.2} /> : null}
           <Texte
-            variante="bouton"
+            variante={petit ? 'boutonPetit' : 'bouton'}
             couleur={desactive ? couleurs.texteDesactive : s.texte}
             numberOfLines={2}
             style={{ textAlign: 'center' }}
@@ -334,7 +335,7 @@ export function Bandeau({
     info: { fond: couleurs.infoDoux, texte: couleurs.primaireFonce },
     succes: { fond: couleurs.succesDoux, texte: couleurs.succes },
     erreur: { fond: couleurs.erreurDoux, texte: couleurs.erreur },
-    vigilance: { fond: couleurs.modereDoux, texte: couleurs.modere },
+    vigilance: { fond: couleurs.vigilanceDoux, texte: couleurs.vigilance },
   }[type];
   const contenu = (
     <View style={[styles.bandeau, { backgroundColor: c.fond }]} accessibilityLiveRegion="polite">
@@ -540,7 +541,7 @@ export const styles = StyleSheet.create({
     borderRadius: rayon.m,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: espace.l,
+    paddingHorizontal: espace.m,
     paddingVertical: espace.s,
     marginVertical: espace.xs,
   },

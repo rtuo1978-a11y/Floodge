@@ -19,45 +19,39 @@ Logo et règles de placement : `docs/marque/README.md` (branche `main`).
 
 ### Couleurs sémantiques
 
+Valeurs issues du dossier « Personas, affordance et couleurs ».
+
 | Jeton | Valeur | Usage |
 |---|---|---|
-| `primaire` | `#0369A1` | Boutons principaux, liens, éléments actifs |
-| `primaireFonce` | `#0C4A6E` | Texte sur fond bleu clair, état actif de l'onglet Signaler |
-| `primairePresse` | `#075985` | Bouton principal appuyé |
-| `primaireDoux` | `#E0F2FE` | Boutons secondaires, fonds d'icônes |
-| `primaireTresDoux` | `#F0F9FF` | Ligne appuyée, ligne « vous » du classement |
-| `fond` | `#F4F8FB` | Fond des écrans |
-| `surface` | `#FFFFFF` | Cartes, panneaux, champs |
-| `surfaceAlt` | `#EEF2F6` | Segments, squelettes, bouton désactivé |
-| `bordure` / `bordureForte` | `#E2E8F0` / `#CBD5E1` | Bordures de cartes / de boutons contour |
-| `texte` | `#0F172A` | Texte principal |
-| `texteSecondaire` | `#475569` | Méta-informations, aides |
-| `texteDesactive` | `#64748B` | Placeholders, libellés désactivés |
-| `sos` / `sosPresse` / `sosDoux` | `#DC2626` / `#B91C1C` / `#FEE2E2` | Bouton SOS, prise en charge secours |
-| `succes` / `erreur` | `#15803D` / `#B91C1C` | Messages de retour |
-| `voileClair` / `voileClairFort` | blanc 12 % / 18 % | Zones posées sur fond bleu ou rouge (statistiques, icônes) |
-| `or` / `orDoux` · `argent` · `bronze` | `#A16207` / `#FEF9C3` · `#475569` · `#9A3412` | Badge Meilleur citoyen, podium du classement (or sur orDoux : 4,6) |
+| `primaire` | `#0B5FA5` bleu eau | Boutons, liens, onglet actif, bouton Signaler |
+| `primaireFonce` · `titre` | `#0F2A43` bleu nuit | Titres, blocs de bilan, points noirs sur la carte |
+| `secondaire` / `secondairePlein` | `#14655F` / `#1B7F79` turquoise | Prévention, recyclage (texte assombri pour atteindre 4,5:1) |
+| `fond` / `surface` | `#F5F8FA` / `#FFFFFF` | Écrans / cartes |
+| `texte` / `texteSecondaire` | `#1A1A1A` / `#4A5A6A` | Texte / méta-informations |
+| `sos` · `danger` · `erreur` | `#C62828` | Danger réel, SOS, erreurs |
+| `intervention` | `#6A1B9A` violet | Espace secours seulement |
 
 ### Niveaux
 
-| Niveau | Couleur | Fond doux | Icône (Lucide) |
-|---|---|---|---|
-| Inondation faible · Risque faible | `faible #15803D` | `#F0FDF4` | `Droplet` · `ShieldCheck` |
-| Inondation modérée · Risque modéré · Vigilance | `modere #B45309` | `#FEF3C7` | `Car` · `CircleExclamationPoint` |
-| Inondation élevée · Risque élevé · Danger | `eleve #B91C1C` | `#FEF2F2` | `WavesHorizontal` · `TriangleExclamationPoint` |
-| Risque très élevé | `tresEleve #7F1D1D` | `#FEE2E2` | `OctagonExclamationPoint` |
-| Information | `info #0369A1` | `#E0F2FE` | `Info` |
+| Cran | Texte · aplat | Inondation | Zone | Alerte |
+|---|---|---|---|---|
+| Vert | `#2E7D32` | — | Risque faible | — |
+| Jaune | `#7A5C00` · `#F2C200` avec texte noir | Pieds mouillés | Risque modéré | Vigilance |
+| Orange | `#C2410C` | Jusqu'aux genoux | Risque élevé | Risque élevé |
+| Rouge | `#C62828` | Danger | Risque très élevé | Danger |
 
-### Contrastes vérifiés (WCAG 2.1 AA, texte normal ≥ 4,5:1)
+Le jaune ne se lit pas en texte : `StyleNiveau` sépare `couleur` (texte) et `plein` (aplat). Pour un marqueur ou un bandeau, utiliser `aplat(niveau)`.
+
+Sur la carte, l'eau est un **rond** de couleur, un point noir est un **carré bleu nuit** : la forme suffit à les distinguer.
+
+### Contrastes vérifiés (WCAG 2.2 AA, texte normal ≥ 4,5:1)
 
 | Paire | Ratio |
 |---|---|
-| `texte` sur `fond` | 16,7 |
-| `texteSecondaire` sur `surface` / `fond` | 7,6 / 7,1 |
-| blanc sur `primaire` | 5,9 |
-| blanc sur `sos` | 4,8 |
-| `faible` / `modere` / `eleve` / `tresEleve` sur leur fond doux | 4,8 / 4,5 / 5,9 / 8,2 |
-| `primaireDoux` sur `primaire` (sous-titres sur bleu) | 5,2 |
+| blanc sur `primaire` / `secondairePlein` / vert / orange / rouge | 6,6 / 4,8 / 5,1 / 5,2 / 5,6 |
+| noir sur jaune | 10,4 |
+| vert / jaune texte / orange / rouge sur leur fond doux | 4,7 / 5,8 / 4,7 / 4,9 |
+| `texteSecondaire` sur `fond` | 6,7 |
 
 ### Typographie
 
@@ -70,7 +64,7 @@ Logo et règles de placement : `docs/marque/README.md` (branche `main`).
 | `corps` / `corpsGras` | Atkinson Hyperlegible | 16 / 24 | Texte courant (jamais moins de 16) |
 | `petit` / `petitGras` | Atkinson Hyperlegible | 14 / 20 | Méta-informations, aides |
 | `legende` | Atkinson Hyperlegible Bold | 12 / 16, +0,4 | Pastilles (en majuscules) |
-| `bouton` | Lexend SemiBold | 16 / 22 | Libellés de boutons |
+| `bouton` / `boutonPetit` | Lexend SemiBold | 18 / 24 · 16 / 22 | Libellés de boutons |
 
 **Pourquoi ces polices ?** *Atkinson Hyperlegible* a été conçue pour les personnes malvoyantes : chaque lettre et chaque chiffre est distinct (le zéro barré évite la confusion avec la lettre O dans les numéros et les distances). *Lexend* a été conçue pour réduire l'effort de lecture. Les deux sont gratuites (Google Fonts) et embarquées dans l'app (`@expo-google-fonts`).
 
@@ -80,7 +74,7 @@ Logo et règles de placement : `docs/marque/README.md` (branche `main`).
 |---|---|
 | `espace` | xxs 2 · xs 4 · s 8 · sm 12 · m 16 · l 24 · xl 32 · xxl 48 |
 | `rayon` | s 8 · m 12 · l 16 · xl 24 · rond 999 |
-| `taille` | cible 48 · bouton 52 · boutonPetit 44 · icônes 16 / 20 / 24 / 32 · sos 168 |
+| `taille` | cible 48 · bouton 56 · boutonPetit 48 · icônes 16 / 20 / 24 / 32 · sos 168 |
 | `ombre` | faible (cartes flottantes) · moyenne (en-têtes, panneaux) · forte (SOS, panneau de carte) |
 | `duree` | rapide 120 ms (appui) · normale 200 ms · lente 320 ms |
 
@@ -107,7 +101,7 @@ Logo et règles de placement : `docs/marque/README.md` (branche `main`).
 
 | ✅ À faire | ❌ À éviter |
 |---|---|
-| `couleurs.eleve` pour un niveau ÉLEVÉ, avec `PastilleNiveau` | `'#ff0000'` dans un écran |
+| `couleurs.danger` pour un niveau ÉLEVÉ, avec `PastilleNiveau` | `'#ff0000'` dans un écran |
 | Un seul bouton `primaire` par écran (ou `danger` pour le SOS) | Deux boutons pleins côte à côte de même poids |
 | Icône Lucide + libellé | Emoji comme icône |
 | `Champ` avec `libelle` visible | Placeholder comme seul libellé |
@@ -122,6 +116,9 @@ Logo et règles de placement : `docs/marque/README.md` (branche `main`).
 | Progression | objectif de badge (profil) | `BarreProgression` : 700 ms, rôle `progressbar` |
 | Maintien | bouton SOS | 1,5 s d'appui, remplissage rouge foncé ; double toucher avec lecteur d'écran |
 | Filtres | carte (signalements + 4 niveaux de risque), alertes (Toutes / Danger / Vigilance / Info) | puces `checkbox`, segments `tab` |
+| Eau qui monte | étape 3 du signalement | `SceneEau` : l'eau monte sur le personnage selon le niveau choisi |
+| Avant / après | dossier d'un point noir | `AvantApres` : poignée à glisser, `role=adjustable` au lecteur d'écran |
+| Compteur, vagues | bilan des points noirs, profil | `useCompteur`, `Vagues` |
 | Pages glissées | bienvenue (3 pages) | points de pagination animés, « Passer » toujours visible |
 | Haptique | sélection d'un niveau, d'un filtre, envoi réussi, erreur, SOS | `haptique.selection / appui / succes / erreur / fort` (sans effet dans le navigateur) |
 

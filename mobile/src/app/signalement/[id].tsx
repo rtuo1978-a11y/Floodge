@@ -66,7 +66,7 @@ export default function SignalementEcran() {
 
       <Carte accent={n.couleur}>
         <View style={ui.entre}>
-          <PastilleNiveau s={n} libelle={`Niveau ${n.libelle.toLowerCase()}`} />
+          <PastilleNiveau s={n} />
           <PastilleNiveau s={STATUTS_SIGNALEMENT[s.statut]} />
         </View>
         <Texte variante="corps" style={{ marginVertical: espace.m }}>
@@ -90,20 +90,25 @@ export default function SignalementEcran() {
             <Sparkles size={18} color={couleurs.primaire} />
             <Texte variante="titre3">Analyse IA</Texte>
           </View>
-          <Texte variante="corps">{s.analyseIa.resume}</Texte>
-          <View style={[ui.ligne, { flexWrap: 'wrap', marginTop: espace.sm }]}>
-            <PastilleNiveau
-              s={NIVEAUX_INONDATION[s.analyseIa.graviteEstimee]}
-              libelle={`Gravité ${NIVEAUX_INONDATION[s.analyseIa.graviteEstimee].libelle.toLowerCase()}`}
-            />
-            <Texte variante="petitGras" couleur={couleurs.texteSecondaire}>
-              Crédibilité {Math.round(s.analyseIa.credibilite * 100)} %
+          {s.analyseIa.resume ? <Texte variante="corps">{s.analyseIa.resume}</Texte> : null}
+          {s.analyseIa.photo ? (
+            <Texte variante="corps" style={{ marginTop: espace.xs }}>
+              Photo : {s.analyseIa.photo.resume}
+              {s.analyseIa.photo.confiance > 0 ? ` (sûre à ${Math.round(s.analyseIa.photo.confiance * 100)} %)` : ''}
             </Texte>
+          ) : null}
+          <View style={[ui.ligne, { flexWrap: 'wrap', marginTop: espace.sm }]}>
+            {s.analyseIa.graviteEstimee ? <PastilleNiveau s={NIVEAUX_INONDATION[s.analyseIa.graviteEstimee]} /> : null}
+            {s.analyseIa.credibilite !== undefined ? (
+              <Texte variante="petitGras" couleur={couleurs.texteSecondaire}>
+                Crédibilité {Math.round(s.analyseIa.credibilite * 100)} %
+              </Texte>
+            ) : null}
           </View>
           {s.analyseIa.besoinSecours ? (
             <View style={[ui.ligne, { marginTop: espace.sm }]}>
-              <TriangleExclamationPoint size={18} color={couleurs.eleve} />
-              <Texte variante="petitGras" couleur={couleurs.eleve}>
+              <TriangleExclamationPoint size={18} color={couleurs.danger} />
+              <Texte variante="petitGras" couleur={couleurs.danger}>
                 Besoin de secours probable
               </Texte>
             </View>

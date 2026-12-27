@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ChevronRight, CloudRain, House, MessageCircle, Sparkles, Volume2, WavesHorizontal, type LucideIcon } from 'lucide-react-native';
+import { ChevronRight, CloudRain, Construction, House, MessageCircle, Sparkles, Volume2, WavesHorizontal, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Apparition } from '../../components/anim';
@@ -90,6 +90,21 @@ export default function ConseilsEcran() {
           </Carte>
         </Apparition>
       ))}
+
+      {moment === 'AVANT' ? (
+        <Carte onPress={() => router.push('/points-noirs')} accessibilityLabel="Voir les points noirs du quartier" style={{ backgroundColor: couleurs.secondaireDoux }}>
+          <View style={styles.conseil}>
+            <Construction size={24} color={couleurs.secondaire} />
+            <View style={{ flex: 1 }}>
+              <Texte variante="corpsGras">Empêcher la prochaine inondation</Texte>
+              <Texte variante="petit" couleur={couleurs.texteSecondaire}>
+                Signalez un caniveau bouché et suivez son nettoyage.
+              </Texte>
+            </View>
+            <ChevronRight size={20} color={couleurs.secondaire} />
+          </View>
+        </Carte>
+      ) : null}
 
       {/* Conseils personnalisés par l'IA */}
       <View style={[styles.ia, ombre.moyenne]}>

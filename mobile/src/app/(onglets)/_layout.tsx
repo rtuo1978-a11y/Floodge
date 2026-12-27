@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Bell, Lightbulb, Map, Plus, User, type LucideIcon } from 'lucide-react-native';
+import { Bell, Camera, Lightbulb, Map, User, type LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 import { couleurs, ombre, polices } from '../../theme';
 
@@ -14,10 +14,10 @@ function IconeSignaler({ focused }: { focused: boolean }) {
     <View
       style={[
         {
-          width: 52,
-          height: 52,
-          borderRadius: 26,
-          marginTop: -18,
+          width: 64,
+          height: 64,
+          borderRadius: 32,
+          marginTop: -30,
           backgroundColor: focused ? couleurs.primaireFonce : couleurs.primaire,
           alignItems: 'center',
           justifyContent: 'center',
@@ -27,7 +27,7 @@ function IconeSignaler({ focused }: { focused: boolean }) {
         ombre.moyenne,
       ]}
     >
-      <Plus size={26} color={couleurs.surPrimaire} strokeWidth={2.6} />
+      <Camera size={28} color={couleurs.surPrimaire} strokeWidth={2.2} />
     </View>
   );
 }
@@ -47,7 +47,7 @@ export default function OngletsLayout() {
       <Tabs.Screen name="alertes" options={{ title: 'Alertes', tabBarIcon: icone(Bell) }} />
       <Tabs.Screen
         name="signaler"
-        options={{ title: 'Signaler', tabBarIcon: IconeSignaler, tabBarAccessibilityLabel: 'Signaler une inondation' }}
+        options={{ title: 'Signaler', tabBarIcon: IconeSignaler, tabBarAccessibilityLabel: 'Signaler une inondation ou un point noir' }}
       />
       <Tabs.Screen name="conseils" options={{ title: 'Conseils', tabBarIcon: icone(Lightbulb) }} />
       <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: icone(User) }} />

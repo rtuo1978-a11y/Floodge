@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Check, LocateFixed, MapPin, RefreshCw, Route, Siren, TriangleExclamationPoint, X } from 'lucide-react-native';
+import { Check, Construction, LocateFixed, MapPin, RefreshCw, Route, Siren, Volume2, X } from 'lucide-react-native';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import MapView, { Marker, Polygon, Polyline, PROVIDER_GOOGLE, type LatLng } from 'react-native-maps';
@@ -8,9 +8,10 @@ import { Logo, NomMarque } from '../../components/Logo';
 import { haptique } from '../../lib/haptique';
 import { Bouton, BoutonIcone, PastilleNiveau, Texte } from '../../components/ui';
 import { api } from '../../lib/api';
-import { distance, duree, ilYa, NIVEAUX_ALERTE, NIVEAUX_INONDATION, NIVEAUX_RISQUE } from '../../lib/format';
+import { aplat, distance, duree, ilYa, lieuCause, NIVEAUX_ALERTE, NIVEAUX_INONDATION, NIVEAUX_RISQUE, ORDRE_ALERTES, STATUTS_CAUSE, TYPES_CAUSE } from '../../lib/format';
 import { ABIDJAN, decoderPolyline, positionActuelle } from '../../lib/position';
-import type { Alerte, Itineraire, NiveauRisque, Point, Signalement, ZoneFeature } from '../../lib/types';
+import { lire } from '../../lib/voix';
+import type { Alerte, Cause, Itineraire, NiveauRisque, Point, Signalement, ZoneFeature } from '../../lib/types';
 import { couleurs, espace, ombre, rayon, taille } from '../../theme';
 
 /** Anneaux extérieurs d'une zone GeoJSON → coordonnées react-native-maps */
@@ -22,6 +23,7 @@ function contours(z: ZoneFeature): LatLng[][] {
 type Selection =
   | { type: 'zone'; zone: ZoneFeature }
   | { type: 'signalement'; signalement: Signalement }
+  | { type: 'cause'; cause: Cause }
   | { type: 'itineraire'; texte: string; sur: boolean }
   | { type: 'destination' }
   | null;
@@ -41,6 +43,8 @@ export default function CarteEcran() {
   // Filtres de la carte : niveaux de risque affichés + couche des signalements
   const [niveauxVisibles, setNiveauxVisibles] = useState<Set<NiveauRisque>>(new Set(LEGENDE));
   const [voirSignalements, setVoirSignalements] = useState(true);
+  const [causes, setCauses] = useState<Cause[]>([]);
+  const [voirCauses, setVoirCauses] = useState(true);
 
   function basculerNiveau(n: NiveauRisque) {
     haptique.selection();
@@ -62,7 +66,13 @@ export default function CarteEcran() {
     try {
       const pos = await positionActuelle();
       setPosition(pos);
-      const [z, s, a] = await Promise.all([api.zones(), api.signalements({ heures: 48 }), api.alertes(pos ?? undefined)]);
+      const [z, s, a, c] = await Promise.all([
+        api.zones(),
+        api.signalements({ heures: 48 }),
+        api.alertes(pos ?? undefined),
+        api.causes(),
+      ]);
+      setCauses(c.filter((x) => x.statut !== 'TRAITE'));
       setZones(z.features);
       setSignalements(s);
       setAlertes(a);
@@ -133,7 +143,27 @@ export default function CarteEcran() {
     setSelection(null);
   }
 
-  const alerteUrgente = alertes.find((a) => a.niveau === 'DANGER') ?? alertes.find((a) => a.niveau === 'VIGILANCE');
+  const alerteUrgente = ORDRE_ALERTES.filter((n) => n !== 'INFO')
+    .map((n) => alertes.find((a) => a.niveau === n))
+    .find(Boolean);
+
+  /** La carte racontée à voix haute, pour ceux qui ne la voient pas. */
+  function ecouterSituation() {
+    haptique.selection();
+    const eleves = zones.filter((z) => z.properties.niveau === 'ELEVE' || z.properties.niveau === 'TRES_ELEVE');
+    void lire(
+      [
+        alerteUrgente
+          ? `Alerte ${NIVEAUX_ALERTE[alerteUrgente.niveau].libelle}. ${alerteUrgente.titre}. ${alerteUrgente.message}`
+          : 'Aucune alerte en cours.',
+        eleves.length ? `Zones à risque élevé : ${eleves.slice(0, 5).map((z) => z.properties.nom).join(', ')}.` : 'Aucune zone à risque élevé.',
+        signalements.length ? `${signalements.length} signalements d'eau depuis deux jours.` : "Aucun signalement d'eau depuis deux jours.",
+      ].join(' '),
+    );
+  }
+
+  const styleAlerte = alerteUrgente ? aplat(NIVEAUX_ALERTE[alerteUrgente.niveau]) : null;
+  const IconeAlerte = NIVEAUX_ALERTE[alerteUrgente?.niveau ?? 'INFO'].icone;
 
   return (
     <View style={{ flex: 1, backgroundColor: couleurs.fond }}>
@@ -163,7 +193,7 @@ export default function CarteEcran() {
               <Polygon
                 key={`${z.properties.code}-${i}`}
                 coordinates={coords}
-                fillColor={`${NIVEAUX_RISQUE[z.properties.niveau].couleur}33`}
+                fillColor={`${aplat(NIVEAUX_RISQUE[z.properties.niveau]).fond}4D`}
                 strokeColor={NIVEAUX_RISQUE[z.properties.niveau].couleur}
                 strokeWidth={2}
                 tappable
@@ -181,13 +211,36 @@ export default function CarteEcran() {
             <Marker
               key={s.id}
               coordinate={s}
-              pinColor={n.couleur}
+              pinColor={aplat(n).fond}
               tracksViewChanges={false}
               accessibilityLabel={`Signalement ${n.libelle}`}
               onPress={() => setSelection({ type: 'signalement', signalement: s })}
             >
-              <View style={[styles.marqueur, { backgroundColor: n.couleur }]}>
-                <n.icone size={16} color={couleurs.surFonce} strokeWidth={2.5} />
+              <View style={[styles.marqueur, { backgroundColor: aplat(n).fond }]}>
+                <n.icone size={16} color={aplat(n).texte} strokeWidth={2.5} />
+              </View>
+            </Marker>
+          );
+        })}
+
+        {/* Points noirs : carrés bleu nuit, pour ne pas les confondre avec l'eau (ronds de couleur) */}
+        {(voirCauses ? causes : []).map((c) => {
+          const t = TYPES_CAUSE[c.type];
+          return (
+            <Marker
+              key={c.id}
+              coordinate={c}
+              pinColor={couleurs.primaireFonce}
+              title={`Point noir : ${t.libelle}`}
+              tracksViewChanges={false}
+              accessibilityLabel={`Point noir : ${t.libelle}`}
+              onPress={() => {
+                haptique.selection();
+                setSelection({ type: 'cause', cause: c });
+              }}
+            >
+              <View style={[styles.marqueur, styles.marqueurCause]}>
+                <t.icone size={16} color={couleurs.surFonce} strokeWidth={2.5} />
               </View>
             </Marker>
           );
@@ -198,7 +251,7 @@ export default function CarteEcran() {
             key={i}
             coordinates={decoderPolyline(it.polyline)}
             strokeWidth={i === 0 ? 6 : 4}
-            strokeColor={i === 0 ? (it.sur ? couleurs.primaire : couleurs.modere) : couleurs.bordureForte}
+            strokeColor={i === 0 ? (it.sur ? couleurs.primaire : couleurs.risque) : couleurs.bordureForte}
             zIndex={i === 0 ? 2 : 1}
           />
         ))}
@@ -213,9 +266,10 @@ export default function CarteEcran() {
           <View style={{ flex: 1 }}>
             <NomMarque taille={19} />
             <Texte variante="petit" couleur={couleurs.texteSecondaire} numberOfLines={1}>
-              {chargement ? 'Mise à jour…' : `${signalements.length} signalement(s) · ${zones.length} zones suivies`}
+              {chargement ? 'Mise à jour…' : `Eau : ${signalements.length}, points noirs : ${causes.length}`}
             </Texte>
           </View>
+          <BoutonIcone icone={Volume2} libelle="Écouter la situation" onPress={ecouterSituation} variante="transparent" />
           {chargement ? (
             <ActivityIndicator color={couleurs.primaire} style={{ width: taille.cible }} />
           ) : (
@@ -231,18 +285,18 @@ export default function CarteEcran() {
             style={({ pressed }) => [
               styles.alerte,
               {
-                backgroundColor: NIVEAUX_ALERTE[alerteUrgente.niveau].couleur,
+                backgroundColor: styleAlerte!.fond,
                 opacity: pressed ? 0.9 : 1,
               },
               ombre.moyenne,
             ]}
           >
-            <TriangleExclamationPoint size={22} color={couleurs.surFonce} strokeWidth={2.4} />
+            <IconeAlerte size={24} color={styleAlerte!.texte} strokeWidth={2.4} />
             <View style={{ flex: 1 }}>
-              <Texte variante="corpsGras" couleur={couleurs.surFonce} numberOfLines={1}>
+              <Texte variante="corpsGras" couleur={styleAlerte!.texte} numberOfLines={2}>
                 {alerteUrgente.titre}
               </Texte>
-              <Texte variante="petit" couleur={couleurs.surFonce} numberOfLines={1}>
+              <Texte variante="petit" couleur={styleAlerte!.texte} numberOfLines={1}>
                 {[
                   NIVEAUX_ALERTE[alerteUrgente.niveau].libelle,
                   distance(alerteUrgente.distanceKm),
@@ -281,7 +335,22 @@ export default function CarteEcran() {
           >
             <MapPin size={14} color={voirSignalements ? couleurs.surPrimaire : couleurs.texteSecondaire} />
             <Texte variante="legende" couleur={voirSignalements ? couleurs.surPrimaire : couleurs.texteSecondaire}>
-              SIGNALEMENTS
+              EAU
+            </Texte>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              haptique.selection();
+              setVoirCauses((v) => !v);
+            }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: voirCauses }}
+            accessibilityLabel="Afficher les points noirs"
+            style={[styles.puce, voirCauses ? { backgroundColor: couleurs.primaireFonce } : null, ombre.faible]}
+          >
+            <Construction size={14} color={voirCauses ? couleurs.surPrimaire : couleurs.texteSecondaire} />
+            <Texte variante="legende" couleur={voirCauses ? couleurs.surPrimaire : couleurs.texteSecondaire}>
+              POINTS NOIRS
             </Texte>
           </Pressable>
           {LEGENDE.map((n) => {
@@ -299,11 +368,11 @@ export default function CarteEcran() {
                   style={[
                     styles.pointLegende,
                     {
-                      backgroundColor: actif ? NIVEAUX_RISQUE[n].couleur : couleurs.bordureForte,
+                      backgroundColor: actif ? aplat(NIVEAUX_RISQUE[n]).fond : couleurs.bordureForte,
                     },
                   ]}
                 >
-                  {actif ? <Check size={8} color={couleurs.surFonce} strokeWidth={4} /> : null}
+                  {actif ? <Check size={10} color={aplat(NIVEAUX_RISQUE[n]).texte} strokeWidth={4} /> : null}
                 </View>
                 <Texte variante="legende" couleur={actif ? couleurs.texte : couleurs.texteDesactive}>
                   {NIVEAUX_RISQUE[n].libelle.replace('Risque ', '').toUpperCase()}
@@ -343,6 +412,7 @@ export default function CarteEcran() {
             onCalculer={calculerItineraire}
             onEffacer={effacerItineraire}
             onOuvrirSignalement={(id) => router.push(`/signalement/${id}`)}
+            onOuvrirCause={(id) => router.push(`/cause/${id}`)}
             onFermer={() => setSelection(null)}
           />
         </View>
@@ -358,6 +428,7 @@ function Panneau({
   onCalculer,
   onEffacer,
   onOuvrirSignalement,
+  onOuvrirCause,
   onFermer,
 }: {
   selection: Selection;
@@ -366,6 +437,7 @@ function Panneau({
   onCalculer: () => void;
   onEffacer: () => void;
   onOuvrirSignalement: (id: string) => void;
+  onOuvrirCause: (id: string) => void;
   onFermer: () => void;
 }) {
   if (selection?.type === 'zone') {
@@ -413,12 +485,31 @@ function Panneau({
     );
   }
 
+  if (selection?.type === 'cause') {
+    const c = selection.cause;
+    return (
+      <>
+        <View style={styles.entreHaut}>
+          <View style={{ flex: 1, gap: espace.xs }}>
+            <Texte variante="titre3">{TYPES_CAUSE[c.type].libelle}</Texte>
+            <Texte variante="petit" couleur={couleurs.texteSecondaire}>
+              {lieuCause(c)}, signalé {ilYa(c.createdAt)}
+            </Texte>
+            <PastilleNiveau s={STATUTS_CAUSE[c.statut]} />
+          </View>
+          <BoutonIcone icone={X} libelle="Fermer" onPress={onFermer} variante="transparent" />
+        </View>
+        <Bouton libelle="Voir le dossier" variante="secondaire" petit onPress={() => onOuvrirCause(c.id)} />
+      </>
+    );
+  }
+
   if (destination) {
     const alerte = selection?.type === 'itineraire' && !selection.sur;
     return (
       <>
         <Texte variante="titre3">Itinéraire sûr</Texte>
-        <Texte variante="petit" couleur={alerte ? couleurs.modere : couleurs.texteSecondaire}>
+        <Texte variante="petit" couleur={alerte ? couleurs.risque : couleurs.texteSecondaire}>
           {selection?.type === 'itineraire'
             ? selection.texte
             : 'Destination choisie. Calculez un trajet qui évite les rues signalées inondées.'}
@@ -437,7 +528,7 @@ function Panneau({
         <Route size={20} color={couleurs.primaire} />
       </View>
       <Texte variante="petit" couleur={couleurs.texteSecondaire} style={{ flex: 1 }}>
-        Touchez une zone ou un signalement pour le détail. Appui long sur la carte : itinéraire qui évite les rues inondées.
+        Touchez la carte pour voir le détail. Appui long : trajet qui évite les rues inondées.
       </Texte>
     </View>
   );
@@ -480,12 +571,12 @@ const styles = StyleSheet.create({
     backgroundColor: couleurs.surface,
     borderRadius: rayon.rond,
     paddingHorizontal: espace.sm,
-    minHeight: 36,
+    minHeight: 48,
   },
   pointLegende: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -499,6 +590,7 @@ const styles = StyleSheet.create({
     borderWidth: 2.5,
     borderColor: couleurs.surface,
   },
+  marqueurCause: { borderRadius: 8, backgroundColor: couleurs.primaireFonce },
   bas: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   flottants: {
     flexDirection: 'row',

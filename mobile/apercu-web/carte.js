@@ -4,7 +4,7 @@ import React, { createContext, forwardRef, useContext, useImperativeHandle, useS
 const Ctx = createContext(null);
 export const PROVIDER_GOOGLE = 'google';
 
-const MapView = forwardRef(function MapView({ initialRegion, style, children, onLongPress }, ref) {
+const MapView = forwardRef(function MapView({ initialRegion, children, onPress, onLongPress }, ref) {
   const [taille, setTaille] = useState({ w: 390, h: 760 });
   const region = initialRegion;
   useImperativeHandle(ref, () => ({ fitToCoordinates() {}, animateToRegion() {} }));
@@ -12,6 +12,13 @@ const MapView = forwardRef(function MapView({ initialRegion, style, children, on
     x: ((lng - (region.longitude - region.longitudeDelta / 2)) / region.longitudeDelta) * taille.w,
     y: (((region.latitude + region.latitudeDelta / 2) - lat) / region.latitudeDelta) * taille.h,
   });
+  const evenement = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return { nativeEvent: { coordinate: {
+      longitude: region.longitude - region.longitudeDelta / 2 + ((e.clientX - r.left) / r.width) * region.longitudeDelta,
+      latitude: region.latitude + region.latitudeDelta / 2 - ((e.clientY - r.top) / r.height) * region.latitudeDelta,
+    } } };
+  };
   const fond = {
     position: 'absolute', inset: 0, overflow: 'hidden',
     background: 'linear-gradient(170deg,#F3F6EE 0%,#EDF2E8 50%,#E3EEF5 68%,#D3E6F3 100%)',
@@ -19,7 +26,9 @@ const MapView = forwardRef(function MapView({ initialRegion, style, children, on
   return React.createElement('div', {
     style: fond,
     ref: (el) => { if (el && (el.clientWidth !== taille.w || el.clientHeight !== taille.h)) setTaille({ w: el.clientWidth, h: el.clientHeight }); },
-    onContextMenu: (e) => { e.preventDefault(); },
+    // Clic = toucher ; clic droit = appui long
+    onClick: (e) => { onPress?.(evenement(e)); },
+    onContextMenu: (e) => { e.preventDefault(); onLongPress?.(evenement(e)); },
   },
     React.createElement('svg', { width: taille.w, height: taille.h, style: { position: 'absolute', inset: 0 } },
       // lagune Ébrié (décor)
@@ -34,26 +43,28 @@ const MapView = forwardRef(function MapView({ initialRegion, style, children, on
 });
 export default MapView;
 
+/** Le clic sur un élément ne doit pas compter aussi comme un clic sur la carte. */
+const toucher = (fn) => (fn ? (e) => { e.stopPropagation(); fn(e); } : undefined);
+
 export function Polygon({ coordinates, fillColor, strokeColor, strokeWidth = 1, onPress }) {
   const proj = useContext(Ctx);
   const pts = coordinates.map((c) => { const p = proj(c.latitude, c.longitude); return `${p.x},${p.y}`; }).join(' ');
-  return React.createElement('polygon', { points: pts, fill: fillColor, stroke: strokeColor, strokeWidth, onClick: onPress, style: { cursor: onPress ? 'pointer' : 'default' } });
+  return React.createElement('polygon', { points: pts, fill: fillColor, stroke: strokeColor, strokeWidth, onClick: toucher(onPress), style: { cursor: onPress ? 'pointer' : 'default' } });
 }
 export function Polyline({ coordinates, strokeColor, strokeWidth = 3 }) {
   const proj = useContext(Ctx);
   const pts = coordinates.map((c) => { const p = proj(c.latitude, c.longitude); return `${p.x},${p.y}`; }).join(' ');
   return React.createElement('polyline', { points: pts, fill: 'none', stroke: strokeColor, strokeWidth });
 }
-export function Marker({ coordinate, pinColor = '#B91C1C', title, children }) {
+export function Marker({ coordinate, pinColor = '#C62828', title, children, onPress, accessibilityLabel }) {
   const proj = useContext(Ctx);
   const { x, y } = proj(coordinate.latitude, coordinate.longitude);
-  // Marqueur personnalisé (enfant) → pastille ronde ; sinon épingle classique
+  // Marqueur personnalisé : on affiche le vrai composant, comme sur téléphone
   if (children) {
-    return React.createElement('g', { transform: `translate(${x},${y})` },
-      React.createElement('title', null, title),
-      React.createElement('circle', { r: 15, fill: pinColor, stroke: '#fff', strokeWidth: 3 }),
-      React.createElement('path', { d: 'M-6 2 c 2 -2 4 -2 6 0 s 4 2 6 0', stroke: '#fff', strokeWidth: 2.2, fill: 'none', strokeLinecap: 'round' }),
-      React.createElement('path', { d: 'M-6 -4 c 2 -2 4 -2 6 0 s 4 2 6 0', stroke: '#fff', strokeWidth: 2.2, fill: 'none', strokeLinecap: 'round' }));
+    return React.createElement('foreignObject', {
+      x: x - 18, y: y - 18, width: 36, height: 36, onClick: toucher(onPress), role: 'button', 'aria-label': accessibilityLabel ?? title,
+      style: { cursor: 'pointer', overflow: 'visible' },
+    }, children);
   }
   return React.createElement('g', { transform: `translate(${x},${y})` },
     React.createElement('title', null, title),

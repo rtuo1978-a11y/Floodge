@@ -1,4 +1,4 @@
-import { Bell, Map, Plus, Siren, Volume2, type LucideIcon } from 'lucide-react-native';
+import { Bell, Map, Camera, Siren, Volume2, type LucideIcon } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -29,13 +29,13 @@ const PAGES: Page[] = [
     texte: 'La carte montre les quartiers exposés, les rues inondées et les alertes en cours, mises à jour avec les données de la SODEXAM.',
   },
   {
-    icone: Plus,
+    icone: Camera,
     secondaire: Volume2,
-    couleur: couleurs.modere,
-    fond: couleurs.modereDoux,
+    couleur: couleurs.secondairePlein,
+    fond: couleurs.secondaireDoux,
     titre: 'Signalez en 30 secondes',
     texte:
-      "Une position, un niveau d'eau, une photo : vos voisins et les secours sont prévenus. Les meilleurs citoyens gagnent un badge chaque mois.",
+      "Une rue inondée ? Vos voisins et les secours sont prévenus. Un caniveau bouché ? La mairie peut le nettoyer avant la pluie.",
   },
   {
     icone: Siren,

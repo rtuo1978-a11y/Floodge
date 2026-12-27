@@ -6,7 +6,7 @@ import { Apparition } from '../../components/anim';
 import { Bandeau, Bouton, Carte, Ecran, EtatVide, PastilleNiveau, Segments, Squelette, styles, Texte } from '../../components/ui';
 import { haptique } from '../../lib/haptique';
 import { api } from '../../lib/api';
-import { distance, ilYa, NIVEAUX_ALERTE } from '../../lib/format';
+import { distance, ilYa, NIVEAUX_ALERTE, ORDRE_ALERTES } from '../../lib/format';
 import { positionActuelle } from '../../lib/position';
 import type { Alerte, NiveauAlerte } from '../../lib/types';
 import { arreterLecture, lire, texteAlerte } from '../../lib/voix';
@@ -67,7 +67,10 @@ export default function AlertesEcran() {
 
   const nbDanger = alertes?.filter((a) => a.niveau === 'DANGER').length ?? 0;
   const compte = (n: NiveauAlerte) => alertes?.filter((a) => a.niveau === n).length ?? 0;
-  const visibles = alertes?.filter((a) => filtre === 'TOUTES' || a.niveau === filtre);
+  // Les plus graves d'abord ; à gravité égale, l'ordre du serveur (distance) est conservé
+  const visibles = alertes
+    ?.filter((a) => filtre === 'TOUTES' || a.niveau === filtre)
+    .sort((x, y) => ORDRE_ALERTES.indexOf(x.niveau) - ORDRE_ALERTES.indexOf(y.niveau));
 
   return (
     <Ecran
@@ -89,8 +92,8 @@ export default function AlertesEcran() {
             options={[
               { cle: 'TOUTES' as const, libelle: 'Toutes' },
               { cle: 'DANGER' as const, libelle: `Danger${compte('DANGER') ? ' ' + compte('DANGER') : ''}` },
+              { cle: 'RISQUE' as const, libelle: 'Risque' },
               { cle: 'VIGILANCE' as const, libelle: 'Vigilance' },
-              { cle: 'INFO' as const, libelle: 'Info' },
             ]}
             valeur={filtre}
             onChange={(v) => {

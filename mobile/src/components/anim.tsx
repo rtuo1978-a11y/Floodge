@@ -105,3 +105,28 @@ export function BarreProgression({
     </View>
   );
 }
+
+/** Nombre qui monte jusqu'à sa valeur (bilan des points noirs). */
+export function useCompteur(valeur: number, dureeMs = 900) {
+  const reduit = useMouvementReduit();
+  const [affiche, setAffiche] = useState(0);
+  const depart = useRef(0);
+  useEffect(() => {
+    if (reduit) {
+      depart.current = valeur;
+      setAffiche(valeur);
+      return;
+    }
+    const v = new Animated.Value(depart.current);
+    const ecoute = v.addListener(({ value }) => {
+      depart.current = value;
+      setAffiche(value);
+    });
+    Animated.timing(v, { toValue: valeur, duration: dureeMs, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    return () => {
+      v.stopAnimation();
+      v.removeListener(ecoute);
+    };
+  }, [valeur, dureeMs, reduit]);
+  return affiche;
+}

@@ -8,6 +8,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LogoComplet } from '../components/Logo';
 import { AuthProvider, useAuth } from '../lib/auth';
+import { FileAttenteProvider } from '../lib/fileAttente';
 import { activerNotifications, useEcouteNotifications } from '../lib/notifications';
 import { couleurs, espace, polices } from '../theme';
 
@@ -47,9 +48,15 @@ function Navigation() {
         <Stack.Screen name="(onglets)" options={{ headerShown: false }} />
         <Stack.Screen name="sos" options={{ title: 'Alerte secours', presentation: 'modal' }} />
         <Stack.Screen name="signalement/[id]" options={{ title: 'Signalement' }} />
+        <Stack.Screen name="points-noirs" options={{ title: 'Points noirs' }} />
+        <Stack.Screen name="cause/[id]" options={{ title: 'Point noir' }} />
         <Stack.Screen name="assistant" options={{ title: 'Assistant FlowManage' }} />
         <Stack.Protected guard={role === 'AUTORITE' || role === 'ADMIN'}>
           <Stack.Screen name="autorite" options={{ title: 'Espace autorités' }} />
+          <Stack.Screen name="gestion-causes" options={{ title: 'Gérer les points noirs' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!!utilisateur?.organisation}>
+          <Stack.Screen name="partenaire" options={{ title: 'Espace partenaire' }} />
         </Stack.Protected>
         <Stack.Protected guard={role === 'SECOURISTE' || role === 'AUTORITE' || role === 'ADMIN'}>
           <Stack.Screen name="secours" options={{ title: 'Espace secours' }} />
@@ -77,8 +84,10 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <StatusBar style="dark" />
-        {policesChargees ? <Navigation /> : <Chargement />}
+        <FileAttenteProvider>
+          <StatusBar style="dark" />
+          {policesChargees ? <Navigation /> : <Chargement />}
+        </FileAttenteProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

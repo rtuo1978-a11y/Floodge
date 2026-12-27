@@ -2,12 +2,15 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import {
   Award,
   ChevronRight,
+  Construction,
   Eye,
   HandHeart,
+  HardHat,
   LifeBuoy,
   LogOut,
   Medal,
   Megaphone,
+  Recycle,
   ShieldCheck,
   Trophy,
   type LucideIcon,
@@ -15,6 +18,7 @@ import {
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Apparition, BarreProgression } from '../../components/anim';
+import { Vagues } from '../../components/Eau';
 import {
   Avatar,
   Bouton,
@@ -36,7 +40,8 @@ import { couleurs, espace, ombre, rayon } from '../../theme';
 const BADGES: Record<string, { icone: LucideIcon; couleur: string; fond: string }> = {
   SENTINELLE: { icone: Eye, couleur: couleurs.primaire, fond: couleurs.primaireDoux },
   VIGIE_QUARTIER: { icone: ShieldCheck, couleur: couleurs.succes, fond: couleurs.succesDoux },
-  SOLIDAIRE: { icone: HandHeart, couleur: couleurs.modere, fond: couleurs.modereDoux },
+  SOLIDAIRE: { icone: HandHeart, couleur: couleurs.risque, fond: couleurs.risqueDoux },
+  GARDIEN_CANIVEAUX: { icone: Recycle, couleur: couleurs.secondaire, fond: couleurs.secondaireDoux },
   MEILLEUR_CITOYEN: { icone: Trophy, couleur: couleurs.or, fond: couleurs.orDoux },
 };
 
@@ -45,6 +50,7 @@ const ROLES: Record<string, string> = {
   SECOURISTE: 'Secouriste',
   AUTORITE: 'Autorité',
   ADMIN: 'Administrateur',
+  PARTENAIRE: 'Partenaire',
 };
 
 export default function ProfilEcran() {
@@ -108,6 +114,9 @@ export default function ProfilEcran() {
     <Ecran titre="Mon profil" onRafraichir={charger} rafraichissement={chargement}>
       {/* Carte d'identité + statistiques */}
       <View style={[styles.identite, ombre.moyenne]}>
+        <View style={styles.vague} pointerEvents="none">
+          <Vagues hauteur={70} couleur={couleurs.primaire} opacite={0.7} />
+        </View>
         <View style={ui.ligne}>
           <Avatar nom={utilisateur.nom} taille={60} />
           <View style={{ flex: 1 }}>
@@ -115,7 +124,7 @@ export default function ProfilEcran() {
               {utilisateur.nom}
             </Texte>
             <Texte variante="petit" couleur={couleurs.primaireDoux}>
-              {[ROLES[role], utilisateur.commune].filter(Boolean).join(' · ')}
+              {[utilisateur.organisation?.nom ?? ROLES[role], utilisateur.commune].filter(Boolean).join(' · ')}
             </Texte>
           </View>
         </View>
@@ -159,10 +168,32 @@ export default function ProfilEcran() {
         </Carte>
       </Apparition>
 
+      <Carte style={{ padding: 0 }}>
+        <LigneListe
+          icone={Construction}
+          titre="Points noirs"
+          sousTitre="Suivre mes signalements et les nettoyages"
+          couleurIcone={couleurs.secondaire}
+          fondIcone={couleurs.secondaireDoux}
+          onPress={() => router.push('/points-noirs')}
+          droite={<ChevronRight size={20} color={couleurs.texteSecondaire} />}
+        />
+      </Carte>
+
       {role !== 'CITOYEN' ? (
         <>
           <EnTeteSection titre="Mon espace" />
           <Carte style={{ padding: 0 }}>
+            {utilisateur.organisation ? (
+              <LigneListe
+                icone={HardHat}
+                titre="Espace partenaire"
+                sousTitre={utilisateur.organisation.nom}
+                onPress={() => router.push('/partenaire')}
+                droite={<ChevronRight size={20} color={couleurs.texteSecondaire} />}
+              />
+            ) : null}
+            {utilisateur.organisation && role !== 'PARTENAIRE' ? <View style={ui.separateur} /> : null}
             {role === 'AUTORITE' || role === 'ADMIN' ? (
               <>
                 <LigneListe
@@ -175,15 +206,17 @@ export default function ProfilEcran() {
                 <View style={ui.separateur} />
               </>
             ) : null}
-            <LigneListe
-              icone={LifeBuoy}
-              titre="Espace secours"
-              sousTitre="Demandes SOS en cours"
-              couleurIcone={couleurs.sos}
-              fondIcone={couleurs.sosDoux}
-              onPress={() => router.push('/secours')}
-              droite={<ChevronRight size={20} color={couleurs.texteSecondaire} />}
-            />
+            {role !== 'PARTENAIRE' ? (
+              <LigneListe
+                icone={LifeBuoy}
+                titre="Espace secours"
+                sousTitre="Demandes SOS en cours"
+                couleurIcone={couleurs.sos}
+                fondIcone={couleurs.sosDoux}
+                onPress={() => router.push('/secours')}
+                droite={<ChevronRight size={20} color={couleurs.texteSecondaire} />}
+              />
+            ) : null}
           </Carte>
         </>
       ) : null}
@@ -286,7 +319,8 @@ export default function ProfilEcran() {
 }
 
 const styles = StyleSheet.create({
-  identite: { backgroundColor: couleurs.primaire, borderRadius: rayon.xl, padding: espace.m },
+  identite: { backgroundColor: couleurs.primaireFonce, borderRadius: rayon.xl, padding: espace.m, overflow: 'hidden' },
+  vague: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 60 },
   stats: {
     flexDirection: 'row',
     marginTop: espace.m,

@@ -1,64 +1,115 @@
 import {
+  Bridge,
+  Building2,
   Car,
   CircleCheck,
   CircleExclamationPoint,
+  CircleQuestionMark,
+  Construction,
   Droplet,
+  Droplets,
+  Eye,
+  Footprints,
+  HardHat,
   Hourglass,
   Info,
+  Landmark,
   OctagonExclamationPoint,
+  Recycle,
+  Send,
   ShieldCheck,
+  Trash2,
   TriangleExclamationPoint,
   WavesHorizontal,
   X,
   type LucideIcon,
 } from 'lucide-react-native';
 import { couleurs } from '../theme';
-import type { NiveauAlerte, NiveauInondation, NiveauRisque, StatutSecours, StatutSignalement } from './types';
+import type { NiveauAlerte, NiveauInondation, NiveauRisque, PrioriteCause, StatutCause, StatutSecours, StatutSignalement, TypeCause, TypeOrganisation } from './types';
 
 /** Un niveau est TOUJOURS affiché avec une icône et un texte, jamais par la couleur seule. */
 export interface StyleNiveau {
   libelle: string;
+  /** Texte et icône sur fond clair */
   couleur: string;
   doux: string;
+  /** Aplat (marqueur, bandeau, bouton choisi), si différent de `couleur` : le jaune ne se lit pas en texte */
+  plein?: string;
+  /** Texte et icône posés sur l'aplat (blanc par défaut) */
+  surPlein?: string;
   icone: LucideIcon;
 }
 
+export const aplat = (s: StyleNiveau) => ({ fond: s.plein ?? s.couleur, texte: s.surPlein ?? couleurs.surFonce });
+
+// Les quatre crans de la charte : vert, jaune, orange, rouge
+const SUR = { couleur: couleurs.sure, doux: couleurs.sureDoux };
+const JAUNE = {
+  couleur: couleurs.vigilance,
+  doux: couleurs.vigilanceDoux,
+  plein: couleurs.vigilancePlein,
+  surPlein: couleurs.surVigilance,
+};
+const ORANGE = { couleur: couleurs.risque, doux: couleurs.risqueDoux };
+const ROUGE = { couleur: couleurs.danger, doux: couleurs.dangerDoux };
+
 export const NIVEAUX_INONDATION: Record<NiveauInondation, StyleNiveau & { aide: string }> = {
-  FAIBLE: {
-    libelle: 'Faible',
-    aide: 'Eau peu profonde, on peut encore passer',
-    couleur: couleurs.faible,
-    doux: couleurs.faibleDoux,
-    icone: Droplet,
-  },
-  MODERE: {
-    libelle: 'Modéré',
-    aide: 'Circulation perturbée, eau aux genoux',
-    couleur: couleurs.modere,
-    doux: couleurs.modereDoux,
-    icone: Car,
-  },
-  ELEVE: {
-    libelle: 'Élevé',
-    aide: 'Danger : maisons envahies, personnes menacées',
-    couleur: couleurs.eleve,
-    doux: couleurs.eleveDoux,
-    icone: WavesHorizontal,
-  },
+  FAIBLE: { libelle: 'Pieds mouillés', aide: "L'eau couvre les pieds, on passe encore", ...JAUNE, icone: Footprints },
+  MODERE: { libelle: "Jusqu'aux genoux", aide: 'Les voitures ont du mal à passer', ...ORANGE, icone: Car },
+  ELEVE: { libelle: 'Danger', aide: "Maisons envahies ou courant fort, ne pas passer", ...ROUGE, icone: WavesHorizontal },
 };
 
 export const NIVEAUX_RISQUE: Record<NiveauRisque, StyleNiveau> = {
-  FAIBLE: { libelle: 'Risque faible', couleur: couleurs.faible, doux: couleurs.faibleDoux, icone: ShieldCheck },
-  MODERE: { libelle: 'Risque modéré', couleur: couleurs.modere, doux: couleurs.modereDoux, icone: CircleExclamationPoint },
-  ELEVE: { libelle: 'Risque élevé', couleur: couleurs.eleve, doux: couleurs.eleveDoux, icone: TriangleExclamationPoint },
-  TRES_ELEVE: { libelle: 'Risque très élevé', couleur: couleurs.tresEleve, doux: couleurs.tresEleveDoux, icone: OctagonExclamationPoint },
+  FAIBLE: { libelle: 'Risque faible', ...SUR, icone: ShieldCheck },
+  MODERE: { libelle: 'Risque modéré', ...JAUNE, icone: CircleExclamationPoint },
+  ELEVE: { libelle: 'Risque élevé', ...ORANGE, icone: Droplet },
+  TRES_ELEVE: { libelle: 'Risque très élevé', ...ROUGE, icone: OctagonExclamationPoint },
 };
 
 export const NIVEAUX_ALERTE: Record<NiveauAlerte, StyleNiveau> = {
   INFO: { libelle: 'Information', couleur: couleurs.info, doux: couleurs.infoDoux, icone: Info },
-  VIGILANCE: { libelle: 'Vigilance', couleur: couleurs.modere, doux: couleurs.modereDoux, icone: CircleExclamationPoint },
-  DANGER: { libelle: 'Danger', couleur: couleurs.eleve, doux: couleurs.eleveDoux, icone: TriangleExclamationPoint },
+  VIGILANCE: { libelle: 'Vigilance', ...JAUNE, icone: CircleExclamationPoint },
+  RISQUE: { libelle: 'Risque élevé', ...ORANGE, icone: Droplet },
+  DANGER: { libelle: 'Danger', ...ROUGE, icone: TriangleExclamationPoint },
 };
+
+/** Du plus grave au moins grave : ordre des listes et du bandeau d'alerte. */
+export const ORDRE_ALERTES: NiveauAlerte[] = ['DANGER', 'RISQUE', 'VIGILANCE', 'INFO'];
+
+export const TYPES_CAUSE: Record<TypeCause, { libelle: string; aide: string; icone: LucideIcon }> = {
+  CANIVEAU_BOUCHE: { libelle: 'Caniveau bouché', aide: "L'eau ne s'écoule plus", icone: Droplets },
+  ORDURES_CANAL: { libelle: 'Ordures dans un canal', aide: 'Plastique, gravats, déchets', icone: Trash2 },
+  CONSTRUCTION_BAS_FOND: { libelle: 'Construction en bas-fond', aide: "Elle barre le passage de l'eau", icone: Building2 },
+  PONT_ABIME: { libelle: 'Pont abîmé', aide: 'Pont ou dalot fragilisé', icone: Bridge },
+  AUTRE: { libelle: 'Autre cause', aide: 'Décrivez-la en quelques mots', icone: CircleQuestionMark },
+};
+
+export const PRIORITES: Record<PrioriteCause, StyleNiveau> = {
+  BASSE: { libelle: 'Basse', couleur: couleurs.texteSecondaire, doux: couleurs.surfaceAlt, icone: Info },
+  MOYENNE: { libelle: 'Moyenne', ...JAUNE, icone: CircleExclamationPoint },
+  HAUTE: { libelle: 'Haute', ...ORANGE, icone: TriangleExclamationPoint },
+  URGENTE: { libelle: 'Urgente', ...ROUGE, icone: OctagonExclamationPoint },
+};
+
+export const STATUTS_CAUSE: Record<StatutCause, StyleNiveau> = {
+  A_VERIFIER: { libelle: 'En vérification', couleur: couleurs.texteSecondaire, doux: couleurs.surfaceAlt, icone: Hourglass },
+  VALIDE: { libelle: 'Vérifié', couleur: couleurs.primaire, doux: couleurs.primaireDoux, icone: Eye },
+  TRANSMIS: { libelle: 'Transmis', couleur: couleurs.primaireFonce, doux: couleurs.primaireDoux, icone: Send },
+  EN_COURS: { libelle: 'Intervention en cours', couleur: couleurs.secondaire, doux: couleurs.secondaireDoux, icone: Construction },
+  TRAITE: { libelle: 'Traité', couleur: couleurs.succes, doux: couleurs.succesDoux, icone: CircleCheck },
+  REJETE: { libelle: 'Non retenu', couleur: couleurs.texteSecondaire, doux: couleurs.surfaceAlt, icone: X },
+};
+
+export const TYPES_ORGANISATION: Record<TypeOrganisation, { libelle: string; icone: LucideIcon }> = {
+  MAIRIE: { libelle: 'Mairie', icone: Landmark },
+  ENTREPRISE_RECYCLAGE: { libelle: 'Entreprise de recyclage', icone: Recycle },
+  SERVICE_TECHNIQUE: { libelle: 'Service technique', icone: HardHat },
+};
+
+export const lieuCause = (c: { quartier: string | null; commune: string | null }) =>
+  [c.quartier, c.commune].filter(Boolean).join(', ') || 'Lieu non précisé';
+
+export const nombre = (n: number) => Math.round(n).toLocaleString('fr-FR');
 
 export const STATUTS_SIGNALEMENT: Record<StatutSignalement, StyleNiveau> = {
   EN_ATTENTE: { libelle: 'En vérification', couleur: couleurs.texteSecondaire, doux: couleurs.surfaceAlt, icone: Hourglass },
@@ -68,8 +119,8 @@ export const STATUTS_SIGNALEMENT: Record<StatutSignalement, StyleNiveau> = {
 };
 
 export const STATUTS_SECOURS: Record<StatutSecours, StyleNiveau> = {
-  EN_ATTENTE: { libelle: 'En attente', couleur: couleurs.eleve, doux: couleurs.eleveDoux, icone: Hourglass },
-  PRISE_EN_CHARGE: { libelle: 'Secours en route', couleur: couleurs.modere, doux: couleurs.modereDoux, icone: Car },
+  EN_ATTENTE: { libelle: 'En attente', ...ROUGE, icone: Hourglass },
+  PRISE_EN_CHARGE: { libelle: 'Secours en route', couleur: couleurs.intervention, doux: couleurs.interventionDoux, icone: Car },
   TERMINEE: { libelle: 'Terminée', couleur: couleurs.succes, doux: couleurs.succesDoux, icone: CircleCheck },
   ANNULEE: { libelle: 'Annulée', couleur: couleurs.texteSecondaire, doux: couleurs.surfaceAlt, icone: X },
 };

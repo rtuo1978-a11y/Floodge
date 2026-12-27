@@ -52,7 +52,7 @@ export async function activerNotifications(): Promise<string | null> {
   }
 }
 
-type DonneesNotif = { type?: string; alerteId?: string; texteVocal?: string; demandeId?: string };
+type DonneesNotif = { type?: string; alerteId?: string; texteVocal?: string; demandeId?: string; causeId?: string };
 
 /** Écoute les notifications : lecture vocale des alertes, ouverture de l'écran concerné au toucher. */
 export function useEcouteNotifications(actif: boolean) {
@@ -67,6 +67,7 @@ export function useEcouteNotifications(actif: boolean) {
       if (d?.type === 'alerte') router.push('/alertes');
       else if (d?.type === 'alerte_a_verifier') router.push('/autorite');
       else if (d?.type === 'secours') router.push('/secours');
+      else if (d?.causeId) router.push(`/cause/${d.causeId}`); // cause, cause_a_verifier, intervention
     });
     return () => {
       recue.remove();

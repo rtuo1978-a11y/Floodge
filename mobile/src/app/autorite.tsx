@@ -1,10 +1,10 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Bot, CircleCheck, Eye, FileCheck, Megaphone, Send, TriangleExclamationPoint, X } from 'lucide-react-native';
+import { Bot, ChevronRight, CircleCheck, Construction, Eye, FileCheck, Megaphone, Send, TriangleExclamationPoint, X } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { Apparition } from '../components/anim';
 import { haptique } from '../lib/haptique';
-import { Bandeau, Bouton, Carte, Ecran, EnTeteSection, EtatVide, PastilleNiveau, Squelette, styles as ui, Texte } from '../components/ui';
+import { Bandeau, Bouton, Carte, Ecran, EnTeteSection, EtatVide, LigneListe, PastilleNiveau, Squelette, styles as ui, Texte } from '../components/ui';
 import { api } from '../lib/api';
 import { ilYa, NIVEAUX_ALERTE, NIVEAUX_INONDATION } from '../lib/format';
 import type { Alerte, Signalement } from '../lib/types';
@@ -78,6 +78,16 @@ export default function AutoriteEcran() {
         ))}
       </View>
 
+      <Carte style={{ padding: 0, marginTop: espace.sm, marginBottom: 0 }}>
+        <LigneListe
+          icone={Construction}
+          titre="Points noirs"
+          sousTitre="Vérifier, confier à un partenaire, clôturer"
+          onPress={() => router.push('/gestion-causes')}
+          droite={<ChevronRight size={20} color={couleurs.texteSecondaire} />}
+        />
+      </Carte>
+
       <EnTeteSection titre="Alertes à valider" />
       {!brouillons ? <Squelette hauteur={160} /> : null}
       {brouillons && !brouillons.length ? (
@@ -85,7 +95,7 @@ export default function AutoriteEcran() {
           <EtatVide
             icone={Megaphone}
             titre="Aucune alerte en attente"
-            texte="Les alertes proposées par le moteur de règles apparaîtront ici."
+            texte="Les alertes proposées par la pluie ou les signalements apparaîtront ici."
           />
         </Carte>
       ) : null}
@@ -148,8 +158,8 @@ export default function AutoriteEcran() {
               </Texte>
               {s.analyseIa?.besoinSecours ? (
                 <>
-                  <TriangleExclamationPoint size={14} color={couleurs.eleve} />
-                  <Texte variante="petitGras" couleur={couleurs.eleve}>
+                  <TriangleExclamationPoint size={14} color={couleurs.danger} />
+                  <Texte variante="petitGras" couleur={couleurs.danger}>
                     secours
                   </Texte>
                 </>
