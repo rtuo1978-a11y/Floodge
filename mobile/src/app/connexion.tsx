@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Lock, Mail } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type TextInput } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Logo, NomMarque } from '../components/Logo';
@@ -14,7 +14,7 @@ export default function Connexion() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
-  const champMotDePasse = useRef<TextInput>(null);
+  const champMotDePasse = useRef<TextInputInstance>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [chargement, setChargement] = useState(false);
 
