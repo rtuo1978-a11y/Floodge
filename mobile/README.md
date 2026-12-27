@@ -1,7 +1,7 @@
 # FlowManage — Application mobile
 
 Application des habitants, des autorités et des secours.
-**React Native · Expo SDK 58 · Expo Router · react-native-maps (Google Maps) · Lucide**
+**React Native · Expo SDK 58 · Expo Router · carte OpenStreetMap · Lucide**
 
 > **Logo** : `src/components/Logo.tsx` et icônes d'application dans `assets/` — règles de placement : `docs/marque/README.md` (branche `main`).
 >
@@ -75,9 +75,19 @@ Mise en ligne gratuite : `docs/deploiement.md` (branche `integration`).
   Pour Android, configurer aussi les identifiants Firebase (FCM V1) : https://docs.expo.dev/push-notifications/fcm-credentials/
 - Quand une notification d'alerte arrive, l'application lit le champ `texteVocal` à voix haute.
 
-## Google Maps
+## Application Android (APK)
 
-Dans Expo Go, la carte fonctionne sans clé. Pour un build (APK), créer une clé **Maps SDK for Android** (et iOS) dans Google Cloud et la mettre dans `GOOGLE_MAPS_API_KEY` du `.env` (lue par `app.config.ts`).
+GitHub la fabrique tout seul à chaque changement de `mobile/` sur `integration` (`.github/workflows/android.yml`), sans compte Expo.
+
+1. GitHub → onglet **Actions** → dernière exécution d'**Application Android** (être connecté à GitHub).
+2. **Artifacts** → `FlowManage-android` : un fichier zip qui contient `FlowManage.apk`.
+3. Envoyer `FlowManage.apk` sur le téléphone, l'ouvrir et accepter l'installation depuis cette source.
+
+L'APK est signé avec la clé de test d'Android : bon pour une démonstration, pas pour le Play Store. Les notifications téléphone verrouillé demandent en plus Firebase (voir plus haut).
+
+## Carte
+
+Sur Android, la carte est celle d'OpenStreetMap (`carte-telephone/`), sans clé ni carte bancaire. Pour revenir à Google Maps, mettre une clé **Maps SDK for Android** dans `GOOGLE_MAPS_API_KEY` du `.env`. Sur iPhone, la carte est celle d'Apple.
 
 ## Vérifier le code
 
