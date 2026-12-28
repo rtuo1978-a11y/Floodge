@@ -74,7 +74,7 @@ export default function ConseilsEcran() {
         <View style={styles.bulleAccueil}>
           <View style={styles.pointe} />
           <Texte variante="titre2" couleur={couleurs.titre} accessibilityRole="header">
-            Comment pouvons-nous vous aider ?
+            {'Comment pouvons-nous vous aider\u00a0?'}
           </Texte>
         </View>
       </View>
