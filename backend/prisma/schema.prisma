@@ -125,6 +125,7 @@ model User {
   role         Role     @default(CITOYEN)
   commune      String?
   points       Int      @default(0)
+  avatar       String? // personnage choisi : peau-coiffure-accessoire-haut
   pushToken    String?
   latitude     Float? // dernière position connue (pour cibler les alertes)
   longitude    Float?

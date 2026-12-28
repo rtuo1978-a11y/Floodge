@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Patch } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { IsEnum, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsEnum, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, Matches } from 'class-validator';
 import { sansSecret } from '../auth/auth.service.js';
 import { Roles, UtilisateurCourant, type UtilisateurConnecte } from '../common/decorators.js';
 import { Role } from '../generated/prisma/enums.js';
@@ -10,6 +10,8 @@ class MajProfilDto {
   @IsOptional() @IsString() nom?: string;
   @IsOptional() @IsString() telephone?: string;
   @IsOptional() @IsString() commune?: string;
+  /** Personnage : peau-coiffure-accessoire-haut, un chiffre chacun */
+  @IsOptional() @Matches(/^\d-\d-\d-\d$/) avatar?: string;
   /** Jeton Expo (ExponentPushToken[...]) pour recevoir les alertes */
   @IsOptional() @IsString() pushToken?: string;
   @IsOptional() @IsLatitude() latitude?: number;
