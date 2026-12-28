@@ -32,6 +32,6 @@ export function lireTraits(avatar: string | null | undefined, nom: string): Trai
   }
   let n = 7;
   for (const l of nom) n = (n * 31 + l.charCodeAt(0)) >>> 0;
-  return { peau: n % NB.peau, coiffure: (n >> 3) % NB.coiffure, accessoire: 0, haut: (n >> 9) % NB.haut };
+  return { peau: n % NB.peau, coiffure: (n >>> 3) % NB.coiffure, accessoire: 0, haut: (n >>> 9) % NB.haut };
 }
 export const ecrireTraits = (t: Traits) => `${t.peau}-${t.coiffure}-${t.accessoire}-${t.haut}`;
