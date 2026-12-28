@@ -35,3 +35,13 @@ Le service cartographie peut rester sur un ordinateur. Dans `cartographie/.env` 
 ## Application Android reliée au site
 
 Dans `mobile/.env` : `EXPO_PUBLIC_API_URL=https://….onrender.com/api/v1`, puis `npx expo start` ou un build EAS.
+
+## Brancher une vraie IA pour l'aide (facultatif, gratuit)
+
+Sans clé, l'aide de l'écran Conseils répond avec des réponses préparées (`backend/src/conseils/reponses.ts`). Pour une vraie IA :
+
+1. Créer un compte sur https://console.groq.com, puis une clé (**API Keys**).
+2. Render → service → **Environment** → ajouter `IA_CHAT_CLE` avec cette clé. Ne jamais la mettre dans le code ni dans un message.
+3. Enregistrer : le site redémarre.
+
+Le quota gratuit est limité par jour et peut changer. Quand il est dépassé, l'aide revient seule aux réponses préparées. Les questions sont envoyées à Groq : ne pas y mettre de données personnelles. Les messages de danger (« bloqué », « au secours »…) reçoivent toujours la réponse préparée, avec le 180.
