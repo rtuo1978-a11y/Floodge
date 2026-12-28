@@ -6,7 +6,7 @@ import MapView, { Marker, Polygon, Polyline, PROVIDER_GOOGLE, type LatLng } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Logo, NomMarque } from '../../components/Logo';
 import { haptique } from '../../lib/haptique';
-import { Bouton, BoutonIcone, PastilleNiveau, Texte } from '../../components/ui';
+import { Bouton, BoutonIcone, BoutonTheme, PastilleNiveau, Texte } from '../../components/ui';
 import { api } from '../../lib/api';
 import { aplat, distance, duree, ilYa, lieuCause, NIVEAUX_ALERTE, NIVEAUX_INONDATION, NIVEAUX_RISQUE, ORDRE_ALERTES, STATUTS_CAUSE, TYPES_CAUSE } from '../../lib/format';
 import { styleCarte } from '../../lib/styleCarte';
@@ -279,11 +279,7 @@ export default function CarteEcran() {
             </Texte>
           </View>
           <BoutonIcone icone={Volume2} libelle="Écouter la situation" onPress={ecouterSituation} variante="transparent" />
-          {chargement ? (
-            <ActivityIndicator color={couleurs.primaire} style={{ width: taille.cible }} />
-          ) : (
-            <BoutonIcone icone={RefreshCw} libelle="Actualiser la carte" onPress={charger} variante="transparent" />
-          )}
+          <BoutonTheme />
         </View>
 
         {alerteUrgente ? (
@@ -396,6 +392,7 @@ export default function CarteEcran() {
       <View style={styles.bas} pointerEvents="box-none">
         <View style={styles.flottants} pointerEvents="box-none">
           <View style={{ gap: espace.s }}>
+            <BoutonIcone icone={RefreshCw} libelle="Actualiser la carte" onPress={charger} />
             <BoutonIcone icone={LocateFixed} libelle="Centrer sur ma position" onPress={recentrer} />
             <Pressable
               onPress={() => {

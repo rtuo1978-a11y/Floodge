@@ -2,6 +2,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import {
   Award,
   ChevronRight,
+  Pencil,
   Construction,
   Eye,
   HandHeart,
@@ -16,11 +17,11 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Apparition, BarreProgression } from '../../components/anim';
 import { Vagues } from '../../components/Eau';
+import { Personnage } from '../../components/Personnage';
 import {
-  Avatar,
   Bouton,
   Carte,
   Ecran,
@@ -28,15 +29,14 @@ import {
   EtatVide,
   LigneListe,
   PastilleNiveau,
-  Segments,
   styles as ui,
   Texte,
+  TexteContour,
 } from '../../components/ui';
 import { api } from '../../lib/api';
-import { useApparence } from '../../lib/apparence';
 import { useAuth } from '../../lib/auth';
-import { haptique } from '../../lib/haptique';
 import { ilYa, NIVEAUX_INONDATION, rang, STATUTS_SIGNALEMENT } from '../../lib/format';
+import { grade, GRADES } from '../../lib/personnage';
 import type { Classement, Signalement } from '../../lib/types';
 import { couleurs, espace, ombre, rayon, selonMode } from '../../theme';
 
@@ -58,7 +58,6 @@ const ROLES: Record<string, string> = {
 
 export default function ProfilEcran() {
   const router = useRouter();
-  const { preference, choisir } = useApparence();
   const { utilisateur, rafraichir, deconnecter } = useAuth();
   const [classement, setClassement] = useState<Classement | null>(null);
   const [mesSignalements, setMesSignalements] = useState<Signalement[]>([]);
@@ -87,6 +86,8 @@ export default function ProfilEcran() {
   const moi = classement?.classement.find((c) => c.userId === utilisateur.id);
   const monRang = moi?.rang;
   const role = utilisateur.role;
+  const g = grade(utilisateur.points);
+  const suivant = GRADES[g + 1];
 
   // Prochain objectif (gamification « Meilleur citoyen »)
   const codes = new Set(utilisateur.badges?.map((b) => b.badge.code));
@@ -121,16 +122,24 @@ export default function ProfilEcran() {
         <View style={styles.vague} pointerEvents="none">
           <Vagues hauteur={70} couleur={couleurs.herosVague} opacite={0.7} />
         </View>
-        <View style={ui.ligne}>
-          <Avatar nom={utilisateur.nom} taille={60} />
-          <View style={{ flex: 1 }}>
-            <Texte variante="titre2" couleur={couleurs.surHeros}>
-              {utilisateur.nom}
-            </Texte>
-            <Texte variante="petit" couleur={couleurs.surHeros}>
-              {[utilisateur.organisation?.nom ?? ROLES[role], utilisateur.commune].filter(Boolean).join(' · ')}
+        <View style={styles.presentation}>
+          <Pressable onPress={() => router.push('/personnage')} accessibilityRole="button" accessibilityLabel="Changer mon personnage">
+            <Personnage nom={utilisateur.nom} avatar={utilisateur.avatar} points={utilisateur.points} taille={132} />
+            <View style={styles.crayon}>
+              <Pencil size={18} color={couleurs.surPrimaire} strokeWidth={2.6} />
+            </View>
+          </Pressable>
+          <TexteContour variante="titre1" centre>
+            {utilisateur.nom}
+          </TexteContour>
+          <View style={styles.grade}>
+            <Texte variante="titre3" couleur={couleurs.primaireFonce}>
+              {GRADES[g].nom}
             </Texte>
           </View>
+          <Texte variante="petit" couleur={couleurs.surHeros}>
+            {[utilisateur.organisation?.nom ?? ROLES[role], utilisateur.commune].filter(Boolean).join(' · ')}
+          </Texte>
         </View>
         <View style={styles.stats}>
           {[
@@ -150,8 +159,23 @@ export default function ProfilEcran() {
         </View>
       </View>
 
-      <Apparition index={1}>
+      {suivant ? (
         <Carte style={{ marginTop: espace.m }}>
+          <View style={ui.ligne}>
+            <Personnage nom={utilisateur.nom} avatar={utilisateur.avatar} grade={g + 1} taille={64} />
+            <View style={{ flex: 1, gap: espace.xs }}>
+              <Texte variante="titre3">{suivant.nom}</Texte>
+              <BarreProgression valeur={(utilisateur.points - GRADES[g].points) / (suivant.points - GRADES[g].points)} couleur={couleurs.eauProfonde} hauteur={14} />
+              <Texte variante="petit" couleur={couleurs.texteSecondaire}>
+                Encore {suivant.points - utilisateur.points} points : {suivant.tenue.toLowerCase()}
+              </Texte>
+            </View>
+          </View>
+        </Carte>
+      ) : null}
+
+      <Apparition index={1}>
+        <Carte style={suivant ? undefined : { marginTop: espace.m }}>
           <View style={ui.ligne}>
             <View style={[styles.iconeObjectif, { backgroundColor: styleObjectif.fond }]}>
               <styleObjectif.icone size={22} color={styleObjectif.couleur} />
@@ -272,7 +296,7 @@ export default function ProfilEcran() {
                       </Texte>
                     )}
                   </View>
-                  <Avatar nom={c.nom} taille={36} />
+                  <Personnage nom={c.nom} avatar={c.avatar} points={c.points} taille={44} />
                   <View style={{ flex: 1 }}>
                     <Texte variante={moi ? 'corpsGras' : 'corps'} numberOfLines={1}>
                       {c.nom}
@@ -317,20 +341,6 @@ export default function ProfilEcran() {
         </Carte>
       )}
 
-      <EnTeteSection titre="Apparence" />
-      <Segments
-        options={[
-          { cle: 'auto' as const, libelle: 'Automatique' },
-          { cle: 'clair' as const, libelle: 'Clair' },
-          { cle: 'sombre' as const, libelle: 'Sombre' },
-        ]}
-        valeur={preference}
-        onChange={(p) => {
-          haptique.selection();
-          choisir(p);
-        }}
-      />
-
       <Bouton libelle="Se déconnecter" icone={LogOut} variante="fantome" onPress={deconnecter} style={{ marginTop: espace.l }} />
     </Ecran>
   );
@@ -339,6 +349,9 @@ export default function ProfilEcran() {
 const styles = selonMode(() =>
   StyleSheet.create({
     identite: { backgroundColor: couleurs.heros, borderRadius: rayon.xl, padding: espace.m, overflow: 'hidden' },
+    presentation: { alignItems: 'center', gap: espace.xs },
+    crayon: { position: 'absolute', right: 0, bottom: 2, width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: couleurs.heros, backgroundColor: couleurs.primaire, alignItems: 'center', justifyContent: 'center' },
+    grade: { backgroundColor: couleurs.surface, borderRadius: rayon.rond, paddingHorizontal: espace.m, paddingVertical: espace.xs },
     vague: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 60 },
     stats: {
       flexDirection: 'row',

@@ -1,221 +1,187 @@
 import { useRouter } from 'expo-router';
-import { ChevronRight, CloudRain, Construction, House, MessageCircle, Sparkles, Volume2, WavesHorizontal, type LucideIcon } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Apparition } from '../../components/anim';
-import { haptique } from '../../lib/haptique';
-import { Bandeau, Bouton, Carte, Champ, Ecran, EnTeteSection, Segments, Squelette, Texte } from '../../components/ui';
+import { Mic, Send, Square, Volume2, X } from 'lucide-react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, TextInput, View, type TextStyle } from 'react-native';
+import { Apparition, useMouvementReduit } from '../../components/anim';
+import { DefileConseils } from '../../components/DefileConseils';
+import { GlisserUrgence } from '../../components/GlisserUrgence';
+import { Personnage } from '../../components/Personnage';
+import { Bandeau, BoutonIcone, Ecran, Squelette, Texte } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { useDictee } from '../../lib/dictee';
 import type { Conseil, MomentConseil } from '../../lib/types';
-import { lire } from '../../lib/voix';
-import { couleurs, espace, ombre, rayon, selonMode } from '../../theme';
+import { arreterLecture, lire } from '../../lib/voix';
+import { couleurs, espace, ombre, rayon, selonMode, typo } from '../../theme';
 
-const MOMENTS: { cle: MomentConseil; libelle: string; intro: string; icone: LucideIcon }[] = [
-  { cle: 'AVANT', libelle: 'Avant', intro: 'Préparez-vous pendant la saison des pluies.', icone: CloudRain },
-  { cle: 'PENDANT', libelle: 'Pendant', intro: "L'eau monte : les bons réflexes pour rester en sécurité.", icone: WavesHorizontal },
-  { cle: 'APRES', libelle: 'Après', intro: "L'eau baisse : revenir chez soi sans danger.", icone: House },
-];
+type Msg = { role: 'user' | 'assistant'; content: string; erreur?: boolean };
 
+/** Une seule question, écrite ou parlée ; dessous, des conseils en images ; en bas, l'urgence. */
 export default function ConseilsEcran() {
   const router = useRouter();
   const { utilisateur } = useAuth();
-  const [moment, setMoment] = useState<MomentConseil>('AVANT');
   const [conseils, setConseils] = useState<Conseil[] | null>(null);
+  const [danger, setDanger] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-
-  const [situation, setSituation] = useState('');
-  const [perso, setPerso] = useState<string[] | null>(null);
-  const [chargementPerso, setChargementPerso] = useState(false);
+  const [texte, setTexte] = useState('');
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [attente, setAttente] = useState(false);
+  const dictee = useDictee(setTexte, (t) => void demander(t, true));
 
   useEffect(() => {
     api
       .conseils()
       .then(setConseils)
       .catch((e: Error) => setErreur(e.message));
+    api
+      .alertes()
+      .then((a) => setDanger(a.some((x) => x.niveau === 'DANGER' || x.niveau === 'RISQUE')))
+      .catch(() => null);
+    return () => void arreterLecture();
   }, []);
 
-  async function demanderConseils() {
-    setChargementPerso(true);
+  // Alerte en cours : les gestes « pendant » passent devant ; sinon, la préparation
+  const ordonnes = useMemo(() => {
+    const ordre: MomentConseil[] = danger ? ['PENDANT', 'APRES', 'AVANT'] : ['AVANT', 'PENDANT', 'APRES'];
+    return conseils && [...conseils].sort((a, b) => ordre.indexOf(a.moment) - ordre.indexOf(b.moment));
+  }, [conseils, danger]);
+
+  async function demander(question: string, parlee = false) {
+    const q = question.trim();
+    if (!q || attente) return;
+    const suite: Msg[] = [...messages.filter((m) => !m.erreur), { role: 'user', content: q }];
+    setMessages(suite);
+    setTexte('');
+    setAttente(true);
     try {
-      const r = await api.conseilsPersonnalises(situation.trim(), utilisateur?.commune);
-      setPerso(r.conseils);
-    } catch (e) {
-      setErreur((e as Error).message);
+      const r = await api.discuter(suite.slice(-10).map(({ role, content }) => ({ role, content })));
+      setMessages([...suite, { role: 'assistant', content: r.reponse }]);
+      if (parlee) void lire(r.reponse); // question posée à voix haute : réponse à voix haute
+    } catch {
+      setMessages([...suite, { role: 'assistant', content: "Je n'arrive pas à répondre : vérifiez le réseau et réessayez. En cas de danger, appelez le 180.", erreur: true }]);
     } finally {
-      setChargementPerso(false);
+      setAttente(false);
     }
   }
 
-  const m = MOMENTS.find((x) => x.cle === moment)!;
-  const liste = conseils?.filter((c) => c.moment === moment) ?? [];
-
+  const enDiscussion = messages.length > 0;
   return (
-    <Ecran titre="Conseils" sousTitre="Les bons réflexes face aux inondations">
+    <Ecran titre="Conseils" pied={<GlisserUrgence onOuvrir={() => router.push('/sos')} />}>
       {erreur ? <Bandeau type="erreur" texte={erreur} /> : null}
 
-      <Segments
-        options={MOMENTS}
-        valeur={moment}
-        onChange={(m) => {
-          haptique.selection();
-          setMoment(m);
-        }}
-      />
-      <View style={[styles.intro]}>
-        <m.icone size={20} color={couleurs.primaire} />
-        <Texte variante="petit" couleur={couleurs.texteSecondaire} style={{ flex: 1 }}>
-          {m.intro}
-        </Texte>
-      </View>
-
-      {!conseils && !erreur ? [0, 1, 2].map((i) => <Squelette key={i} hauteur={88} />) : null}
-      {liste.map((c, i) => (
-        <Apparition key={`${moment}-${c.id}`} index={i}>
-          <Carte onPress={() => lire(`${c.titre}. ${c.contenu}`)} accessibilityLabel={`${c.titre}. ${c.contenu}. Toucher pour écouter`}>
-            <View style={styles.conseil}>
-              <View style={styles.numero}>
-                <Texte variante="petitGras" couleur={couleurs.primaireFonce}>
-                  {i + 1}
-                </Texte>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Texte variante="corpsGras">{c.titre}</Texte>
-                <Texte variante="petit" couleur={couleurs.texteSecondaire} style={{ marginTop: espace.xxs }}>
-                  {c.contenu}
-                </Texte>
-              </View>
-              <Volume2 size={18} color={couleurs.primaire} />
-            </View>
-          </Carte>
-        </Apparition>
-      ))}
-
-      {moment === 'AVANT' ? (
-        <Carte onPress={() => router.push('/points-noirs')} accessibilityLabel="Voir les points noirs du quartier" style={{ backgroundColor: couleurs.secondaireDoux }}>
-          <View style={styles.conseil}>
-            <Construction size={24} color={couleurs.secondaire} />
-            <View style={{ flex: 1 }}>
-              <Texte variante="corpsGras">Empêcher la prochaine inondation</Texte>
-              <Texte variante="petit" couleur={couleurs.texteSecondaire}>
-                Signalez un caniveau bouché et suivez son nettoyage.
-              </Texte>
-            </View>
-            <ChevronRight size={20} color={couleurs.secondaire} />
-          </View>
-        </Carte>
-      ) : null}
-
-      {/* Conseils personnalisés par l'IA */}
-      <View style={[styles.ia, ombre.moyenne]}>
-        <View style={[styles.conseil, { marginBottom: espace.m }]}>
-          <View style={styles.iconeIa}>
-            <Sparkles size={20} color={couleurs.surHeros} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Texte variante="titre3" couleur={couleurs.surHeros}>
-              Conseils pour ma situation
-            </Texte>
-            <Texte variante="petit" couleur={couleurs.surHeros}>
-              Décrivez ce que vous vivez, l'IA FlowManage vous répond.
-            </Texte>
-          </View>
-        </View>
-        <View style={styles.zoneSaisie}>
-          <Champ
-            libelle="Ma situation"
-            multiline
-            value={situation}
-            onChangeText={setSituation}
-            placeholder="Ex. : l'eau entre dans ma cour et j'ai un bébé"
-          />
-          <Bouton
-            libelle="Obtenir des conseils"
-            icone={Sparkles}
-            onPress={demanderConseils}
-            chargement={chargementPerso}
-            desactive={!situation.trim()}
-          />
-        </View>
-      </View>
-
-      {perso ? (
-        <Carte style={{ marginTop: espace.sm }}>
-          {perso.map((c, i) => (
-            <View key={i} style={[styles.conseil, { marginBottom: espace.sm }]}>
-              <View style={styles.numero}>
-                <Texte variante="petitGras" couleur={couleurs.primaireFonce}>
-                  {i + 1}
-                </Texte>
-              </View>
-              <Texte variante="corps" style={{ flex: 1 }}>
-                {c}
-              </Texte>
-            </View>
-          ))}
-          <Bouton libelle="Écouter" icone={Volume2} variante="secondaire" petit onPress={() => lire(perso.join('. '))} />
-        </Carte>
-      ) : null}
-
-      <EnTeteSection titre="Une question ?" />
-      <Pressable
-        onPress={() => router.push('/assistant')}
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.lienAssistant, { backgroundColor: pressed ? couleurs.primaireTresDoux : couleurs.surface }]}
-      >
-        <View style={styles.iconeAssistant}>
-          <MessageCircle size={22} color={couleurs.primaire} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Texte variante="corpsGras">Discuter avec l'assistant</Texte>
-          <Texte variante="petit" couleur={couleurs.texteSecondaire}>
-            Questions sur les inondations et l'application
+      <View style={styles.accueil}>
+        <Personnage nom="FlowManage" avatar="0-6-1-0" grade={2} taille={72} />
+        <View style={styles.bulleAccueil}>
+          <View style={styles.pointe} />
+          <Texte variante="titre2" couleur={couleurs.titre} accessibilityRole="header">
+            Comment pouvons-nous vous aider ?
           </Texte>
         </View>
-        <ChevronRight size={20} color={couleurs.texteSecondaire} />
-      </Pressable>
+      </View>
+
+      <View style={[styles.saisie, ombre.moyenne]}>
+        <TextInput
+          style={[typo.corps, styles.champ, Platform.OS === 'web' ? ({ outlineWidth: 0, outlineStyle: 'none' } as unknown as TextStyle) : null]}
+          value={texte}
+          onChangeText={setTexte}
+          placeholder={dictee.ecoute ? 'Je vous écoute…' : 'Écrivez ou parlez'}
+          placeholderTextColor={couleurs.texteSecondaire}
+          accessibilityLabel="Votre question"
+          onSubmitEditing={() => void demander(texte)}
+          returnKeyType="send"
+          maxLength={500}
+        />
+        {texte.trim() && !dictee.ecoute ? (
+          <RondAction icone={Send} libelle="Envoyer ma question" onPress={() => void demander(texte)} />
+        ) : (
+          <RondAction icone={dictee.ecoute ? Square : Mic} libelle={dictee.ecoute ? "Arrêter l'écoute" : 'Parler au micro'} onPress={() => void dictee.basculer()} actif={dictee.ecoute} />
+        )}
+      </View>
+      {dictee.message ? (
+        <Texte variante="petit" couleur={couleurs.erreur} style={{ marginTop: espace.s, textAlign: 'center' }} accessibilityLiveRegion="polite">
+          {dictee.message}
+        </Texte>
+      ) : null}
+
+      {enDiscussion ? (
+        <View style={{ marginTop: espace.m, gap: espace.sm }} accessibilityLiveRegion="polite">
+          {messages.map((m, i) => (
+            <Apparition key={i}>
+              {m.role === 'user' ? (
+                <View style={styles.ligneMoi}>
+                  <View style={[styles.bulle, styles.bulleMoi]}>
+                    <Texte variante="corps" couleur={couleurs.surPrimaire}>
+                      {m.content}
+                    </Texte>
+                  </View>
+                  <Personnage nom={utilisateur?.nom ?? ''} avatar={utilisateur?.avatar} points={utilisateur?.points} taille={40} />
+                </View>
+              ) : (
+                <View style={[styles.bulle, styles.bulleReponse]}>
+                  <Texte variante="corps">{m.content}</Texte>
+                  <Pressable onPress={() => lire(m.content)} accessibilityRole="button" accessibilityLabel="Écouter la réponse" style={styles.ecouter}>
+                    <Volume2 size={20} color={couleurs.primaire} strokeWidth={2.4} />
+                    <Texte variante="petitGras" couleur={couleurs.primaire}>
+                      Écouter
+                    </Texte>
+                  </Pressable>
+                </View>
+              )}
+            </Apparition>
+          ))}
+          {attente ? <ActivityIndicator color={couleurs.primaire} style={{ alignSelf: 'flex-start', margin: espace.m }} accessibilityLabel="Réponse en cours" /> : null}
+          <View style={{ alignItems: 'center' }}>
+            <BoutonIcone
+              icone={X}
+              libelle="Fermer et revoir les conseils"
+              onPress={() => {
+                void arreterLecture();
+                setMessages([]);
+              }}
+            />
+          </View>
+        </View>
+      ) : (
+        <View style={{ marginTop: espace.m }}>{ordonnes ? <DefileConseils conseils={ordonnes} /> : erreur ? null : <Squelette hauteur={330} />}</View>
+      )}
     </Ecran>
+  );
+}
+
+/** Bouton rond du champ ; il bat pendant l'écoute. */
+function RondAction({ icone: Icone, libelle, onPress, actif = false }: { icone: typeof Mic; libelle: string; onPress: () => void; actif?: boolean }) {
+  const reduit = useMouvementReduit();
+  const v = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!actif || reduit) return v.setValue(1);
+    const b = Animated.loop(
+      Animated.sequence([Animated.timing(v, { toValue: 1.35, duration: 600, useNativeDriver: true }), Animated.timing(v, { toValue: 1, duration: 600, useNativeDriver: true })]),
+    );
+    b.start();
+    return () => b.stop();
+  }, [actif, reduit, v]);
+  return (
+    <View>
+      {actif ? <Animated.View style={[styles.rond, StyleSheet.absoluteFill, { backgroundColor: couleurs.eauClaire, opacity: 0.45, transform: [{ scale: v }] }]} /> : null}
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={libelle} style={({ pressed }) => [styles.rond, { backgroundColor: pressed ? couleurs.primairePresse : couleurs.primaire }]}>
+        <Icone size={26} color={couleurs.surPrimaire} strokeWidth={2.5} />
+      </Pressable>
+    </View>
   );
 }
 
 const styles = selonMode(() =>
   StyleSheet.create({
-    intro: { flexDirection: 'row', alignItems: 'center', gap: espace.s, marginVertical: espace.m },
-    conseil: { flexDirection: 'row', alignItems: 'flex-start', gap: espace.sm },
-    numero: {
-      width: 28,
-      height: 28,
-      borderRadius: 14,
-      backgroundColor: couleurs.primaireDoux,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    ia: { backgroundColor: couleurs.heros, borderRadius: rayon.xl, padding: espace.m, marginTop: espace.l },
-    iconeIa: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      backgroundColor: couleurs.herosVoile,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    zoneSaisie: { backgroundColor: couleurs.surface, borderRadius: rayon.l, padding: espace.m },
-    lienAssistant: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: espace.sm,
-      borderRadius: rayon.l,
-      borderWidth: 1,
-      borderColor: couleurs.bordure,
-      padding: espace.m,
-    },
-    iconeAssistant: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      backgroundColor: couleurs.primaireDoux,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
+    accueil: { flexDirection: 'row', alignItems: 'center', gap: espace.m, marginBottom: espace.sm },
+    bulleAccueil: { flex: 1, backgroundColor: couleurs.surface, borderRadius: rayon.l, padding: espace.sm, paddingHorizontal: espace.m },
+    pointe: { position: 'absolute', left: -7, top: '50%', width: 16, height: 16, borderRadius: 3, backgroundColor: couleurs.surface, transform: [{ rotate: '45deg' }] },
+    saisie: { flexDirection: 'row', alignItems: 'center', backgroundColor: couleurs.surface, borderRadius: rayon.rond, borderWidth: 3, borderColor: couleurs.eauClaire, padding: 5, paddingLeft: espace.m + 4 },
+    champ: { flex: 1, minWidth: 0, color: couleurs.texte, minHeight: 48, paddingVertical: espace.s },
+    rond: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+    ligneMoi: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'flex-end', gap: espace.s },
+    bulle: { borderRadius: rayon.l, paddingHorizontal: espace.m, paddingVertical: espace.sm },
+    bulleMoi: { backgroundColor: couleurs.primaire, borderBottomRightRadius: 6, maxWidth: '80%' },
+    bulleReponse: { backgroundColor: couleurs.surface, borderTopLeftRadius: 6, marginRight: espace.l },
+    ecouter: { flexDirection: 'row', alignItems: 'center', gap: espace.xs, minHeight: 44, alignSelf: 'flex-start' },
   }),
 );

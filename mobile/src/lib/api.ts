@@ -99,7 +99,7 @@ export const api = {
   inscription: (d: { nom: string; email: string; motDePasse: string; telephone?: string; commune?: string }) =>
     requete<Session>('/auth/inscription', { body: d }),
   moi: () => requete<Utilisateur>('/utilisateurs/moi'),
-  majProfil: (d: Partial<Pick<Utilisateur, 'nom' | 'telephone' | 'commune'>> & { pushToken?: string } & Partial<Point>) =>
+  majProfil: (d: Partial<Pick<Utilisateur, 'nom' | 'telephone' | 'commune' | 'avatar'>> & { pushToken?: string } & Partial<Point>) =>
     requete<Utilisateur>('/utilisateurs/moi', { method: 'PATCH', body: d }),
 
   // Signalements

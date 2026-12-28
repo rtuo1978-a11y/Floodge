@@ -21,6 +21,8 @@ export interface Utilisateur {
   role: Role;
   commune: string | null;
   points: number;
+  /** Personnage choisi, voir lib/personnage.ts */
+  avatar?: string | null;
   createdAt: string;
   organisation?: Organisation | null;
   badges?: { id: string; periode: string; obtenuLe: string; badge: Badge }[];
@@ -113,7 +115,7 @@ export interface Badge {
 
 export interface Classement {
   periode: string;
-  classement: { rang: number; userId: string; nom: string; commune: string | null; score: number }[];
+  classement: { rang: number; userId: string; nom: string; commune: string | null; score: number; avatar?: string | null; points?: number }[];
 }
 
 export interface Itineraire {

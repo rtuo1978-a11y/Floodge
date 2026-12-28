@@ -2,7 +2,7 @@
  * Composants du design system FlowManage.
  * Documentation (variantes, états, accessibilité) : design/design-system.md
  */
-import type { LucideIcon } from 'lucide-react-native';
+import { Moon, Sun, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
@@ -24,7 +24,9 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useApparence } from '../lib/apparence';
 import type { StyleNiveau } from '../lib/format';
+import { haptique } from '../lib/haptique';
 import { useMouvementReduit } from './anim';
 import { modeSombre, couleurs, espace, ombre, rayon, taille, typo, type VarianteTypo, selonMode } from '../theme';
 
@@ -40,6 +42,66 @@ export function Texte({
   return <Text {...props} style={[typo[variante], { color: couleur }, style]} />;
 }
 
+const TOUR = Array.from({ length: 12 }, (_, i) => [Math.cos((i * Math.PI) / 6), Math.sin((i * Math.PI) / 6)] as const);
+
+/** Titre détouré, comme dans un jeu : un contour net autour de lettres pleines. À réserver aux titres courts. */
+export function TexteContour({
+  variante = 'titre1',
+  couleur = couleurs.surFonce,
+  contour = couleurs.contourTitre,
+  epaisseur = 2.5,
+  centre = false,
+  children,
+  style,
+}: {
+  variante?: VarianteTypo;
+  couleur?: string;
+  contour?: string;
+  epaisseur?: number;
+  centre?: boolean;
+  children: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const base: StyleProp<TextStyle> = [typo[variante], { letterSpacing: 0.6, textAlign: centre ? 'center' : 'left' }];
+  return (
+    <View style={[{ paddingHorizontal: epaisseur, paddingBottom: epaisseur }, style]} accessible accessibilityRole="header" accessibilityLabel={children}>
+      {TOUR.map(([x, y], i) => (
+        <Text
+          key={i}
+          aria-hidden
+          style={[
+            base,
+            { color: contour, position: 'absolute', left: epaisseur + x * epaisseur, right: epaisseur - x * epaisseur, top: y * epaisseur + (y > 0 ? 1.5 : 0) },
+          ]}
+        >
+          {children}
+        </Text>
+      ))}
+      <Text aria-hidden style={[base, { color: couleur }]}>
+        {children}
+      </Text>
+    </View>
+  );
+}
+
+/** Soleil ou lune : passe du mode clair au mode sombre d'un seul toucher. */
+export function BoutonTheme({ style }: { style?: StyleProp<ViewStyle> }) {
+  const { mode, choisir } = useApparence();
+  const nuit = mode === 'sombre';
+  return (
+    <BoutonIcone
+      icone={nuit ? Sun : Moon}
+      libelle={nuit ? 'Passer en mode clair' : 'Passer en mode sombre'}
+      teinte={nuit ? couleurs.vigilancePlein : couleurs.primaire}
+      style={style}
+      onPress={() => {
+        haptique.selection();
+        choisir(nuit ? 'clair' : 'sombre');
+      }}
+    />
+  );
+}
+
 // ============================================================ Écran
 
 export function Ecran({
@@ -52,6 +114,8 @@ export function Ecran({
   defilable = true,
   avecMarges = true,
   enTeteSysteme = false,
+  pied,
+  fond,
 }: {
   children: ReactNode;
   titre?: string;
@@ -64,13 +128,14 @@ export function Ecran({
   avecMarges?: boolean;
   /** true quand la navigation affiche déjà un en-tête (écrans empilés) */
   enTeteSysteme?: boolean;
+  /** Toujours visible sous le contenu qui défile */
+  pied?: ReactNode;
+  fond?: string;
 }) {
   const entete = titre ? (
     <View style={styles.entete}>
       <View style={{ flex: 1 }}>
-        <Texte variante="titre1" accessibilityRole="header">
-          {titre}
-        </Texte>
+        <TexteContour>{titre}</TexteContour>
         {sousTitre ? (
           <Texte variante="petit" couleur={couleurs.texteSecondaire} style={{ marginTop: espace.xxs }}>
             {sousTitre}
@@ -78,17 +143,18 @@ export function Ecran({
         ) : null}
       </View>
       {action}
+      <BoutonTheme />
     </View>
   ) : null;
 
   const contenu = avecMarges ? styles.contenu : undefined;
   return (
-    <SafeAreaView style={styles.ecran} edges={enTeteSysteme ? ['left', 'right'] : ['top', 'left', 'right']}>
+    <SafeAreaView style={[styles.ecran, fond ? { backgroundColor: fond } : null]} edges={enTeteSysteme ? ['left', 'right'] : ['top', 'left', 'right']}>
       {defilable ? (
         // Android récent ne réduit plus la fenêtre à l'ouverture du clavier : sans cela, il cache les champs du bas
         <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={enTeteSysteme ? 100 : 0}>
           <ScrollView
-            contentContainerStyle={contenu}
+            contentContainerStyle={[contenu, fond ? { flexGrow: 1 } : null]}
             keyboardShouldPersistTaps="handled"
             refreshControl={
               onRafraichir ? (
@@ -106,6 +172,7 @@ export function Ecran({
           {children}
         </View>
       )}
+      {pied}
     </SafeAreaView>
   );
 }
@@ -114,11 +181,11 @@ export function Ecran({
 
 type VarianteBouton = 'primaire' | 'secondaire' | 'contour' | 'danger' | 'fantome';
 
-const STYLES_BOUTON: Record<VarianteBouton, { fond: string; presse: string; texte: string; bordure?: string }> = selonMode(() => ({
-  primaire: { fond: couleurs.primaire, presse: couleurs.primairePresse, texte: couleurs.surPrimaire },
-  secondaire: { fond: couleurs.primaireDoux, presse: couleurs.secondairePresse, texte: couleurs.primaireFonce },
+const STYLES_BOUTON: Record<VarianteBouton, { tranche?: string; fond: string; presse: string; texte: string; bordure?: string }> = selonMode(() => ({
+  primaire: { tranche: couleurs.primaireTranche, fond: couleurs.primaire, presse: couleurs.primairePresse, texte: couleurs.surPrimaire },
+  secondaire: { tranche: couleurs.bordureForte, fond: couleurs.primaireDoux, presse: couleurs.secondairePresse, texte: couleurs.primaireFonce },
   contour: { fond: couleurs.surface, presse: couleurs.surfaceAlt, texte: couleurs.primaire, bordure: couleurs.bordureForte },
-  danger: { fond: couleurs.sos, presse: couleurs.sosPresse, texte: couleurs.surFonce },
+  danger: { tranche: '#7A1414', fond: couleurs.sos, presse: couleurs.sosPresse, texte: couleurs.surFonce },
   fantome: { fond: 'transparent', presse: couleurs.primaireTresDoux, texte: couleurs.primaire },
 }));
 
@@ -159,10 +226,12 @@ export function Bouton({
         {
           minHeight: petit ? taille.boutonPetit : taille.bouton,
           backgroundColor: desactive ? couleurs.surfaceAlt : pressed ? s.presse : s.fond,
-          borderColor: s.bordure ?? 'transparent',
-          borderWidth: s.bordure ? 1.5 : 0,
+          borderColor: desactive ? couleurs.bordure : (s.bordure ?? s.tranche ?? 'transparent'),
+          borderWidth: s.bordure ? 2 : 0,
+          // Relief : la tranche du bas disparaît quand on appuie
+          borderBottomWidth: desactive || (!s.tranche && !s.bordure) ? 0 : pressed ? 2 : 5,
+          marginTop: pressed ? espace.xs + 3 : espace.xs,
           alignSelf: pleineLargeur ? 'stretch' : 'flex-start',
-          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
         style,
       ]}
@@ -192,16 +261,18 @@ export function BoutonIcone({
   libelle,
   onPress,
   variante = 'surface',
+  teinte: teinteForcee,
   style,
 }: {
   icone: LucideIcon;
+  teinte?: string;
   libelle: string;
   onPress: () => void;
   variante?: 'surface' | 'primaire' | 'transparent';
   style?: StyleProp<ViewStyle>;
 }) {
   const fond = { surface: couleurs.surface, primaire: couleurs.primaire, transparent: 'transparent' }[variante];
-  const teinte = variante === 'primaire' ? couleurs.surPrimaire : couleurs.primaire;
+  const teinte = teinteForcee ?? (variante === 'primaire' ? couleurs.surPrimaire : couleurs.primaire);
   return (
     <Pressable
       accessibilityRole="button"
@@ -215,7 +286,7 @@ export function BoutonIcone({
         style,
       ]}
     >
-      <Icone size={taille.icone.l} color={teinte} strokeWidth={2} />
+      <Icone size={taille.icone.l} color={teinte} strokeWidth={2.4} />
     </Pressable>
   );
 }
@@ -460,37 +531,6 @@ export function Segments<T extends string>({
   );
 }
 
-// ============================================================ Avatar (initiales)
-
-export function Avatar({ nom, taille: t = 56 }: { nom: string; taille?: number }) {
-  const initiales = nom
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((m) => m[0]?.toUpperCase())
-    .join('');
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{
-        width: t,
-        height: t,
-        borderRadius: t / 2,
-        backgroundColor: couleurs.primaireDoux,
-        borderWidth: modeSombre() ? 2 : 0,
-        borderColor: couleurs.bordureForte,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Texte variante={t > 48 ? 'titre2' : 'petitGras'} couleur={couleurs.primaireFonce}>
-        {initiales}
-      </Texte>
-    </View>
-  );
-}
-
 // ============================================================ Ligne de liste
 
 export function LigneListe({
@@ -541,7 +581,7 @@ export const styles = selonMode(() =>
   StyleSheet.create({
     ecran: { flex: 1, backgroundColor: couleurs.fond },
     contenu: { padding: espace.m, paddingBottom: espace.xxl },
-    entete: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, marginTop: espace.s, marginBottom: espace.l },
+    entete: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, marginTop: espace.xs, marginBottom: espace.m },
     ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.s },
     ligneCentree: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espace.s },
     entre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espace.s },

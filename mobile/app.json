@@ -3,7 +3,7 @@
     "name": "FlowManage",
     "slug": "flowmanage",
     "scheme": "flowmanage",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -46,8 +46,14 @@
         "expo-image-picker",
         {
           "cameraPermission": "FlowManage utilise l'appareil photo pour joindre une photo à vos signalements.",
-          "photosPermission": "FlowManage accède à vos photos pour les joindre à vos signalements.",
-          "microphonePermission": false
+          "photosPermission": "FlowManage accède à vos photos pour les joindre à vos signalements."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "FlowManage utilise le micro quand vous posez une question à voix haute.",
+          "speechRecognitionPermission": "FlowManage transforme votre question parlée en texte."
         }
       ],
       [

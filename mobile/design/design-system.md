@@ -1,6 +1,6 @@
 # Design system FlowManage
 
-**Style : « accessible et rassurant ».** FlowManage s'adresse à tout le monde, y compris sous la pluie, au soleil, avec un petit téléphone ou dans l'urgence. La lisibilité et le contraste passent avant les effets.
+**Style : « rassurant et joueur ».** FlowManage s'adresse à tout le monde, y compris sous la pluie, au soleil, avec un petit téléphone ou dans l'urgence. La lisibilité et le contraste passent avant les effets.
 
 Code : jetons dans `src/theme.ts`, composants dans `src/components/ui.tsx`, animations dans `src/components/anim.tsx`, logo dans `src/components/Logo.tsx` (`Logo`, `NomMarque`, `LogoComplet`), retours haptiques dans `src/lib/haptique.ts`.
 
@@ -49,23 +49,33 @@ Contraste minimal mesuré sur toutes les paires texte / fond, de jour comme de n
 
 | Jeton | Police | Taille / interligne | Usage |
 |---|---|---|---|
-| `affiche` | Lexend Bold | 32 / 40 | Nom de l'app, bouton SOS |
-| `titre1` | Lexend Bold | 26 / 34 | Titre d'écran, statistiques |
-| `titre2` | Lexend SemiBold | 20 / 28 | Titre de carte importante |
-| `titre3` | Lexend SemiBold | 17 / 24 | Titre de section, de carte |
-| `corps` / `corpsGras` | Atkinson Hyperlegible | 16 / 24 | Texte courant (jamais moins de 16) |
-| `petit` / `petitGras` | Atkinson Hyperlegible | 14 / 20 | Méta-informations, aides |
-| `legende` | Atkinson Hyperlegible Bold | 12 / 16, +0,4 | Pastilles (en majuscules) |
-| `bouton` / `boutonPetit` | Lexend SemiBold | 18 / 24 · 16 / 22 | Libellés de boutons |
+| `affiche` | Fredoka Bold | 34 / 42 | Nom de l'app, bouton SOS |
+| `titre1` | Fredoka Bold | 28 / 36 | Titre d'écran (détouré), statistiques |
+| `titre2` | Fredoka SemiBold | 22 / 28 | Titre de carte importante |
+| `titre3` | Fredoka SemiBold | 18 / 24 | Titre de section, de carte |
+| `corps` / `corpsGras` | Nunito | 16 / 24 | Texte courant (jamais moins de 16) |
+| `petit` / `petitGras` | Nunito | 14 / 20 | Méta-informations, aides |
+| `legende` | Nunito ExtraBold | 12 / 16, +0,3 | Pastilles (en majuscules) |
+| `bouton` / `boutonPetit` | Fredoka SemiBold | 19 / 24 · 17 / 22 | Libellés de boutons |
 
-**Pourquoi ces polices ?** *Atkinson Hyperlegible* a été conçue pour les personnes malvoyantes : chaque lettre et chaque chiffre est distinct (le zéro barré évite la confusion avec la lettre O dans les numéros et les distances). *Lexend* a été conçue pour réduire l'effort de lecture. Les deux sont gratuites (Google Fonts) et embarquées dans l'app (`@expo-google-fonts`).
+**Pourquoi ces polices ?** *Fredoka* est ronde et joueuse, comme dans un jeu. *Nunito* est ronde aussi, mais neutre : elle reste lisible en petit. Les deux sont gratuites (Google Fonts) et embarquées dans l'app.
+
+**Textes détourés** (`TexteContour`) : lettres blanches, contour bleu marine. Réservés aux titres courts. Un paragraphe détouré devient illisible.
+
+### Personnages et images
+
+- `Personnage` : visage choisi (peau, coiffure, accessoire, haut), tenue selon les points. Grades dans `src/lib/personnage.ts` : 0, 10, 50, 120 et 250 points. Dessins originaux, à ne pas remplacer par ceux d'une autre marque.
+- `IllustrationConseil` : une image par conseil, choisie d'après son titre. Pour un nouveau conseil, ajouter une scène et un mot-clé dans `CHOIX`.
+- `CerclesSignaler` : trois cercles, le halo remplit l'écran et l'étape suivante garde la couleur.
+- `GlisserUrgence` : il faut glisser à 70 % pour ouvrir le SOS. Un lecteur d'écran ou la touche Entrée l'ouvre directement.
+- `BoutonTheme` : soleil ou lune, en haut de chaque écran principal.
 
 ### Espacements, rayons, tailles, ombres, mouvement
 
 | Famille | Jetons |
 |---|---|
 | `espace` | xxs 2 · xs 4 · s 8 · sm 12 · m 16 · l 24 · xl 32 · xxl 48 |
-| `rayon` | s 8 · m 12 · l 16 · xl 24 · rond 999 |
+| `rayon` | s 10 · m 16 · l 22 · xl 30 · rond 999 |
 | `taille` | cible 48 · bouton 56 · boutonPetit 48 · icônes 16 / 20 / 24 / 32 · sos 168 |
 | `ombre` | faible (cartes flottantes) · moyenne (en-têtes, panneaux) · forte (SOS, panneau de carte) |
 | `duree` | rapide 120 ms (appui) · normale 200 ms · lente 320 ms |
@@ -85,7 +95,6 @@ Contraste minimal mesuré sur toutes les paires texte / fond, de jour comme de n
 | `Segments` | `options`, `valeur` | Actif (fond blanc + ombre) | `role=tablist` / `tab`, état `selected` |
 | `EtatVide` | `icone`, `titre`, `texte`, `action` | — | — |
 | `Squelette` | `hauteur` | Pulsation (désactivée si « réduire les animations ») | Libellé « Chargement » |
-| `Avatar` | `nom`, `taille` | — | Masqué (le nom est déjà affiché à côté) |
 | `LigneListe` | `icone`, `titre`, `sousTitre`, `droite` | Appuyée | `role=button`, libellé = titre |
 | `Logo` | `taille`, `inverse` | — | Libellé « Logo FlowManage » |
 
