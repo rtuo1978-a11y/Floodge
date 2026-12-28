@@ -149,7 +149,7 @@ export function Ecran({
 
   const contenu = avecMarges ? styles.contenu : undefined;
   return (
-    <SafeAreaView style={[styles.ecran, fond ? { backgroundColor: fond } : null]} edges={enTeteSysteme ? ['left', 'right'] : ['top', 'left', 'right']}>
+    <SafeAreaView style={[styles.ecran, fond ? { backgroundColor: fond } : null]} edges={enTeteSysteme ? ['left', 'right', 'bottom'] : ['top', 'left', 'right']}>
       {defilable ? (
         // Android récent ne réduit plus la fenêtre à l'ouverture du clavier : sans cela, il cache les champs du bas
         <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={enTeteSysteme ? 100 : 0}>

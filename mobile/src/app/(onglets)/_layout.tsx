@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { Bell, Camera, Lightbulb, Map, User, type LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { couleurs, ombre, polices } from '../../theme';
 
 const icone = (Icone: LucideIcon) =>
@@ -37,6 +38,8 @@ function IconeSignaler({ focused }: { focused: boolean }) {
 }
 
 export default function OngletsLayout() {
+  // Place des boutons du téléphone (retour, accueil) : sans elle, ils recouvrent les onglets
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
@@ -44,7 +47,7 @@ export default function OngletsLayout() {
         tabBarActiveTintColor: couleurs.primaire,
         tabBarInactiveTintColor: couleurs.texteSecondaire,
         tabBarLabelStyle: { fontFamily: polices.titreDemi, fontSize: 13 },
-        tabBarStyle: { height: 74, paddingTop: 6, paddingBottom: 8, borderTopWidth: 0, borderTopLeftRadius: 26, borderTopRightRadius: 26, ...ombre.forte, backgroundColor: couleurs.surface },
+        tabBarStyle: { height: 74 + bottom, paddingTop: 6, paddingBottom: 8 + bottom, borderTopWidth: 0, borderTopLeftRadius: 26, borderTopRightRadius: 26, ...ombre.forte, backgroundColor: couleurs.surface },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Carte', tabBarIcon: icone(Map) }} />
