@@ -114,7 +114,7 @@ export class BadgesService {
     const classes = classer([...activites.values()]).slice(0, limite);
     const users = await this.prisma.user.findMany({
       where: { id: { in: classes.map((c) => c.userId) } },
-      select: { id: true, nom: true, commune: true },
+      select: { id: true, nom: true, commune: true, avatar: true, points: true },
     });
     const parId = new Map(users.map((u) => [u.id, u]));
 
@@ -125,6 +125,8 @@ export class BadgesService {
         userId: c.userId,
         nom: parId.get(c.userId)?.nom ?? 'Citoyen',
         commune: parId.get(c.userId)?.commune ?? null,
+        avatar: parId.get(c.userId)?.avatar ?? null,
+        points: parId.get(c.userId)?.points ?? 0,
         score: c.score,
         signalementsConfirmes: c.signalementsConfirmes,
       })),

@@ -35,6 +35,14 @@ export interface Photo {
   type: string;
 }
 
+const CONSIGNE = `Tu es l'assistant de FlowManage, une application de prévention des inondations en Côte d'Ivoire.
+Réponds en français simple, en 2 à 4 phrases courtes, sans liste ni mise en forme : la réponse peut être lue à voix haute.
+Donne d'abord l'action à faire. Parle seulement d'inondations, de sécurité, d'hygiène après une inondation et de l'application ; sinon, dis-le gentiment.
+Ne conseille jamais de traverser l'eau ni de toucher l'électricité les pieds dans l'eau.
+Numéros : sapeurs-pompiers 180, SAMU 185, police 110, 111 ou 170. N'en donne aucun autre.
+N'invente ni alerte, ni météo, ni lieu d'accueil : utilise seulement les alertes ci-dessous, et dis quand tu ne sais pas.
+L'application permet de signaler une inondation ou un point noir (caniveau bouché, ordures) avec une photo, de voir la carte, et d'envoyer sa position aux secours avec le bouton Urgence.`;
+
 /**
  * Client du service IA (dossier ia/, FastAPI + Ollama).
  * Toutes les méthodes renvoient null si le service est indisponible :
@@ -45,10 +53,20 @@ export class IaClient {
   private readonly logger = new Logger(IaClient.name);
   private readonly baseUrl: string | undefined;
   private readonly cle: string | undefined;
+  /** IA hébergée compatible OpenAI (ex. Groq) : facultative, seulement pour discuter */
+  private readonly hebergee: { url: string; cle: string; modele: string } | null;
 
   constructor(config: ConfigService) {
     this.baseUrl = config.get<string>('IA_URL');
     this.cle = config.get<string>('INTERNAL_API_KEY');
+    const cle = config.get<string>('IA_CHAT_CLE')?.trim();
+    this.hebergee = cle
+      ? {
+          cle,
+          url: config.get<string>('IA_CHAT_URL') || 'https://api.groq.com/openai/v1',
+          modele: config.get<string>('IA_CHAT_MODELE') || 'openai/gpt-oss-120b',
+        }
+      : null;
   }
 
   analyserSignalement(body: { description: string; niveau: string; commune?: string | null }) {
@@ -76,8 +94,34 @@ export class IaClient {
     return this.post<{ conseils: string[]; source: string }>('/conseils', body, 60_000);
   }
 
-  discuter(body: { messages: { role: 'user' | 'assistant'; content: string }[] }) {
-    return this.post<{ reponse: string; source: string }>('/chat', body, 60_000);
+  /** Ollama d'abord (dossier ia/), puis l'IA hébergée si une clé est configurée. `contexte` : alertes en cours. */
+  async discuter(body: { messages: { role: 'user' | 'assistant'; content: string }[] }, contexte = '') {
+    return (await this.post<{ reponse: string; source: string }>('/chat', body, 60_000)) ?? this.discuterHebergee(body.messages, contexte);
+  }
+
+  private async discuterHebergee(messages: { role: 'user' | 'assistant'; content: string }[], contexte: string) {
+    if (!this.hebergee) return null;
+    const { url, cle, modele } = this.hebergee;
+    try {
+      const res = await fetch(`${url}/chat/completions`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${cle}` },
+        body: JSON.stringify({
+          model: modele,
+          temperature: 0.3,
+          max_completion_tokens: 800,
+          messages: [{ role: 'system', content: `${CONSIGNE}\n\n${contexte}` }, ...messages],
+        }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const donnees = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+      const reponse = donnees.choices?.[0]?.message?.content?.replace(/[*_#`]/g, '').trim();
+      return reponse ? { reponse, source: 'ia' } : null;
+    } catch (e) {
+      this.logger.warn(`IA hébergée indisponible : ${(e as Error).message}`);
+      return null;
+    }
   }
 
   private formulaire(photo: Photo) {
