@@ -118,7 +118,7 @@ export default function AlertesEcran() {
         <EtatVide
           icone={BellOff}
           titre="Tout est calme"
-          texte="Aucune alerte en cours près de vous. Vous serez prévenu immédiatement, même téléphone verrouillé."
+          texte="Aucune alerte en cours près de vous."
         />
       ) : null}
 

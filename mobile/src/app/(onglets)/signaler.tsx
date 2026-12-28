@@ -16,12 +16,13 @@ import {
   WavesHorizontal,
   type LucideIcon,
 } from 'lucide-react-native';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { Apparition, BarreProgression, Rebond } from '../../components/anim';
-import { SceneEau, Vagues } from '../../components/Eau';
-import { Bandeau, Bouton, BoutonIcone, Carte, Champ, Ecran, Texte } from '../../components/ui';
+import { CerclesSignaler } from '../../components/CerclesSignaler';
+import { SceneEau } from '../../components/Eau';
+import { Bandeau, Bouton, BoutonIcone, Carte, Champ, Ecran, Texte, TexteContour } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useFileAttente } from '../../lib/fileAttente';
@@ -141,9 +142,9 @@ export default function SignalerEcran() {
                 {differe ? <CloudOff size={48} color={couleurs.surAplat} /> : <CircleCheck size={52} color={couleurs.surAplat} strokeWidth={2.2} />}
               </View>
             </Rebond>
-            <Texte variante="titre1" style={{ textAlign: 'center', marginTop: espace.l }}>
-              {differe ? 'Gardé sur votre téléphone' : 'Signalement envoyé'}
-            </Texte>
+            <TexteContour centre style={{ marginTop: espace.l }}>
+              {differe ? 'Gardé sur votre téléphone' : 'Signalement envoyé !'}
+            </TexteContour>
             <Texte variante="corps" couleur={couleurs.texteSecondaire} style={{ textAlign: 'center', marginTop: espace.s }}>
               {differe
                 ? 'Pas de réseau : il partira tout seul dès que la connexion revient.'
@@ -168,35 +169,15 @@ export default function SignalerEcran() {
 
   // ---------- Choix de départ ----------
   if (!genre) {
-    const choisir = (g: Genre) => {
-      haptique.selection();
-      setGenre(g);
-      setEtape(1);
-    };
     return (
-      <Ecran titre="Que voulez-vous signaler ?">
-        <Apparition>
-          <Tuile
-            titre="L'eau monte"
-            texte="Une rue, une cour ou une maison est inondée maintenant."
-            icone={WavesHorizontal}
-            fond={couleurs.heros}
-            sur={couleurs.surHeros}
-            vague={couleurs.herosVague}
-            onPress={() => choisir('inondation')}
-          />
-        </Apparition>
-        <Apparition index={1}>
-          <Tuile
-            titre="Un point noir"
-            texte="Caniveau bouché, ordures, pont abîmé : ce qui causera la prochaine inondation."
-            icone={Construction}
-            fond={couleurs.marine}
-            sur={couleurs.surFonce}
-            vague={couleurs.marineVague}
-            onPress={() => choisir('cause')}
-          />
-        </Apparition>
+      <Ecran titre="Que signaler ?" defilable={enAttente.length > 0}>
+        <CerclesSignaler
+          onChoisir={(c) => {
+            if (c === 'sos') return router.push('/sos');
+            setGenre(c);
+            setEtape(1);
+          }}
+        />
         {enAttente.map((e) => (
           <Carte key={e.cle}>
             <View style={styles.ligne}>
@@ -206,14 +187,13 @@ export default function SignalerEcran() {
                   {e.genre === 'cause' ? TYPES_CAUSE[e.donnees.type].libelle : NIVEAUX_INONDATION[e.donnees.niveau].libelle}
                 </Texte>
                 <Texte variante="petit" couleur={e.erreur ? couleurs.erreur : couleurs.texteSecondaire}>
-                  {e.erreur ? `Refusé : ${e.erreur}` : "En attente de réseau, partira tout seul"}
+                  {e.erreur ? `Refusé : ${e.erreur}` : 'En attente de réseau, partira tout seul'}
                 </Texte>
               </View>
               <BoutonIcone icone={Trash2} libelle="Supprimer ce signalement en attente" variante="transparent" onPress={() => retirer(e.cle)} />
             </View>
           </Carte>
         ))}
-        <Bouton libelle="Quelqu'un est en danger : SOS" icone={Siren} variante="danger" onPress={() => router.push('/sos')} style={{ marginTop: espace.s }} />
       </Ecran>
     );
   }
@@ -226,17 +206,20 @@ export default function SignalerEcran() {
     else setEtape(etape - 1);
   };
 
+  const fond = genre === 'cause' ? couleurs.choixPointNoir : couleurs.choixEau;
   return (
-    <Ecran key={`${genre}-${etape}`}>
+    <Ecran key={`${genre}-${etape}`} fond={fond} avecMarges={false}>
       <View style={styles.progression}>
         <BoutonIcone icone={ArrowLeft} libelle="Revenir en arrière" onPress={reculer} />
         <View style={{ flex: 1, gap: espace.xs }}>
-          <Texte variante="petitGras" couleur={couleurs.texteSecondaire}>
-            Étape {etape} sur {NB_ETAPES}
+          <Texte variante="petitGras" couleur="#FFFFFF">
+            {genre === 'cause' ? 'Point noir' : "L'eau monte"} · étape {etape} sur {NB_ETAPES}
           </Texte>
-          <BarreProgression valeur={etape / NB_ETAPES} />
+          <BarreProgression valeur={etape / NB_ETAPES} couleur="#FFFFFF" fond="rgba(255, 255, 255, 0.28)" />
         </View>
+        <View style={styles.iconeGenre}>{genre === 'cause' ? <Construction size={28} color="#FFFFFF" strokeWidth={2.4} /> : <WavesHorizontal size={28} color="#FFFFFF" strokeWidth={2.4} />}</View>
       </View>
+      <View style={styles.feuille}>
       {erreur ? <Bandeau type="erreur" texte={erreur} /> : null}
 
       {etape === 1 ? (
@@ -399,6 +382,7 @@ export default function SignalerEcran() {
           ) : null}
         </>
       ) : null}
+      </View>
     </Ecran>
   );
 }
@@ -406,41 +390,13 @@ export default function SignalerEcran() {
 function Titre({ texte, aide }: { texte: string; aide?: string }) {
   return (
     <View style={{ marginBottom: espace.m }}>
-      <Texte variante="titre1" accessibilityRole="header">
-        {texte}
-      </Texte>
+      <TexteContour>{texte}</TexteContour>
       {aide ? (
         <Texte variante="corps" couleur={couleurs.texteSecondaire}>
           {aide}
         </Texte>
       ) : null}
     </View>
-  );
-}
-
-function Tuile(p: { titre: string; texte: string; icone: LucideIcon; fond: string; sur: string; vague: string; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={p.onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${p.titre}. ${p.texte}`}
-      style={({ pressed }) => [styles.tuile, ombre.moyenne, { backgroundColor: p.fond, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
-    >
-      <View style={styles.vagueTuile} pointerEvents="none">
-        <Vagues hauteur={64} couleur={p.vague} opacite={0.55} />
-      </View>
-      <View style={styles.iconeTuile}>
-        <p.icone size={32} color={p.sur} strokeWidth={2.2} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Texte variante="titre1" couleur={p.sur}>
-          {p.titre}
-        </Texte>
-        <Texte variante="corps" couleur={p.sur}>
-          {p.texte}
-        </Texte>
-      </View>
-    </Pressable>
   );
 }
 
@@ -469,8 +425,8 @@ function Choix(p: {
         { borderColor: p.actif ? p.couleur : couleurs.bordure, backgroundColor: p.actif ? p.doux : pressed ? couleurs.surfaceAlt : couleurs.surface },
       ]}
     >
-      <View style={[styles.iconeChoix, { backgroundColor: p.actif ? p.plein : p.doux }]}>
-        <p.icone size={24} color={p.actif ? p.surPlein : p.couleur} strokeWidth={2.2} />
+      <View style={[styles.iconeChoix, { backgroundColor: p.plein }]}>
+        <p.icone size={32} color={p.surPlein} strokeWidth={2.4} />
       </View>
       <View style={{ flex: 1 }}>
         <Texte variante="corpsGras">{p.libelle}</Texte>
@@ -488,10 +444,9 @@ function Choix(p: {
 const styles = selonMode(() =>
   StyleSheet.create({
     ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.s },
-    progression: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, marginBottom: espace.l },
-    tuile: { minHeight: 176, borderRadius: rayon.xl, padding: espace.l, marginBottom: espace.m, gap: espace.m, overflow: 'hidden' },
-    vagueTuile: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 56 },
-    iconeTuile: { width: 56, height: 56, borderRadius: rayon.l, backgroundColor: couleurs.voileClairFort, alignItems: 'center', justifyContent: 'center' },
+    progression: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, padding: espace.m },
+    iconeGenre: { width: 52, height: 52, borderRadius: 26, borderWidth: 3, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+    feuille: { flexGrow: 1, backgroundColor: couleurs.fond, borderTopLeftRadius: 34, borderTopRightRadius: 34, padding: espace.m, paddingTop: espace.l, paddingBottom: espace.xxl },
     declencheur: {
       height: 280,
       borderRadius: rayon.xl,
@@ -504,8 +459,8 @@ const styles = selonMode(() =>
     photo: { width: '100%', height: 280, borderRadius: rayon.xl, marginBottom: espace.s },
     carte: { height: 260, borderRadius: rayon.xl, overflow: 'hidden', backgroundColor: couleurs.surfaceAlt },
     attente: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: espace.m },
-    choix: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, borderWidth: 2, borderRadius: rayon.l, padding: espace.sm, minHeight: 72 },
-    iconeChoix: { width: 48, height: 48, borderRadius: rayon.m, alignItems: 'center', justifyContent: 'center' },
+    choix: { flexDirection: 'row', alignItems: 'center', gap: espace.sm, borderWidth: 3, borderRadius: rayon.xl, padding: espace.sm, minHeight: 84 },
+    iconeChoix: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
     radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
     radioPlein: { width: 12, height: 12, borderRadius: 6 },
     merci: { alignItems: 'center', paddingVertical: espace.xl },

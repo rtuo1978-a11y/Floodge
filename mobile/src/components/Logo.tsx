@@ -41,17 +41,17 @@ export function Logo({ taille = 56 }: { taille?: number }) {
   );
 }
 
-/** « Flow » + « Manage » en deux couleurs (Lexend Bold). */
+/** « Flow » + « Manage » en deux couleurs (Fredoka Bold). */
 export function NomMarque({ taille = 28, inverse = false }: { taille?: number; inverse?: boolean }) {
   return (
     <Texte
       variante="affiche"
       accessibilityLabel="FlowManage"
-      style={{ fontSize: taille, lineHeight: taille * 1.15, letterSpacing: -taille * 0.03 }}
+      style={{ fontSize: taille, lineHeight: taille * 1.15 }}
       couleur={inverse ? couleurs.surFonce : couleurs.primaire}
     >
       Flow
-      <Texte variante="affiche" style={{ fontSize: taille, letterSpacing: -taille * 0.03 }} couleur={inverse ? '#BAE6FD' : couleurs.titre}>
+      <Texte variante="affiche" style={{ fontSize: taille }} couleur={inverse ? '#BAE6FD' : couleurs.titre}>
         Manage
       </Texte>
     </Texte>

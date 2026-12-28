@@ -28,7 +28,7 @@ Application des habitants, des autorités et des secours.
 | Profil | `src/app/(onglets)/profil.tsx` | Points, **prochain objectif** (barre de progression), **badges**, classement **Meilleur citoyen du mois**, mes signalements |
 | SOS | `src/app/sos.tsx` | Alerte secours (**maintenir 1,5 s**) avec position, suivi de la prise en charge, numéros d'urgence (180, 185, 110) |
 | Signalement | `src/app/signalement/[id].tsx` | Détail, « je vois aussi l'eau », vérification par les autorités, analyse IA |
-| Assistant | `src/app/assistant.tsx` | Discussion avec l'IA FlowManage |
+| Personnage | `src/app/personnage.tsx` | Choisir son visage, voir les tenues à gagner |
 | Espace autorités | `src/app/autorite.tsx` | Publier les alertes proposées par le moteur de règles, vérifier les signalements |
 | Espace secours | `src/app/secours.tsx` | Demandes SOS, prise en charge, itinéraire, appel |
 

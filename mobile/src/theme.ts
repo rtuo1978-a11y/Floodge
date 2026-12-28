@@ -49,6 +49,13 @@ const clair = {
   primaireTresDoux: palette.ciel50,
   secondairePresse: palette.ciel200,
   surPrimaire: palette.blanc,
+  /** Tranche sous les boutons, qui leur donne du relief */
+  primaireTranche: '#071C33',
+  // titres détourés : remplissage et contour
+  contourTitre: palette.marine,
+  // signalement : fond plein écran de chaque choix
+  choixEau: '#1B78BD',
+  choixPointNoir: palette.marine,
   // grands blocs bleu ciel, avec du texte marine
   heros: palette.ciel,
   surHeros: palette.marinePresse,
@@ -140,6 +147,10 @@ const nuit: Couleurs = {
   primaireFonce: '#D3E8FA',
   primairePresse: '#A3D0F5',
   primaireDoux: '#17395A',
+  primaireTranche: '#4E93BF',
+  contourTitre: '#1C6CA8',
+  choixEau: '#17629B',
+  choixPointNoir: '#1D4B7A',
   primaireTresDoux: '#132F4A',
   secondairePresse: '#1F4A73',
   surPrimaire: '#0B1B2B',
@@ -220,27 +231,26 @@ export function appliquerMode(mode: Mode) {
 }
 
 // ---------- Typographie ----------
-// Titres : Lexend (conçue pour la lisibilité) — Texte : Atkinson Hyperlegible
-// (conçue pour les personnes malvoyantes, très lisible au soleil et sur petit écran)
+// Titres : Fredoka (ronde et joueuse) — Texte : Nunito (ronde aussi, mais neutre et lisible en petit)
 export const polices = {
-  titre: 'Lexend_700Bold',
-  titreDemi: 'Lexend_600SemiBold',
-  texte: 'AtkinsonHyperlegible_400Regular',
-  texteGras: 'AtkinsonHyperlegible_700Bold',
+  titre: 'Fredoka_700Bold',
+  titreDemi: 'Fredoka_600SemiBold',
+  texte: 'Nunito_600SemiBold',
+  texteGras: 'Nunito_800ExtraBold',
 };
 
 export const typo = {
-  affiche: { fontFamily: polices.titre, fontSize: 32, lineHeight: 40, letterSpacing: -0.5 },
-  titre1: { fontFamily: polices.titre, fontSize: 26, lineHeight: 34, letterSpacing: -0.3 },
-  titre2: { fontFamily: polices.titreDemi, fontSize: 20, lineHeight: 28 },
-  titre3: { fontFamily: polices.titreDemi, fontSize: 17, lineHeight: 24 },
+  affiche: { fontFamily: polices.titre, fontSize: 34, lineHeight: 42 },
+  titre1: { fontFamily: polices.titre, fontSize: 28, lineHeight: 36 },
+  titre2: { fontFamily: polices.titreDemi, fontSize: 22, lineHeight: 28 },
+  titre3: { fontFamily: polices.titreDemi, fontSize: 18, lineHeight: 24 },
   corps: { fontFamily: polices.texte, fontSize: 16, lineHeight: 24 },
   corpsGras: { fontFamily: polices.texteGras, fontSize: 16, lineHeight: 24 },
   petit: { fontFamily: polices.texte, fontSize: 14, lineHeight: 20 },
   petitGras: { fontFamily: polices.texteGras, fontSize: 14, lineHeight: 20 },
-  legende: { fontFamily: polices.texteGras, fontSize: 12, lineHeight: 16, letterSpacing: 0.4 },
-  bouton: { fontFamily: polices.titreDemi, fontSize: 18, lineHeight: 24 },
-  boutonPetit: { fontFamily: polices.titreDemi, fontSize: 16, lineHeight: 22 },
+  legende: { fontFamily: polices.texteGras, fontSize: 12, lineHeight: 16, letterSpacing: 0.3 },
+  bouton: { fontFamily: polices.titreDemi, fontSize: 19, lineHeight: 24 },
+  boutonPetit: { fontFamily: polices.titreDemi, fontSize: 17, lineHeight: 22 },
 } as const;
 
 export type VarianteTypo = keyof typeof typo;
@@ -249,7 +259,7 @@ export type VarianteTypo = keyof typeof typo;
 export const espace = { xxs: 2, xs: 4, s: 8, sm: 12, m: 16, l: 24, xl: 32, xxl: 48 };
 
 // ---------- Rayons ----------
-export const rayon = { s: 8, m: 12, l: 16, xl: 24, rond: 999 };
+export const rayon = { s: 10, m: 16, l: 22, xl: 30, rond: 999 };
 
 // ---------- Tailles ----------
 export const taille = {

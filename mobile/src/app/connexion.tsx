@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type TextInputInsta
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Logo, NomMarque } from '../components/Logo';
-import { Bandeau, Bouton, Champ, Texte } from '../components/ui';
+import { Bandeau, Bouton, BoutonTheme, Champ, Texte } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { couleurs, espace, ombre, rayon, selonMode } from '../theme';
 
@@ -35,7 +35,8 @@ export default function Connexion() {
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         {/* En-tête de marque */}
         <View style={styles.hero}>
-          <SafeAreaView edges={['top']} style={{ alignItems: 'center' }}>
+          <SafeAreaView edges={['top']} style={{ alignItems: 'center', alignSelf: 'stretch' }}>
+            <BoutonTheme style={{ position: 'absolute', top: espace.s, right: espace.m, zIndex: 2 }} />
             <View style={styles.cadreLogo}>
               <Logo taille={76} />
             </View>

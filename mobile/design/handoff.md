@@ -16,7 +16,7 @@ Les jetons (`primaire`, `espace.m`, `titre3`…) sont définis dans `design-syst
 | Profil | `src/app/(onglets)/profil.tsx` | tous | Voir points, badges, classement |
 | SOS | `src/app/sos.tsx` (modale) | tous | Envoyer la demande de secours |
 | Détail signalement | `src/app/signalement/[id].tsx` | tous / autorités | Confirmer (« je vois aussi l'eau ») |
-| Assistant | `src/app/assistant.tsx` | tous | Poser une question |
+| Personnage | `src/app/personnage.tsx` | tous | Choisir son visage |
 | Espace autorités | `src/app/autorite.tsx` | AUTORITE, ADMIN | Publier une alerte |
 | Espace secours | `src/app/secours.tsx` | SECOURISTE, AUTORITE, ADMIN | Prendre en charge un SOS |
 
@@ -27,7 +27,7 @@ Les jetons (`primaire`, `espace.m`, `titre3`…) sont définis dans `design-syst
 - Cartes : `surface`, bordure 1 px `bordure`, rayon `l` (16), padding `m`, espacement vertical `sm` (12). Liseré gauche 4 px de la couleur du niveau quand la carte représente un niveau.
 - Sections : `titre3`, `espace.l` au-dessus, `espace.sm` en dessous.
 - Barre d'onglets : hauteur 68, 5 onglets maximum. L'onglet central **Signaler** est un bouton rond de 52 px, surélevé de 18 px, bordure blanche 4 px : c'est l'action citoyenne principale.
-- Petits écrans (375 px) : textes sur plusieurs lignes autorisés, jamais de défilement horizontal sauf la légende de la carte et les suggestions de l'assistant (défilement volontaire).
+- Petits écrans (375 px) : textes sur plusieurs lignes autorisés, jamais de défilement horizontal sauf la légende de la carte (défilement volontaire).
 - Tablette : la largeur des cartes n'est pas limitée pour l'instant (à faire : largeur max 640 px centrée).
 
 ## Écran Bienvenue
@@ -87,13 +87,12 @@ Bouton « Envoyer le signalement » désactivé tant que 1–3 ne sont pas rempl
 - Après envoi : carte rouge de suivi (icône sablier puis ambulance, « Demande envoyée » / « Les secours arrivent »), consigne de sécurité sur fond blanc, bouton « Annuler ma demande » tant que personne ne l'a prise.
 - Numéros d'urgence : 3 tuiles 96 px (180, 185, 110) qui lancent l'appel.
 
-## Écrans Profil, Conseils, Assistant, Autorités, Secours
+## Écrans Profil, Conseils, Autorités, Secours
 
 | Écran | Points clés |
 |---|---|
-| Profil | Carte bleue d'identité : avatar à initiales, rôle · commune, 3 statistiques (points, rang « 1er / 2e », signalements). Carte « Prochain objectif » : badge visé, barre de progression animée (ex. 1/5 signalements confirmés, ou écart de points avec le 1er du mois). Liens vers les espaces pro si le rôle le permet. Badges en grille de 2 (icône dans un cercle coloré). Classement : médailles or/argent/bronze, ligne « (vous) » surlignée. |
-| Conseils | Segments Avant / Pendant / Après + phrase d'introduction avec icône. Conseils numérotés, icône haut-parleur (toucher = écouter). Bloc bleu « Conseils pour ma situation » avec champ blanc. Lien vers l'assistant. |
-| Assistant | Bulles : utilisateur à droite (bleu), IA à gauche (blanc, avatar `Sparkles`), lien « Écouter » sous chaque réponse. 3 suggestions au démarrage. Barre de saisie fixe en bas, bouton d'envoi rond 48 px gris tant que vide. |
+| Profil | Carte bleue d'identité : personnage (toucher pour le changer), grade, rôle · commune, 3 statistiques (points, rang « 1er / 2e », signalements). Carte « Prochain objectif » : badge visé, barre de progression animée (ex. 1/5 signalements confirmés, ou écart de points avec le 1er du mois). Liens vers les espaces pro si le rôle le permet. Badges en grille de 2 (icône dans un cercle coloré). Classement : médailles or/argent/bronze, ligne « (vous) » surlignée. |
+| Conseils | Personnage + bulle « Comment pouvons-nous vous aider ? ». Un seul champ : écrire ou parler au micro, réponse dessous (lue à voix haute si la question était parlée). Conseils en images qui défilent seuls, s'arrêtent au toucher. En bas, toujours visible : « Urgence ? Glissez ». |
 | Autorités | 2 tuiles de compteurs, alertes à valider (mention « proposée automatiquement »), boutons Publier / Écarter, puis signalements à vérifier (confirmations, ⚠ secours). |
 | Secours | Bandeau rouge « n demande(s) sans équipe » ou bleu si tout est pris en charge. Cartes : statut, ancienneté, nombre de personnes — nom, situation, Itinéraire / Appeler, puis « Prendre en charge » (rouge) ou « Intervention terminée » (bleu). Rafraîchissement toutes les 30 s. |
 

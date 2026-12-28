@@ -1,5 +1,5 @@
-import { AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold } from '@expo-google-fonts/atkinson-hyperlegible';
-import { Lexend_600SemiBold, Lexend_700Bold } from '@expo-google-fonts/lexend';
+import { Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
+import { Nunito_600SemiBold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -52,7 +52,7 @@ function Navigation() {
         <Stack.Screen name="conduite" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
         <Stack.Screen name="points-noirs" options={{ title: 'Points noirs' }} />
         <Stack.Screen name="cause/[id]" options={{ title: 'Point noir' }} />
-        <Stack.Screen name="assistant" options={{ title: 'Assistant FlowManage' }} />
+        <Stack.Screen name="personnage" options={{ title: 'Mon personnage' }} />
         <Stack.Protected guard={role === 'AUTORITE' || role === 'ADMIN'}>
           <Stack.Screen name="autorite" options={{ title: 'Espace autorités' }} />
           <Stack.Screen name="tableau-de-bord" options={{ title: 'Tableau de bord' }} />
@@ -82,10 +82,10 @@ function BarreEtat() {
 
 export default function RootLayout() {
   const [policesChargees] = useFonts({
-    Lexend_600SemiBold,
-    Lexend_700Bold,
-    AtkinsonHyperlegible_400Regular,
-    AtkinsonHyperlegible_700Bold,
+    Fredoka_600SemiBold,
+    Fredoka_700Bold,
+    Nunito_600SemiBold,
+    Nunito_800ExtraBold,
   });
 
   return (
