@@ -15,7 +15,9 @@ Application des habitants, des autorités et des secours.
 | Onglet / écran | Fichier | Fonction |
 |---|---|---|
 | Bienvenue | `src/app/bienvenue.tsx` | 3 pages de présentation à la première ouverture |
-| Carte | `src/app/(onglets)/index.tsx` | Zones à risque colorées, **filtres** (signalements, niveaux de risque), bandeau d'alerte, **itinéraire sûr** (appui long = destination), bouton **SOS** |
+| Accueil | `src/app/(onglets)/index.tsx` | **Météo en direct** de l'endroit où l'on est, ce qui s'y passe, pluie heure par heure, SOS |
+| Carte | `src/app/(onglets)/carte.tsx` | **Recherche d'un endroit**, fiche de l'endroit touché, trajet qui évite l'eau, filtres |
+| Recherche, Lieu | `src/app/recherche.tsx`, `lieu.tsx` | Quartiers, rues, marchés ; situation, signalements et prévisions sur 5 jours |
 | Alertes | `src/app/(onglets)/alertes.tsx` | Alertes en cours triées par distance, **filtres par niveau**, **lecture vocale**, rechargement toutes les minutes, lecture automatique des nouvelles alertes DANGER |
 | Signaler | `src/app/(onglets)/signaler.tsx` | « L'eau monte » ou « Un point noir », puis **3 étapes** : photo, lieu, gravité ou type. Sans réseau, l'envoi est différé (`src/lib/fileAttente.tsx`) |
 | Points noirs | `src/app/points-noirs.tsx` | Bilan (traités, plastique collecté) et suivi de mes signalements |
@@ -24,7 +26,7 @@ Application des habitants, des autorités et des secours.
 | Mode conduite | `src/app/conduite.tsx` | Eau devant moi (distance, voix), signalement d'un geste annulable 5 s, nouveau trajet si la route est inondée |
 | Tableau de bord | `src/app/tableau-de-bord.tsx` | Mairie : chiffres, évolution, quartiers, exports **PDF et Excel** |
 | Espace partenaire | `src/app/partenaire.tsx` | Interventions reçues, preuve de traitement |
-| Conseils | `src/app/(onglets)/conseils.tsx` | Conseils avant / pendant / après (écoute vocale), conseils personnalisés par l'IA |
+| Conseils | `src/app/conseils.tsx` | Conseils avant / pendant / après (écoute vocale), conseils personnalisés par l'IA |
 | Profil | `src/app/(onglets)/profil.tsx` | Points, **prochain objectif** (barre de progression), **badges**, classement **Meilleur citoyen du mois**, mes signalements |
 | SOS | `src/app/sos.tsx` | Alerte secours (**maintenir 1,5 s**) avec position, suivi de la prise en charge, numéros d'urgence (180, 185, 110) |
 | Signalement | `src/app/signalement/[id].tsx` | Détail, « je vois aussi l'eau », vérification par les autorités, analyse IA |

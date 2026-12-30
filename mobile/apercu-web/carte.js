@@ -74,8 +74,8 @@ const MapView = forwardRef(function MapView(
         .leaflet-container { font: inherit; background: ${userInterfaceStyle === 'dark' ? '#16293b' : '#DDF1FD'}; }
         .tuiles-jour { filter: saturate(.55) brightness(1.04); }
         .tuiles-nuit { filter: invert(1) hue-rotate(180deg) saturate(.5) brightness(.85) contrast(.9); }
-        /* Plein écran : la mention obligatoire se place entre les boutons, au-dessus du panneau */
-        ${grande ? '.leaflet-bottom.leaflet-right { right: auto; left: 47%; bottom: 92px; }' : ''}
+        /* Plein écran : la mention obligatoire passe au-dessus de la barre flottante */
+        ${grande ? '.leaflet-bottom.leaflet-right { right: 50%; transform: translateX(50%); bottom: 88px; }' : ''}
         .marqueur-rn { background: none; border: 0; }
       `}</style>
       <div ref={boite} style={{ position: 'absolute', inset: 0 }} role="application" aria-label={accessibilityLabel ?? 'Carte'} />
@@ -118,7 +118,7 @@ export function Polygon({ coordinates, fillColor, strokeColor, strokeWidth = 1, 
   const cle = JSON.stringify([coordinates, fillColor, strokeColor, strokeWidth]);
   useEffect(() => {
     // Les couleurs arrivent en #RRGGBBAA, que SVG comprend directement
-    const forme = L.polygon(coordinates.map(latlng), { color: strokeColor, weight: strokeWidth, fillColor, fillOpacity: 1, bubblingMouseEvents: false });
+    const forme = L.polygon(coordinates.map(latlng), { color: strokeColor, weight: strokeWidth, fillColor, fillOpacity: 1, interactive: !!appui.current, bubblingMouseEvents: false });
     forme.on('click', () => appui.current?.());
     forme.addTo(carte);
     return () => forme.remove();

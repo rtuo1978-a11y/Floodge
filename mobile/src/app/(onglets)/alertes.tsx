@@ -3,12 +3,13 @@ import { BellOff, Clock, MapPin, Pause, Volume2 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Apparition } from '../../components/anim';
+import { Vigilances } from '../../components/Situation';
 import { Bandeau, Bouton, Carte, Ecran, EtatVide, PastilleNiveau, Segments, Squelette, styles, Texte } from '../../components/ui';
 import { haptique } from '../../lib/haptique';
 import { api } from '../../lib/api';
 import { distance, ilYa, NIVEAUX_ALERTE, ORDRE_ALERTES } from '../../lib/format';
-import { positionActuelle, positionConnue } from '../../lib/position';
-import type { Alerte, NiveauAlerte } from '../../lib/types';
+import { ABIDJAN, positionActuelle, positionConnue } from '../../lib/position';
+import type { Alerte, NiveauAlerte, Situation } from '../../lib/types';
 import { arreterLecture, lire, texteAlerte } from '../../lib/voix';
 import { couleurs, espace } from '../../theme';
 
@@ -17,6 +18,7 @@ const INTERVALLE_MS = 60_000;
 
 export default function AlertesEcran() {
   const [alertes, setAlertes] = useState<Alerte[] | null>(null);
+  const [ici, setIci] = useState<Situation | null>(null); // pour les vigilances de la SODEXAM
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enLecture, setEnLecture] = useState<string | null>(null);
@@ -26,6 +28,7 @@ export default function AlertesEcran() {
   const charger = useCallback(async () => {
     setChargement(true);
     setErreur(null);
+    void api.situation(positionConnue() ?? ABIDJAN).then(setIci, () => undefined);
     try {
       const liste = await api.alertes(positionConnue() ?? undefined);
       setAlertes(liste);
@@ -70,6 +73,7 @@ export default function AlertesEcran() {
     }
   }
 
+  const nbVigilances = ici?.sodexam.vigilances.length ?? 0;
   const nbDanger = alertes?.filter((a) => a.niveau === 'DANGER').length ?? 0;
   const compte = (n: NiveauAlerte) => alertes?.filter((a) => a.niveau === n).length ?? 0;
   // Les plus graves d'abord ; à gravité égale, l'ordre du serveur (distance) est conservé
@@ -84,7 +88,9 @@ export default function AlertesEcran() {
         alertes
           ? alertes.length
             ? `${alertes.length} en cours${nbDanger ? ` · ${nbDanger} danger` : ''}`
-            : 'Aucune alerte en cours'
+            : nbVigilances
+              ? 'Une vigilance météo est en cours'
+              : 'Mises à jour chaque minute'
           : 'Chargement…'
       }
       onRafraichir={charger}
@@ -114,11 +120,12 @@ export default function AlertesEcran() {
           <Squelette hauteur={150} />
         </>
       ) : null}
-      {alertes && !alertes.length ? (
+      {nbVigilances ? <View style={{ gap: espace.sm, marginBottom: espace.m }}>{ici ? <Vigilances s={ici} /> : null}</View> : null}
+      {alertes && !alertes.length && !nbVigilances ? (
         <EtatVide
           icone={BellOff}
-          titre="Tout est calme"
-          texte="Aucune alerte en cours près de vous."
+          titre="Aucune alerte en cours"
+          texte="Vous serez prévenu ici, et par notification si vous les avez acceptées."
         />
       ) : null}
 

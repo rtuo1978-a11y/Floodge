@@ -22,7 +22,7 @@ function Info({ icone: Icone, texte }: { icone: typeof MapPin; texte: string }) 
 
 export default function SignalementEcran() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { utilisateur } = useAuth();
+  const { utilisateur, rafraichir } = useAuth();
   const [s, setS] = useState<Signalement | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -43,6 +43,7 @@ export default function SignalementEcran() {
     try {
       setS(await fn());
       setInfo(message);
+      void rafraichir().catch(() => null); // points et badges
     } catch (e) {
       setErreur((e as Error).message);
     } finally {

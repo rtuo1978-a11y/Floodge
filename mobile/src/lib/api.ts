@@ -8,6 +8,10 @@ import type {
   Conseil,
   DemandeSecours,
   Intervention,
+  Lieu,
+  Meteo,
+  MonBadge,
+  Situation,
   Itineraire,
   MomentConseil,
   NiveauInondation,
@@ -170,6 +174,13 @@ export const api = {
   discuter: (messages: { role: 'user' | 'assistant'; content: string }[]) =>
     requete<{ reponse: string; source: string }>('/ia/chat', { body: { messages } }),
 
+  // Météo et endroits
+  meteo: (p: Point) => requete<Meteo>(`/meteo${qs({ latitude: p.latitude, longitude: p.longitude })}`),
+  situation: (p: Point) => requete<Situation>(`/lieux/situation${qs({ latitude: p.latitude, longitude: p.longitude })}`),
+  /** `rapide` pendant la frappe : quartiers de FlowManage seulement */
+  chercherLieu: (q: string, rapide = false) => requete<Lieu[]>(`/lieux${qs({ q, rapide: rapide ? 1 : undefined })}`),
+
   // Badges
+  mesBadges: () => requete<MonBadge[]>('/badges/miens'),
   classement: () => requete<Classement>('/classement'),
 };

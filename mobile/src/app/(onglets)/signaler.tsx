@@ -22,7 +22,7 @@ import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { Apparition, BarreProgression, Rebond } from '../../components/anim';
 import { CerclesSignaler } from '../../components/CerclesSignaler';
 import { SceneEau } from '../../components/Eau';
-import { Bandeau, Bouton, BoutonIcone, Carte, Champ, Ecran, Texte, TexteContour } from '../../components/ui';
+import { Bandeau, Bouton, BoutonIcone, Carte, Champ, Ecran, Texte, Titre } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useFileAttente } from '../../lib/fileAttente';
@@ -142,9 +142,9 @@ export default function SignalerEcran() {
                 {differe ? <CloudOff size={48} color={couleurs.surAplat} /> : <CircleCheck size={52} color={couleurs.surAplat} strokeWidth={2.2} />}
               </View>
             </Rebond>
-            <TexteContour centre style={{ marginTop: espace.l }}>
+            <Titre centre style={{ marginTop: espace.l }}>
               {differe ? 'Gardé sur votre téléphone' : 'Signalement envoyé !'}
-            </TexteContour>
+            </Titre>
             <Texte variante="corps" couleur={couleurs.texteSecondaire} style={{ textAlign: 'center', marginTop: espace.s }}>
               {differe
                 ? 'Pas de réseau : il partira tout seul dès que la connexion revient.'
@@ -160,7 +160,7 @@ export default function SignalerEcran() {
         {!differe && resultat.genre === 'cause' ? (
           <Bouton libelle="Suivre mon signalement" icone={Construction} onPress={() => (recommencer(), router.push('/points-noirs'))} />
         ) : (
-          <Bouton libelle="Voir la carte" icone={Map} onPress={() => (recommencer(), router.push('/'))} />
+          <Bouton libelle="Voir la carte" icone={Map} onPress={() => (recommencer(), router.push('/carte'))} />
         )}
         <Bouton libelle="Faire un autre signalement" variante="contour" onPress={recommencer} />
       </Ecran>
@@ -224,7 +224,7 @@ export default function SignalerEcran() {
 
       {etape === 1 ? (
         <>
-          <Titre texte="Prenez une photo" aide={genre === 'cause' ? 'Montrez le problème de près. Évitez les visages et les plaques.' : 'Restez à distance de l’eau.'} />
+          <Consigne texte="Prenez une photo" aide={genre === 'cause' ? 'Montrez le problème de près. Évitez les visages et les plaques.' : 'Restez à distance de l’eau.'} />
           {photo ? (
             <>
               <Image source={{ uri: photo.uri }} style={styles.photo} accessibilityLabel="Votre photo" />
@@ -253,7 +253,7 @@ export default function SignalerEcran() {
 
       {etape === 2 ? (
         <>
-          <Titre texte="Est-ce bien ici ?" aide="Touchez la carte pour corriger l'endroit." />
+          <Consigne texte="Est-ce bien ici ?" aide="Touchez la carte pour corriger l'endroit." />
           <View style={styles.carte}>
             {position || !recherche ? (
               <MapView
@@ -319,7 +319,7 @@ export default function SignalerEcran() {
         <>
           {genre === 'inondation' ? (
             <>
-              <Titre texte="L'eau arrive où ?" />
+              <Consigne texte="L'eau arrive où ?" />
               <SceneEau niveau={niveau} />
               <View style={{ gap: espace.s, marginTop: espace.m }} accessibilityRole="radiogroup">
                 {(Object.keys(NIVEAUX_INONDATION) as NiveauInondation[]).map((n) => {
@@ -344,7 +344,7 @@ export default function SignalerEcran() {
             </>
           ) : (
             <>
-              <Titre texte="Quel est le problème ?" />
+              <Consigne texte="Quel est le problème ?" />
               <View style={{ gap: espace.s }} accessibilityRole="radiogroup">
                 {(Object.keys(TYPES_CAUSE) as TypeCause[]).map((t) => (
                   <Choix
@@ -387,10 +387,10 @@ export default function SignalerEcran() {
   );
 }
 
-function Titre({ texte, aide }: { texte: string; aide?: string }) {
+function Consigne({ texte, aide }: { texte: string; aide?: string }) {
   return (
     <View style={{ marginBottom: espace.m }}>
-      <TexteContour>{texte}</TexteContour>
+      <Titre>{texte}</Titre>
       {aide ? (
         <Texte variante="corps" couleur={couleurs.texteSecondaire}>
           {aide}

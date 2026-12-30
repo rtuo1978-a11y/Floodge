@@ -2,17 +2,17 @@ import { useRouter } from 'expo-router';
 import { Mic, Send, Square, Volume2, X } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, TextInput, View, type TextStyle } from 'react-native';
-import { Apparition, useMouvementReduit } from '../../components/anim';
-import { DefileConseils } from '../../components/DefileConseils';
-import { GlisserUrgence } from '../../components/GlisserUrgence';
-import { Personnage } from '../../components/Personnage';
-import { Bandeau, BoutonIcone, Ecran, Squelette, Texte } from '../../components/ui';
-import { api } from '../../lib/api';
-import { useAuth } from '../../lib/auth';
-import { useDictee } from '../../lib/dictee';
-import type { Conseil, MomentConseil } from '../../lib/types';
-import { arreterLecture, lire } from '../../lib/voix';
-import { couleurs, espace, ombre, rayon, selonMode, typo } from '../../theme';
+import { Apparition, useMouvementReduit } from '../components/anim';
+import { DefileConseils } from '../components/DefileConseils';
+import { GlisserUrgence } from '../components/GlisserUrgence';
+import { Personnage } from '../components/Personnage';
+import { Bandeau, BoutonIcone, Ecran, Squelette, Texte } from '../components/ui';
+import { api } from '../lib/api';
+import { useAuth } from '../lib/auth';
+import { useDictee } from '../lib/dictee';
+import type { Conseil, MomentConseil } from '../lib/types';
+import { arreterLecture, lire } from '../lib/voix';
+import { couleurs, espace, ombre, rayon, selonMode, typo } from '../theme';
 
 type Msg = { role: 'user' | 'assistant'; content: string; erreur?: boolean };
 
@@ -66,7 +66,7 @@ export default function ConseilsEcran() {
 
   const enDiscussion = messages.length > 0;
   return (
-    <Ecran titre="Conseils" pied={<GlisserUrgence onOuvrir={() => router.push('/sos')} />}>
+    <Ecran enTeteSysteme pied={<GlisserUrgence onOuvrir={() => router.push('/sos')} />}>
       {erreur ? <Bandeau type="erreur" texte={erreur} /> : null}
 
       <View style={styles.accueil}>

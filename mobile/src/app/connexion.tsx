@@ -41,7 +41,7 @@ export default function Connexion() {
               <Logo taille={76} />
             </View>
             <View style={{ marginTop: espace.m }}>
-              <NomMarque taille={34} />
+              <NomMarque taille={34} inverse />
             </View>
             <Texte variante="corps" couleur={couleurs.surHeros} style={{ marginTop: espace.xs }}>
               Anticiper, alerter, protéger.

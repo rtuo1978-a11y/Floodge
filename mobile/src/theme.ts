@@ -9,18 +9,18 @@
  */
 
 // ---------- Couleurs de base ----------
-// Blanc et bleu ciel dominent ; bleu marine, vert, orange et rouge servent aux actions et aux niveaux.
+// Blanc et bleu profond (l'eau) dominent ; vert, orange et rouge sont gardés pour les niveaux.
 const palette = {
   blanc: '#FFFFFF',
   // bleu ciel : grands blocs, fonds, bordures
-  ciel: '#7CCBF7',
-  cielVif: '#4DB2EE',
-  ciel200: '#BFE4FA',
-  ciel100: '#DDF1FD',
-  ciel50: '#F0F9FF',
+  ciel: '#0B3FA0',
+  cielVif: '#4DA3FF',
+  ciel200: '#CFE0FF',
+  ciel100: '#E6EFFF',
+  ciel50: '#F4F8FF',
   // bleu marine : titres, boutons, liens
-  marine: '#123A66',
-  marinePresse: '#0B2A4C',
+  marine: '#0A2E73',
+  marinePresse: '#0B45AD',
   // niveaux et retours
   vert: '#2E7D32',
   vert50: '#EAF6EB',
@@ -34,15 +34,15 @@ const palette = {
   rouge50: '#FDECEC',
   rouge100: '#FBDADA',
   // textes
-  gris500: '#56687A',
-  gris600: '#43566A',
-  encre: '#14212E',
+  gris500: '#5A6A85',
+  gris600: '#4A5A75',
+  encre: '#0F1B33',
 };
 
 // ---------- Couleurs sémantiques (à utiliser dans les écrans) ----------
 const clair = {
-  // actions : bleu marine
-  primaire: palette.marine,
+  // actions : bleu vif
+  primaire: '#1259D6',
   primaireFonce: palette.marine,
   primairePresse: palette.marinePresse,
   primaireDoux: palette.ciel100,
@@ -50,20 +50,24 @@ const clair = {
   secondairePresse: palette.ciel200,
   surPrimaire: palette.blanc,
   /** Tranche sous les boutons, qui leur donne du relief */
-  primaireTranche: '#071C33',
-  // titres détourés : remplissage et contour
-  contourTitre: palette.marine,
+  primaireTranche: palette.marine,
+  // grand dégradé d'eau en haut des écrans
+  eauHaut: '#0A2E73',
+  eauBas: '#1F7BEA',
+  verre: 'rgba(255, 255, 255, 0.16)',
+  verreBord: 'rgba(255, 255, 255, 0.28)',
+  surEauDoux: '#D5E4FF',
   // signalement : fond plein écran de chaque choix
-  choixEau: '#1B78BD',
+  choixEau: '#1259D6',
   choixPointNoir: palette.marine,
-  // grands blocs bleu ciel, avec du texte marine
+  // grands blocs bleu profond, avec du texte blanc
   heros: palette.ciel,
-  surHeros: palette.marinePresse,
-  herosVague: palette.cielVif,
-  herosVoile: 'rgba(255, 255, 255, 0.42)',
+  surHeros: palette.blanc,
+  herosVague: '#1F6FE0',
+  herosVoile: 'rgba(255, 255, 255, 0.16)',
   // bloc marine, pour le second choix d'un écran
   marine: palette.marine,
-  marineVague: '#1F5C99',
+  marineVague: '#1B4FA8',
   // marqueur de point noir sur la carte
   pointNoir: palette.marine,
   surPointNoir: palette.blanc,
@@ -83,12 +87,13 @@ const clair = {
   bronze: palette.orange,
 
   // surfaces : blanc, relevé de bleu ciel
-  fond: '#E9F6FE',
+  fond: '#EEF3FB',
   surface: palette.blanc,
+  barre: palette.blanc,
   surfaceAlt: palette.ciel100,
   segmentActif: palette.blanc,
-  bordure: '#CFE8F8',
-  bordureForte: '#93C6E6',
+  bordure: '#E0E9F7',
+  bordureForte: '#A9BEDF',
 
   // texte
   titre: palette.marine,
@@ -125,12 +130,12 @@ const clair = {
   dangerDoux: palette.rouge50,
 
   // graphiques : deux séries distinguables par les daltoniens
-  serieEau: '#1E88D2',
+  serieEau: '#1F7BEA',
   serieCauses: palette.vert,
 
   // eau dessinée (illustrations)
   eauClaire: palette.cielVif,
-  eauProfonde: '#2A93DD',
+  eauProfonde: '#1F7BEA',
 
   voile: 'rgba(11, 42, 76, 0.55)',
 };
@@ -143,20 +148,21 @@ export type Couleurs = typeof clair;
  */
 const nuit: Couleurs = {
   ...clair,
-  primaire: '#8FD0F8',
-  primaireFonce: '#D3E8FA',
-  primairePresse: '#A3D0F5',
-  primaireDoux: '#17395A',
-  primaireTranche: '#4E93BF',
-  contourTitre: '#1C6CA8',
+  primaire: '#8DBBFF',
+  primaireFonce: '#D3E3FF',
+  primairePresse: '#A9CBFF',
+  primaireDoux: '#17315F',
+  primaireTranche: '#4E7FBF',
+  eauHaut: '#071A40',
+  eauBas: '#12479B',
   choixEau: '#17629B',
   choixPointNoir: '#1D4B7A',
   primaireTresDoux: '#132F4A',
   secondairePresse: '#1F4A73',
-  surPrimaire: '#0B1B2B',
-  heros: '#134A78',
+  surPrimaire: '#081226',
+  heros: '#0E2F6E',
   surHeros: '#FFFFFF',
-  herosVague: '#1C6CA8',
+  herosVague: '#184A9E',
   herosVoile: 'rgba(255, 255, 255, 0.1)',
   marine: '#17395A',
   marineVague: '#235A8C',
@@ -169,12 +175,13 @@ const nuit: Couleurs = {
   orDoux: '#3D2D16',
   argent: '#C3CFDA',
   bronze: '#FF9D66',
-  fond: '#0B1B2B',
-  surface: '#13283C',
-  surfaceAlt: '#1B344B',
-  segmentActif: '#2B4C6B',
-  bordure: '#27435C',
-  bordureForte: '#4A6883',
+  fond: '#081226',
+  surface: '#101E38',
+  barre: '#1D315A',
+  surfaceAlt: '#182A4B',
+  segmentActif: '#2A4676',
+  bordure: '#22365B',
+  bordureForte: '#4A628F',
   titre: '#F1F6FA',
   texte: '#E8EFF5',
   texteSecondaire: '#B1C1CF',
@@ -185,8 +192,8 @@ const nuit: Couleurs = {
   erreur: '#FF9C96',
   erreurDoux: '#47202A',
   sosDoux: '#47202A',
-  info: '#8FD0F8',
-  infoDoux: '#17395A',
+  info: '#8DBBFF',
+  infoDoux: '#17315F',
   sure: '#86D08B',
   sureDoux: '#17392A',
   vigilance: '#FFD9A3',
@@ -231,26 +238,26 @@ export function appliquerMode(mode: Mode) {
 }
 
 // ---------- Typographie ----------
-// Titres : Fredoka (ronde et joueuse) — Texte : Nunito (ronde aussi, mais neutre et lisible en petit)
+// Une seule famille, Plus Jakarta Sans : nette, ouverte, lisible en petit et en plein soleil
 export const polices = {
-  titre: 'Fredoka_700Bold',
-  titreDemi: 'Fredoka_600SemiBold',
-  texte: 'Nunito_600SemiBold',
-  texteGras: 'Nunito_800ExtraBold',
+  titre: 'PlusJakartaSans_800ExtraBold',
+  titreDemi: 'PlusJakartaSans_700Bold',
+  texte: 'PlusJakartaSans_500Medium',
+  texteGras: 'PlusJakartaSans_700Bold',
 };
 
 export const typo = {
-  affiche: { fontFamily: polices.titre, fontSize: 34, lineHeight: 42 },
-  titre1: { fontFamily: polices.titre, fontSize: 28, lineHeight: 36 },
-  titre2: { fontFamily: polices.titreDemi, fontSize: 22, lineHeight: 28 },
-  titre3: { fontFamily: polices.titreDemi, fontSize: 18, lineHeight: 24 },
+  affiche: { fontFamily: polices.titre, fontSize: 34, lineHeight: 42, letterSpacing: -0.8 },
+  titre1: { fontFamily: polices.titre, fontSize: 27, lineHeight: 34, letterSpacing: -0.6 },
+  titre2: { fontFamily: polices.titreDemi, fontSize: 21, lineHeight: 27, letterSpacing: -0.4 },
+  titre3: { fontFamily: polices.titreDemi, fontSize: 17, lineHeight: 23, letterSpacing: -0.2 },
   corps: { fontFamily: polices.texte, fontSize: 16, lineHeight: 24 },
   corpsGras: { fontFamily: polices.texteGras, fontSize: 16, lineHeight: 24 },
   petit: { fontFamily: polices.texte, fontSize: 14, lineHeight: 20 },
   petitGras: { fontFamily: polices.texteGras, fontSize: 14, lineHeight: 20 },
-  legende: { fontFamily: polices.texteGras, fontSize: 12, lineHeight: 16, letterSpacing: 0.3 },
-  bouton: { fontFamily: polices.titreDemi, fontSize: 19, lineHeight: 24 },
-  boutonPetit: { fontFamily: polices.titreDemi, fontSize: 17, lineHeight: 22 },
+  legende: { fontFamily: polices.texteGras, fontSize: 12, lineHeight: 16 },
+  bouton: { fontFamily: polices.titreDemi, fontSize: 17, lineHeight: 23 },
+  boutonPetit: { fontFamily: polices.titreDemi, fontSize: 15, lineHeight: 20 },
 } as const;
 
 export type VarianteTypo = keyof typeof typo;
@@ -274,21 +281,21 @@ export const taille = {
 export const ombre = {
   aucune: {},
   faible: {
-    shadowColor: '#0F2A43',
+    shadowColor: '#0A2E73',
     shadowOpacity: 0.06,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
   },
   moyenne: {
-    shadowColor: '#0F2A43',
+    shadowColor: '#0A2E73',
     shadowOpacity: 0.1,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 4,
   },
   forte: {
-    shadowColor: '#0F2A43',
+    shadowColor: '#0A2E73',
     shadowOpacity: 0.16,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 8 },
@@ -298,3 +305,7 @@ export const ombre = {
 
 // ---------- Mouvement ----------
 export const duree = { rapide: 120, normale: 200, lente: 320 };
+
+/** Barre d'onglets flottante : les écrans laissent cette place en bas de leur contenu. */
+export const barre = { hauteur: 68, marge: 12 };
+export const placeBarre = (bas: number) => barre.hauteur + barre.marge * 2 + bas;

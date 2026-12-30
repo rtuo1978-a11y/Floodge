@@ -23,12 +23,12 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApparence } from '../lib/apparence';
 import type { StyleNiveau } from '../lib/format';
 import { haptique } from '../lib/haptique';
 import { useMouvementReduit } from './anim';
-import { modeSombre, couleurs, espace, ombre, rayon, taille, typo, type VarianteTypo, selonMode } from '../theme';
+import { modeSombre, placeBarre, couleurs, espace, ombre, rayon, taille, typo, type VarianteTypo, selonMode } from '../theme';
 
 // ============================================================ Texte
 
@@ -42,45 +42,12 @@ export function Texte({
   return <Text {...props} style={[typo[variante], { color: couleur }, style]} />;
 }
 
-const TOUR = Array.from({ length: 12 }, (_, i) => [Math.cos((i * Math.PI) / 6), Math.sin((i * Math.PI) / 6)] as const);
-
-/** Titre détouré, comme dans un jeu : un contour net autour de lettres pleines. À réserver aux titres courts. */
-export function TexteContour({
-  variante = 'titre1',
-  couleur = couleurs.surFonce,
-  contour = couleurs.contourTitre,
-  epaisseur = 2.5,
-  centre = false,
-  children,
-  style,
-}: {
-  variante?: VarianteTypo;
-  couleur?: string;
-  contour?: string;
-  epaisseur?: number;
-  centre?: boolean;
-  children: string;
-  style?: StyleProp<ViewStyle>;
-}) {
-  const base: StyleProp<TextStyle> = [typo[variante], { letterSpacing: 0.6, textAlign: centre ? 'center' : 'left' }];
+/** Grand titre d'écran ou de carte. */
+export function Titre({ variante = 'titre1', couleur, centre = false, children, style }: { variante?: VarianteTypo; couleur?: string; centre?: boolean; children: string; style?: StyleProp<TextStyle> }) {
   return (
-    <View style={[{ paddingHorizontal: epaisseur, paddingBottom: epaisseur }, style]} accessible accessibilityRole="header" accessibilityLabel={children}>
-      {TOUR.map(([x, y], i) => (
-        <Text
-          key={i}
-          aria-hidden
-          style={[
-            base,
-            { color: contour, position: 'absolute', left: epaisseur + x * epaisseur, right: epaisseur - x * epaisseur, top: y * epaisseur + (y > 0 ? 1.5 : 0) },
-          ]}
-        >
-          {children}
-        </Text>
-      ))}
-      <Text aria-hidden style={[base, { color: couleur }]}>
-        {children}
-      </Text>
-    </View>
+    <Texte variante={variante} couleur={couleur} accessibilityRole="header" style={[centre ? { textAlign: 'center' } : null, style]}>
+      {children}
+    </Texte>
   );
 }
 
@@ -135,7 +102,7 @@ export function Ecran({
   const entete = titre ? (
     <View style={styles.entete}>
       <View style={{ flex: 1 }}>
-        <TexteContour>{titre}</TexteContour>
+        <Titre>{titre}</Titre>
         {sousTitre ? (
           <Texte variante="petit" couleur={couleurs.texteSecondaire} style={{ marginTop: espace.xxs }}>
             {sousTitre}
@@ -143,11 +110,12 @@ export function Ecran({
         ) : null}
       </View>
       {action}
-      <BoutonTheme />
     </View>
   ) : null;
 
-  const contenu = avecMarges ? styles.contenu : undefined;
+  const { bottom } = useSafeAreaInsets();
+  // Écrans à onglets : la barre flottante passe par-dessus le bas du contenu
+  const contenu = [avecMarges ? styles.contenu : null, avecMarges && !enTeteSysteme ? { paddingBottom: placeBarre(bottom) + espace.m } : null];
   return (
     <SafeAreaView style={[styles.ecran, fond ? { backgroundColor: fond } : null]} edges={enTeteSysteme ? ['left', 'right', 'bottom'] : ['top', 'left', 'right']}>
       {defilable ? (
@@ -181,11 +149,11 @@ export function Ecran({
 
 type VarianteBouton = 'primaire' | 'secondaire' | 'contour' | 'danger' | 'fantome';
 
-const STYLES_BOUTON: Record<VarianteBouton, { tranche?: string; fond: string; presse: string; texte: string; bordure?: string }> = selonMode(() => ({
-  primaire: { tranche: couleurs.primaireTranche, fond: couleurs.primaire, presse: couleurs.primairePresse, texte: couleurs.surPrimaire },
-  secondaire: { tranche: couleurs.bordureForte, fond: couleurs.primaireDoux, presse: couleurs.secondairePresse, texte: couleurs.primaireFonce },
+const STYLES_BOUTON: Record<VarianteBouton, { fond: string; presse: string; texte: string; bordure?: string }> = selonMode(() => ({
+  primaire: { fond: couleurs.primaire, presse: couleurs.primairePresse, texte: couleurs.surPrimaire },
+  secondaire: { fond: couleurs.primaireDoux, presse: couleurs.secondairePresse, texte: couleurs.primaireFonce },
   contour: { fond: couleurs.surface, presse: couleurs.surfaceAlt, texte: couleurs.primaire, bordure: couleurs.bordureForte },
-  danger: { tranche: '#7A1414', fond: couleurs.sos, presse: couleurs.sosPresse, texte: couleurs.surFonce },
+  danger: { fond: couleurs.sos, presse: couleurs.sosPresse, texte: couleurs.surFonce },
   fantome: { fond: 'transparent', presse: couleurs.primaireTresDoux, texte: couleurs.primaire },
 }));
 
@@ -226,11 +194,9 @@ export function Bouton({
         {
           minHeight: petit ? taille.boutonPetit : taille.bouton,
           backgroundColor: desactive ? couleurs.surfaceAlt : pressed ? s.presse : s.fond,
-          borderColor: desactive ? couleurs.bordure : (s.bordure ?? s.tranche ?? 'transparent'),
-          borderWidth: s.bordure ? 2 : 0,
-          // Relief : la tranche du bas disparaît quand on appuie
-          borderBottomWidth: desactive || (!s.tranche && !s.bordure) ? 0 : pressed ? 2 : 5,
-          marginTop: pressed ? espace.xs + 3 : espace.xs,
+          borderColor: desactive ? couleurs.bordure : (s.bordure ?? 'transparent'),
+          borderWidth: s.bordure ? 1.5 : 0,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
           alignSelf: pleineLargeur ? 'stretch' : 'flex-start',
         },
         style,
@@ -386,7 +352,7 @@ export function Pastille({ libelle, couleur, fond, icone: Icone }: { libelle: st
     <View style={[styles.pastille, { backgroundColor: fond }]}>
       {Icone ? <Icone size={14} color={couleur} strokeWidth={2.5} /> : null}
       <Texte variante="legende" couleur={couleur}>
-        {libelle.toUpperCase()}
+        {libelle}
       </Texte>
     </View>
   );
@@ -586,7 +552,7 @@ export const styles = selonMode(() =>
     ligneCentree: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espace.s },
     entre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espace.s },
     bouton: {
-      borderRadius: rayon.m,
+      borderRadius: rayon.rond,
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: espace.m,
@@ -613,9 +579,7 @@ export const styles = selonMode(() =>
       borderRadius: rayon.l,
       padding: espace.m,
       marginBottom: espace.sm,
-      borderWidth: 1,
-      borderColor: couleurs.bordure,
-      overflow: 'hidden',
+      ...ombre.faible,
     },
     pastille: {
       flexDirection: 'row',

@@ -81,7 +81,7 @@ export default function PersonnageEcran() {
       {erreur ? <Bandeau type="erreur" texte={erreur} /> : null}
       <View style={styles.vitrine}>
         <Rebond key={ecrireTraits(t)}>
-          <Personnage nom={nom} grade={g} traits={t} taille={168} />
+          <Personnage nom={nom} grade={g} traits={t} badges={utilisateur.badges?.map((b) => b.badge.code)} taille={168} />
         </Rebond>
       </View>
 
