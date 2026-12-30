@@ -10,13 +10,31 @@ export const POINTS = {
   CAUSE_REJETEE: -5,
 } as const;
 
-export const BADGES = {
-  SENTINELLE: 'SENTINELLE', // premier signalement
-  VIGIE_QUARTIER: 'VIGIE_QUARTIER', // 5 signalements confirmés par une autorité
-  SOLIDAIRE: 'SOLIDAIRE', // 10 confirmations données
-  GARDIEN_CANIVEAUX: 'GARDIEN_CANIVEAUX', // 3 points noirs validés
-  MEILLEUR_CITOYEN: 'MEILLEUR_CITOYEN', // 1er du classement du mois
-} as const;
+/** Compteurs cumulés d'un utilisateur. */
+export interface Totaux {
+  signalementsCrees: number;
+  signalementsConfirmes: number;
+  confirmationsDonnees: number;
+  causesValidees?: number;
+  causesTraitees?: number;
+}
+
+/**
+ * Badges, du plus simple au plus rare. Hors premier pas, ils récompensent ce qui a servi aux autres
+ * (signalement confirmé, caniveau nettoyé), jamais la simple quantité : sinon on inviterait aux fausses alertes.
+ */
+export const PALIERS: { code: string; compteur: keyof Totaux; cible: number }[] = [
+  { code: 'SENTINELLE', compteur: 'signalementsCrees', cible: 1 },
+  { code: 'VOISIN_ATTENTIF', compteur: 'confirmationsDonnees', cible: 1 },
+  { code: 'OEIL_FIABLE', compteur: 'signalementsConfirmes', cible: 1 },
+  { code: 'GARDIEN_CANIVEAUX', compteur: 'causesValidees', cible: 3 },
+  { code: 'EAU_LIBRE', compteur: 'causesTraitees', cible: 1 },
+  { code: 'SOLIDAIRE', compteur: 'confirmationsDonnees', cible: 10 },
+  { code: 'VIGIE_QUARTIER', compteur: 'signalementsConfirmes', cible: 5 },
+  { code: 'PILIER', compteur: 'signalementsConfirmes', cible: 15 },
+];
+/** 1er du classement du mois : attribué par la tâche mensuelle, pas par un palier. */
+export const MEILLEUR_CITOYEN = 'MEILLEUR_CITOYEN';
 
 export interface ActiviteMensuelle {
   userId: string;
@@ -54,19 +72,7 @@ export function classer(activites: ActiviteMensuelle[]) {
 }
 
 /** Badges débloqués par les compteurs cumulés d'un utilisateur. */
-export function badgesMerites(totaux: {
-  signalementsCrees: number;
-  signalementsConfirmes: number;
-  confirmationsDonnees: number;
-  causesValidees?: number;
-}): string[] {
-  const badges: string[] = [];
-  if (totaux.signalementsCrees >= 1) badges.push(BADGES.SENTINELLE);
-  if (totaux.signalementsConfirmes >= 5) badges.push(BADGES.VIGIE_QUARTIER);
-  if (totaux.confirmationsDonnees >= 10) badges.push(BADGES.SOLIDAIRE);
-  if ((totaux.causesValidees ?? 0) >= 3) badges.push(BADGES.GARDIEN_CANIVEAUX);
-  return badges;
-}
+export const badgesMerites = (t: Totaux) => PALIERS.filter((p) => (t[p.compteur] ?? 0) >= p.cible).map((p) => p.code);
 
 /** "2026-11" pour une date donnée. */
 export function periodeMois(d: Date): string {

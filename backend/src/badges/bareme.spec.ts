@@ -24,8 +24,10 @@ describe('Barème « Meilleur citoyen »', () => {
     expect(badgesMerites({ signalementsCrees: 0, signalementsConfirmes: 0, confirmationsDonnees: 0 })).toEqual([]);
     expect(badgesMerites({ signalementsCrees: 6, signalementsConfirmes: 5, confirmationsDonnees: 10 })).toEqual([
       'SENTINELLE',
-      'VIGIE_QUARTIER',
+      'VOISIN_ATTENTIF',
+      'OEIL_FIABLE',
       'SOLIDAIRE',
+      'VIGIE_QUARTIER',
     ]);
   });
 
@@ -47,5 +49,6 @@ describe('Points noirs', () => {
   it('débloque Gardien des caniveaux à 3 validations', () => {
     expect(badgesMerites({ ...vide, causesValidees: 2 })).toEqual([]);
     expect(badgesMerites({ ...vide, causesValidees: 3 })).toEqual(['GARDIEN_CANIVEAUX']);
+    expect(badgesMerites({ ...vide, causesTraitees: 1 })).toEqual(['EAU_LIBRE']);
   });
 });

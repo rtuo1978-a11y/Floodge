@@ -18,6 +18,9 @@ import { IaClient } from './integrations/ia.client.js';
 import { LocalisationService } from './integrations/localisation.service.js';
 import { NotificationsService } from './integrations/notifications.service.js';
 import { StockageService } from './integrations/stockage.service.js';
+import { LieuxController } from './lieux/lieux.controller.js';
+import { LieuxService } from './lieux/lieux.service.js';
+import { MeteoService } from './meteo/meteo.service.js';
 import { PluieService } from './meteo/pluie.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RapportsModule } from './rapports/rapports.module.js';
@@ -88,7 +91,8 @@ class PartageModule {}
     SecoursController,
     ConseilsController,
     BadgesController,
+    LieuxController,
   ],
-  providers: [{ provide: APP_GUARD, useClass: AuthGuard }, SignalementsService, SecoursService, PluieService],
+  providers: [{ provide: APP_GUARD, useClass: AuthGuard }, SignalementsService, SecoursService, PluieService, MeteoService, LieuxService],
 })
 export class AppModule {}
