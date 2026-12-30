@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import { grade as gradeDe, lireTraits, type Traits } from '../lib/personnage';
 import { couleurs } from '../theme';
+import { Medaille, plusRares } from './Badge';
 
 export const PEAUX = ['#8D5A34', '#5B3722', '#A9713F', '#C98F5B', '#432818'];
 const OMBRES = ['#74472A', '#472A19', '#8E5C31', '#AE7747', '#321D11'];
@@ -144,13 +145,17 @@ export function DessinPersonnage({ traits: t, grade: g }: { traits: Traits; grad
   );
 }
 
-/** Personnage dans son médaillon. `points` donne la tenue ; `grade` la force (aperçu des grades). */
+/**
+ * Personnage dans son médaillon. `points` donne la tenue ; `grade` la force (aperçu des grades).
+ * `badges` : les plus rares s'accrochent en bas du médaillon, trois en grand, un seul en petit.
+ */
 export function Personnage({
   nom,
   avatar,
   points = 0,
   grade,
   traits,
+  badges,
   taille = 56,
 }: {
   nom: string;
@@ -158,20 +163,32 @@ export function Personnage({
   points?: number;
   grade?: number;
   traits?: Traits;
+  badges?: string[];
   taille?: number;
 }) {
   const g = grade ?? gradeDe(points);
   const cadre = [couleurs.bordureForte, couleurs.eauClaire, couleurs.vigilancePlein, couleurs.secondairePlein, OR][g];
   const bord = Math.max(2, taille * 0.045);
+  const grand = taille >= 90;
+  const medailles = plusRares(badges, grand ? 3 : 1);
+  const t = Math.round(taille * (grand ? 0.32 : 0.44));
   return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{ width: taille, height: taille, borderRadius: taille / 2, borderWidth: bord, borderColor: cadre, backgroundColor: '#DDF1FD', overflow: 'hidden' }}
-    >
-      <Svg width={taille - bord * 2} height={taille - bord * 2} viewBox="4 4 112 112">
-        <DessinPersonnage traits={traits ?? lireTraits(avatar, nom)} grade={g} />
-      </Svg>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: taille, height: taille }}>
+      <View style={{ width: taille, height: taille, borderRadius: taille / 2, borderWidth: bord, borderColor: cadre, backgroundColor: '#DCEAFF', overflow: 'hidden' }}>
+        <Svg width={taille - bord * 2} height={taille - bord * 2} viewBox="4 4 112 112">
+          <DessinPersonnage traits={traits ?? lireTraits(avatar, nom)} grade={g} />
+        </Svg>
+      </View>
+      {medailles.map((code, i) => {
+        // Le long du bord : en bas à droite d'abord, puis à gauche, puis en bas au centre
+        const angle = (grand ? [38, 142, 90] : [45])[i] * (Math.PI / 180);
+        const r = taille * (grand ? 0.5 : 0.46);
+        return (
+          <View key={code} style={{ position: 'absolute', left: taille / 2 + r * Math.cos(angle) - t / 2, top: taille / 2 + r * Math.sin(angle) - t / 2 }}>
+            <Medaille code={code} taille={t} bord />
+          </View>
+        );
+      })}
     </View>
   );
 }

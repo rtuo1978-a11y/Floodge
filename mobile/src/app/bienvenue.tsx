@@ -26,7 +26,7 @@ const lesPages = (): Page[] => [
     couleur: couleurs.primaire,
     fond: couleurs.primaireDoux,
     titre: 'Voyez le risque près de chez vous',
-    texte: 'La carte montre les quartiers exposés, les rues inondées et les alertes en cours, mises à jour avec les données de la SODEXAM.',
+    texte: 'Cherchez un endroit : vous voyez la météo, les rues inondées et les alertes en cours, en direct.',
   },
   {
     icone: Camera,

@@ -9,10 +9,13 @@ Les jetons (`primaire`, `espace.m`, `titre3`…) sont définis dans `design-syst
 |---|---|---|---|
 | Bienvenue (1re ouverture) | `src/app/bienvenue.tsx` | tous | Commencer |
 | Connexion / Inscription | `src/app/connexion.tsx`, `inscription.tsx` | tous | Se connecter |
-| Carte | `src/app/(onglets)/index.tsx` | tous | Voir le risque autour de soi ; SOS |
+| Accueil | `src/app/(onglets)/index.tsx` | tous | Météo et situation autour de soi ; SOS |
+| Carte | `src/app/(onglets)/carte.tsx` | tous | Chercher ou toucher un endroit, voir ce qui s'y passe |
+| Recherche | `src/app/recherche.tsx` | tous | Trouver un quartier, une rue |
+| Lieu | `src/app/lieu.tsx` | tous | Tout savoir d'un endroit |
 | Alertes | `src/app/(onglets)/alertes.tsx` | tous | Écouter l'alerte |
 | Signaler | `src/app/(onglets)/signaler.tsx` | tous | Envoyer le signalement |
-| Conseils | `src/app/(onglets)/conseils.tsx` | tous | Lire / écouter ; demander à l'IA |
+| Conseils | `src/app/conseils.tsx` | tous | Lire / écouter ; demander à l'IA |
 | Profil | `src/app/(onglets)/profil.tsx` | tous | Voir points, badges, classement |
 | SOS | `src/app/sos.tsx` (modale) | tous | Envoyer la demande de secours |
 | Détail signalement | `src/app/signalement/[id].tsx` | tous / autorités | Confirmer (« je vois aussi l'eau ») |
@@ -26,7 +29,7 @@ Les jetons (`primaire`, `espace.m`, `titre3`…) sont définis dans `design-syst
 - Titre d'écran `titre1` + sous-titre `petit` / `texteSecondaire`, `espace.l` (24) avant le contenu.
 - Cartes : `surface`, bordure 1 px `bordure`, rayon `l` (16), padding `m`, espacement vertical `sm` (12). Liseré gauche 4 px de la couleur du niveau quand la carte représente un niveau.
 - Sections : `titre3`, `espace.l` au-dessus, `espace.sm` en dessous.
-- Barre d'onglets : hauteur 68, 5 onglets maximum. L'onglet central **Signaler** est un bouton rond de 52 px, surélevé de 18 px, bordure blanche 4 px : c'est l'action citoyenne principale.
+- Barre d'onglets : flottante, hauteur 68, 5 onglets maximum. **Signaler** est un bouton rond de 56 px au centre.
 - Petits écrans (375 px) : textes sur plusieurs lignes autorisés, jamais de défilement horizontal sauf la légende de la carte (défilement volontaire).
 - Tablette : la largeur des cartes n'est pas limitée pour l'instant (à faire : largeur max 640 px centrée).
 

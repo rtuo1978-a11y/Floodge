@@ -49,18 +49,17 @@ Contraste minimal mesuré sur toutes les paires texte / fond, de jour comme de n
 
 | Jeton | Police | Taille / interligne | Usage |
 |---|---|---|---|
-| `affiche` | Fredoka Bold | 34 / 42 | Nom de l'app, bouton SOS |
-| `titre1` | Fredoka Bold | 28 / 36 | Titre d'écran (détouré), statistiques |
-| `titre2` | Fredoka SemiBold | 22 / 28 | Titre de carte importante |
-| `titre3` | Fredoka SemiBold | 18 / 24 | Titre de section, de carte |
-| `corps` / `corpsGras` | Nunito | 16 / 24 | Texte courant (jamais moins de 16) |
-| `petit` / `petitGras` | Nunito | 14 / 20 | Méta-informations, aides |
-| `legende` | Nunito ExtraBold | 12 / 16, +0,3 | Pastilles (en majuscules) |
-| `bouton` / `boutonPetit` | Fredoka SemiBold | 19 / 24 · 17 / 22 | Libellés de boutons |
+| `affiche` | Plus Jakarta Sans ExtraBold | 34 / 42 | Nom de l'app, bouton SOS |
+| `titre1` | Plus Jakarta Sans ExtraBold | 27 / 34 | Titre d'écran, statistiques |
+| `titre2` | Plus Jakarta Sans Bold | 21 / 27 | Titre de carte importante |
+| `titre3` | Plus Jakarta Sans Bold | 17 / 23 | Titre de section, de carte |
+| `corps` / `corpsGras` | Plus Jakarta Sans Medium / Bold | 16 / 24 | Texte courant (jamais moins de 16) |
+| `petit` / `petitGras` | Plus Jakarta Sans Medium / Bold | 14 / 20 | Méta-informations, aides |
+| `legende` | Plus Jakarta Sans Bold | 12 / 16 | Pastilles, repères |
+| `bouton` / `boutonPetit` | Plus Jakarta Sans Bold | 17 / 23 · 15 / 20 | Libellés de boutons |
 
-**Pourquoi ces polices ?** *Fredoka* est ronde et joueuse, comme dans un jeu. *Nunito* est ronde aussi, mais neutre : elle reste lisible en petit. Les deux sont gratuites (Google Fonts) et embarquées dans l'app.
+**Pourquoi cette police ?** *Plus Jakarta Sans* est nette et ouverte : elle reste lisible en petit, dehors, en plein soleil.
 
-**Textes détourés** (`TexteContour`) : lettres blanches, contour bleu marine. Réservés aux titres courts. Un paragraphe détouré devient illisible.
 
 ### Personnages et images
 
@@ -139,3 +138,12 @@ Une information et un geste : l'écran entier prend la couleur du niveau, le bou
 
 - **Taille de texte du système** : vérifier les écrans avec la plus grande taille de police Android/iOS.
 - **Figma** : reporter ces jetons dans une bibliothèque Figma (styles de couleur et de texte du même nom) pour que maquettes et code restent alignés.
+
+## Décembre 2026 : une interface plus légère
+
+- **Couleurs** : bleu profond (`eauHaut` → `eauBas`) en haut des écrans avec des vagues, blanc pour le contenu. Vert, orange et rouge ne servent qu'aux niveaux. Les valeurs à jour sont dans `src/theme.ts`.
+- **Accueil** : le temps qu'il fait et ce qui se passe ici, rien d'autre. Les réglages et listes sont dans le profil.
+- **Carte** : une recherche, une fiche. On touche un endroit, la fiche répond. Les filtres sont derrière un seul bouton.
+- **Barre d'onglets** flottante (`barre`, `placeBarre`) : quatre onglets nommés, « Signaler » au centre.
+- **Badges** (`components/Badge.tsx`) : une médaille colorée par bonne action. Le personnage porte les trois plus rares.
+- **Honnêteté** : l'application dit « personne n'a signalé d'eau », jamais « vous êtes en sécurité ». Chaque donnée a sa source en bas de l'écran.

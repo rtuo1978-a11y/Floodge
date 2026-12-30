@@ -60,7 +60,7 @@ const SCRIPT = `function (region, sombre) {
   const formes = {};
   let moi = null;
   function creer(f) {
-    if (f.genre === 'polygone') return L.polygon(f.points.map(ll), { color: f.trait, weight: f.epaisseur, fillColor: f.fond, fillOpacity: 1, bubblingMouseEvents: false });
+    if (f.genre === 'polygone') return L.polygon(f.points.map(ll), { color: f.trait, weight: f.epaisseur, fillColor: f.fond, fillOpacity: 1, interactive: f.touchable, bubblingMouseEvents: false });
     if (f.genre === 'ligne') return L.polyline(f.points.map(ll), { color: f.trait, weight: f.epaisseur, interactive: false });
     const t = f.taille;
     const m = L.marker(ll(f.point), {
@@ -114,7 +114,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
 .leaflet-container{font-family:sans-serif;background:${sombre ? '#16293b' : '#DDF1FD'}}
 .jour{filter:saturate(.55) brightness(1.04)}
 .nuit{filter:invert(1) hue-rotate(180deg) saturate(.5) brightness(.85) contrast(.9)}
-.grande .leaflet-bottom.leaflet-right{right:auto;left:47%;bottom:92px}
+.grande .leaflet-bottom.leaflet-right{right:50%;transform:translateX(50%);bottom:88px}
 .marqueur{background:none;border:0}
 </style></head><body><div id="carte"></div><script>${JS}</script>
 <script>(${SCRIPT})(${JSON.stringify(region)},${!!sombre})</script></body></html>`;

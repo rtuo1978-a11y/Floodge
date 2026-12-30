@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sur l'émulateur : ouvre l'app, se connecte à un faux serveur, puis touche une zone de la carte."""
+"""Sur l'émulateur : ouvre l'app, se connecte à un faux serveur, puis parcourt l'accueil, la carte, les conseils et le profil."""
 import os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
@@ -81,28 +81,35 @@ try:
     time.sleep(1)
     capture('2-connexion')
     adb('shell', 'input', 'keyevent', '66')  # touche « OK » du clavier
-    attendre('Eau : 0', 'Données de la carte')
+    attendre('Rien à signaler', "Situation sur l'accueil")
+    attendre('29', 'Météo sur l’accueil')
+    time.sleep(2)
+    capture('3-accueil-meteo')
+    toucher(attendre('^ ?Carte$', 'Onglet Carte'))
     attendre('OpenStreetMap', 'Carte')
     time.sleep(5)
-    capture('3-carte')
     l, h = map(int, re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size').decode())[-1])
-    adb('shell', 'input', 'tap', str(l // 2), str(int(h * 0.45)))
-    attendre('Zone essai', "Toucher une zone de la carte", 30)
-    capture('4-zone')
-
-    toucher(attendre('^Conseils|Conseils$', 'Onglet Conseils'))
+    adb('shell', 'input', 'tap', str(l // 2), str(int(h * 0.4)))
+    attendre('Zone essai', 'Toucher un endroit de la carte', 30)
+    time.sleep(1)
+    capture('4-endroit')
+    toucher(attendre('Fermer', 'Fermer la fiche'))
+    toucher(attendre('^ ?Accueil$', 'Onglet Accueil'))
+    toucher(attendre('^ ?Conseils$', 'Raccourci Conseils'))
     attendre('Comment pouvons', 'Conseils')
     time.sleep(2)
     capture('5-conseils')
+    adb('shell', 'input', 'keyevent', '4')  # bouton retour
+    toucher(attendre('^ ?Profil$', 'Onglet Profil'))
+    attendre('Sentinelle', 'Badges')
     toucher(attendre('Passer en mode sombre', 'Bouton lune'))
     attendre('Passer en mode clair', 'Mode sombre')
-    attendre('Comment pouvons', 'Rester sur Conseils après le changement de mode')
-    capture('6-sombre')
+    capture('6-profil-sombre')
     toucher(attendre('Signaler une inondation', 'Onglet Signaler'))
     toucher(attendre('^ ?Point noir', 'Cercles du signalement'))
     attendre('Prenez une photo', 'Étape 1 du signalement')
     time.sleep(1)
     capture('7-signaler')
-    print("::notice::Ouverture, connexion, carte et toucher d'une zone, conseils, mode sombre et signalement : tout marche sur Android.")
+    print("::notice::Ouverture, connexion, météo, carte et fiche d'un endroit, conseils, badges, mode sombre et signalement : tout marche sur Android.")
 finally:
     serveur.kill()

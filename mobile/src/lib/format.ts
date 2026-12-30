@@ -25,7 +25,7 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import { couleurs, selonMode } from '../theme';
-import type { NiveauAlerte, NiveauInondation, NiveauRisque, PrioriteCause, StatutCause, StatutSecours, StatutSignalement, TypeCause, TypeOrganisation } from './types';
+import type { Ciel, NiveauSituation, NiveauAlerte, NiveauInondation, NiveauRisque, PrioriteCause, StatutCause, StatutSecours, StatutSignalement, TypeCause, TypeOrganisation } from './types';
 
 /** Un niveau est TOUJOURS affiché avec une icône et un texte, jamais par la couleur seule. */
 export interface StyleNiveau {
@@ -72,6 +72,30 @@ export const NIVEAUX_ALERTE: Record<NiveauAlerte, StyleNiveau> = selonMode(() =>
   RISQUE: { libelle: 'Risque élevé', ...ORANGE, icone: Droplet },
   DANGER: { libelle: 'Danger', ...ROUGE, icone: TriangleExclamationPoint },
 }));
+
+/** « Que se passe-t-il ici ? » */
+export const NIVEAUX_SITUATION: Record<NiveauSituation, StyleNiveau> = selonMode(() => ({
+  CALME: { libelle: 'Calme', ...SUR, icone: ShieldCheck },
+  VIGILANCE: { libelle: 'Vigilance', ...ORANGE_CLAIR, icone: CircleExclamationPoint },
+  RISQUE: { libelle: 'À éviter', ...ORANGE, icone: Droplets },
+  DANGER: { libelle: 'Danger', ...ROUGE, icone: TriangleExclamationPoint },
+}));
+
+export const CIELS: Record<Ciel, string> = {
+  SOLEIL: 'Ciel dégagé',
+  NUAGES: 'Quelques nuages',
+  COUVERT: 'Couvert',
+  BRUME: 'Brume',
+  BRUINE: 'Bruine',
+  PLUIE: 'Pluie',
+  FORTE_PLUIE: 'Forte pluie',
+  ORAGE: 'Orage',
+};
+
+const JOURS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
+// La Côte d'Ivoire est à l'heure universelle toute l'année
+export const heureAbidjan = (iso: string) => `${new Date(iso).getUTCHours()} h`;
+export const jourCourt = (iso: string, i: number) => (i === 0 ? 'Auj.' : JOURS[new Date(iso).getUTCDay()]);
 
 /** Du plus grave au moins grave : ordre des listes et du bandeau d'alerte. */
 export const ORDRE_ALERTES: NiveauAlerte[] = ['DANGER', 'RISQUE', 'VIGILANCE', 'INFO'];

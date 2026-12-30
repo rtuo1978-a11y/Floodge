@@ -3,6 +3,7 @@
  * Symbole : une goutte d'eau dont l'intérieur dessine un « F » formé de deux vagues
  * (le flux — Flow — maîtrisé — Manage).
  */
+import { useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { couleurs, espace } from '../theme';
@@ -10,15 +11,16 @@ import { Texte } from './ui';
 
 /** Symbole seul (icône). Taille minimale : 24. */
 export function Logo({ taille = 56 }: { taille?: number }) {
+  const id = `logo${useId().replace(/\W/g, '')}`;
   return (
     <Svg width={taille} height={taille} viewBox="0 0 64 64" accessibilityLabel="Logo FlowManage">
       <Defs>
-        <LinearGradient id="fm-fond" x1="0" y1="0" x2="1" y2="1">
+        <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor="#0284C7" />
           <Stop offset="1" stopColor="#0C4A6E" />
         </LinearGradient>
       </Defs>
-      <Rect width="64" height="64" rx="16" fill="url(#fm-fond)" />
+      <Rect width="64" height="64" rx="16" fill={`url(#${id})`} />
       <Path d="M32 7 C 24.5 17.5, 15 27, 15 38 a17 17 0 0 0 34 0 C 49 27, 39.5 17.5, 32 7 Z" fill="#FFFFFF" />
       <Path d="M26.5 49.5 V 31.5" stroke="#0369A1" strokeWidth={4.6} strokeLinecap="round" />
       <Path
@@ -41,7 +43,7 @@ export function Logo({ taille = 56 }: { taille?: number }) {
   );
 }
 
-/** « Flow » + « Manage » en deux couleurs (Fredoka Bold). */
+/** « Flow » + « Manage » en deux couleurs (Plus Jakarta Sans). */
 export function NomMarque({ taille = 28, inverse = false }: { taille?: number; inverse?: boolean }) {
   return (
     <Texte

@@ -1,11 +1,11 @@
-import { Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
-import { Nunito_600SemiBold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito';
+import { PlusJakartaSans_500Medium, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { FeteBadge } from '../components/Badge';
 import { LogoComplet } from '../components/Logo';
 import { ApparenceProvider, useApparence } from '../lib/apparence';
 import { AuthProvider, useAuth } from '../lib/auth';
@@ -35,6 +35,7 @@ function Navigation() {
 
   const role = utilisateur?.role;
   return (
+    <>
     <Stack
       screenOptions={{
         headerTintColor: couleurs.primaire,
@@ -52,6 +53,9 @@ function Navigation() {
         <Stack.Screen name="conduite" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
         <Stack.Screen name="points-noirs" options={{ title: 'Points noirs' }} />
         <Stack.Screen name="cause/[id]" options={{ title: 'Point noir' }} />
+        <Stack.Screen name="conseils" options={{ title: 'Conseils' }} />
+        <Stack.Screen name="recherche" options={{ headerShown: false, animation: 'fade' }} />
+        <Stack.Screen name="lieu" options={{ headerShown: false }} />
         <Stack.Screen name="personnage" options={{ title: 'Mon personnage' }} />
         <Stack.Protected guard={role === 'AUTORITE' || role === 'ADMIN'}>
           <Stack.Screen name="autorite" options={{ title: 'Espace autorités' }} />
@@ -73,6 +77,8 @@ function Navigation() {
         <Stack.Screen name="inscription" options={{ title: 'Créer un compte' }} />
       </Stack.Protected>
     </Stack>
+    {connecte ? <FeteBadge /> : null}
+    </>
   );
 }
 
@@ -82,10 +88,9 @@ function BarreEtat() {
 
 export default function RootLayout() {
   const [policesChargees] = useFonts({
-    Fredoka_600SemiBold,
-    Fredoka_700Bold,
-    Nunito_600SemiBold,
-    Nunito_800ExtraBold,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_700Bold,
+    PlusJakartaSans_800ExtraBold,
   });
 
   return (

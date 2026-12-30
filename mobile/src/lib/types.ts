@@ -115,7 +115,7 @@ export interface Badge {
 
 export interface Classement {
   periode: string;
-  classement: { rang: number; userId: string; nom: string; commune: string | null; score: number; avatar?: string | null; points?: number }[];
+  classement: { rang: number; userId: string; nom: string; commune: string | null; score: number; avatar?: string | null; points?: number; badges?: string[] }[];
 }
 
 export interface Itineraire {
@@ -213,4 +213,50 @@ export interface ResumeRapport {
   };
   evolution: { mois: string; inondations: number; pointsNoirs: number }[];
   quartiers: { quartier: string; commune: string | null; inondations: number; dangers: number; pointsNoirsOuverts: number }[];
+}
+
+// ---------- Météo et situation d'un endroit ----------
+
+export type Ciel = 'SOLEIL' | 'NUAGES' | 'COUVERT' | 'BRUME' | 'BRUINE' | 'PLUIE' | 'FORTE_PLUIE' | 'ORAGE';
+
+export interface Meteo {
+  maintenant: { temperature: number; ressenti: number; humidite: number; ventKmh: number; pluieMm: number; ciel: Ciel; jour: boolean; heure: string };
+  heures: { heure: string; temperature: number; probabilite: number; pluieMm: number; ciel: Ciel; jour: boolean }[];
+  jours: { date: string; ciel: Ciel; max: number; min: number; pluieMm: number; probabilite: number }[];
+  pluie: { tombee24h: number; prevue6h: number };
+  source: string;
+}
+
+export type NiveauSituation = 'CALME' | 'VIGILANCE' | 'RISQUE' | 'DANGER';
+
+export interface Lieu extends Point {
+  nom: string;
+  detail: string;
+}
+
+/** Ce que l'on sait d'un endroit, maintenant. */
+export interface Situation {
+  niveau: NiveauSituation;
+  titre: string;
+  raison: string;
+  lieu: { nom: string | null; detail: string | null };
+  zone: { nom: string; commune: string; niveau: NiveauRisque; estDemo: boolean } | null;
+  rayonM: number;
+  signalements: (Signalement & { distanceKm: number })[];
+  alertes: Alerte[];
+  pointsNoirs: number;
+  /** aJour faux : le flux est muet, « pas de vigilance » ne veut donc pas dire « pas de danger » */
+  sodexam: { aJour: boolean; majLe: string | null; vigilances: { id: string; titre: string; message: string; niveau: NiveauAlerte; zones: string[]; expire: string | null }[] };
+  station: { nom: string; source: string; pluieMm: number; periodeH: number; observeLe: string } | null;
+  actualiseLe: string;
+}
+
+export interface MonBadge {
+  code: string;
+  nom: string;
+  description: string;
+  obtenuLe: string | null;
+  fois: number;
+  valeur: number;
+  cible: number;
 }

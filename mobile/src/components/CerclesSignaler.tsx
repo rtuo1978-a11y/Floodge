@@ -4,7 +4,7 @@ import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions, View } fr
 import { haptique } from '../lib/haptique';
 import { couleurs, espace, ombre, selonMode } from '../theme';
 import { useMouvementReduit } from './anim';
-import { TexteContour } from './ui';
+import { Titre } from './ui';
 
 type Vue = ComponentRef<typeof View>;
 export type ChoixSignaler = 'inondation' | 'cause' | 'sos';
@@ -104,9 +104,9 @@ function Cercle(p: { taille: number; titre: string; aide: string; icone: LucideI
           <p.icone size={p.taille * 0.5} color="#FFFFFF" strokeWidth={2.4} />
         </View>
       </View>
-      <TexteContour variante="titre2" couleur="#FFFFFF" contour={p.couleur} centre>
+      <Titre variante="titre2" centre>
         {p.titre}
-      </TexteContour>
+      </Titre>
     </Pressable>
   );
 }
