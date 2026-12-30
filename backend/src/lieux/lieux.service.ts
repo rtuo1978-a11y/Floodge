@@ -141,6 +141,7 @@ export class LieuxService {
       rayonM: RAYON_SITUATION_M,
       signalements: actifs
         .map((s) => ({ ...s, distanceKm: Math.round(distanceMetres(p, s) / 10) / 100 }))
+        .sort((x, y) => x.distanceKm - y.distanceKm)
         .slice(0, 10),
       alertes: alertesIci,
       pointsNoirs: causes.filter((c) => distanceMetres(p, c) <= RAYON_SITUATION_M).length,
