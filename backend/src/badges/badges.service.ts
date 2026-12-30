@@ -3,7 +3,7 @@ import { Cron } from '@nestjs/schedule';
 import { STATUTS_PUBLICS } from '../causes/regles-causes.js';
 import { NotificationsService } from '../integrations/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { BADGES, badgesMerites, bornesMois, classer, periodeMois, type ActiviteMensuelle } from './bareme.js';
+import { badgesMerites, bornesMois, classer, MEILLEUR_CITOYEN, PALIERS, periodeMois, type ActiviteMensuelle, type Totaux } from './bareme.js';
 
 @Injectable()
 export class BadgesService {
@@ -28,25 +28,35 @@ export class BadgesService {
     await this.verifierBadges(userId);
   }
 
-  async verifierBadges(userId: string) {
-    const [signalementsCrees, signalementsConfirmes, confirmationsDonnees, causesValidees] = await Promise.all([
-      this.prisma.signalement.count({ where: { auteurId: userId } }),
-      this.prisma.signalement.count({
-        where: { auteurId: userId, statut: { in: ['CONFIRME', 'RESOLU'] } },
-      }),
+  private async totaux(userId: string): Promise<Totaux> {
+    const [signalementsCrees, signalementsConfirmes, confirmationsDonnees, causesValidees, causesTraitees] = await Promise.all([
+      this.prisma.signalement.count({ where: { auteurId: userId, statut: { not: 'REJETE' } } }),
+      this.prisma.signalement.count({ where: { auteurId: userId, statut: { in: ['CONFIRME', 'RESOLU'] } } }),
       this.prisma.confirmation.count({ where: { userId } }),
-      this.prisma.cause.count({
-        where: { auteurId: userId, statut: { in: STATUTS_PUBLICS } },
-      }),
+      this.prisma.cause.count({ where: { auteurId: userId, statut: { in: STATUTS_PUBLICS } } }),
+      this.prisma.cause.count({ where: { auteurId: userId, statut: 'TRAITE' } }),
     ]);
-    for (const code of badgesMerites({
-      signalementsCrees,
-      signalementsConfirmes,
-      confirmationsDonnees,
-      causesValidees,
-    })) {
-      await this.attribuer(userId, code, '');
-    }
+    return { signalementsCrees, signalementsConfirmes, confirmationsDonnees, causesValidees, causesTraitees };
+  }
+
+  async verifierBadges(userId: string, totaux?: Totaux) {
+    for (const code of badgesMerites(totaux ?? (await this.totaux(userId)))) await this.attribuer(userId, code, '');
+  }
+
+  /** Tous les badges, gagnés ou non, avec l'avancement vers chacun. */
+  async miens(userId: string) {
+    const totaux = await this.totaux(userId);
+    await this.verifierBadges(userId, totaux);
+    const [badges, gagnes] = await Promise.all([
+      this.prisma.badge.findMany(),
+      this.prisma.badgeUtilisateur.findMany({ where: { userId }, orderBy: { obtenuLe: 'asc' } }),
+    ]);
+    return [...PALIERS, { code: MEILLEUR_CITOYEN, compteur: null, cible: 1 }].flatMap((p) => {
+      const b = badges.find((x) => x.code === p.code);
+      if (!b) return [];
+      const g = gagnes.filter((x) => x.badgeId === b.id);
+      return [{ code: b.code, nom: b.nom, description: b.description, obtenuLe: g[0]?.obtenuLe ?? null, fois: g.length, valeur: Math.min(p.cible, p.compteur ? (totaux[p.compteur] ?? 0) : g.length ? 1 : 0), cible: p.cible }];
+    });
   }
 
   /** Classement d'un mois ("2026-11"), par défaut le mois en cours. */
@@ -114,7 +124,7 @@ export class BadgesService {
     const classes = classer([...activites.values()]).slice(0, limite);
     const users = await this.prisma.user.findMany({
       where: { id: { in: classes.map((c) => c.userId) } },
-      select: { id: true, nom: true, commune: true, avatar: true, points: true },
+      select: { id: true, nom: true, commune: true, avatar: true, points: true, badges: { select: { badge: { select: { code: true } } } } },
     });
     const parId = new Map(users.map((u) => [u.id, u]));
 
@@ -127,6 +137,7 @@ export class BadgesService {
         commune: parId.get(c.userId)?.commune ?? null,
         avatar: parId.get(c.userId)?.avatar ?? null,
         points: parId.get(c.userId)?.points ?? 0,
+        badges: [...new Set(parId.get(c.userId)?.badges.map((b) => b.badge.code))],
         score: c.score,
         signalementsConfirmes: c.signalementsConfirmes,
       })),
@@ -142,7 +153,7 @@ export class BadgesService {
     const gagnant = classement[0];
     if (!gagnant) return null;
 
-    await this.attribuer(gagnant.userId, BADGES.MEILLEUR_CITOYEN, periode);
+    await this.attribuer(gagnant.userId, MEILLEUR_CITOYEN, periode);
     await this.notifications.envoyerA(
       { id: gagnant.userId },
       {

@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { Public } from '../common/decorators.js';
+import { Public, UtilisateurCourant, type UtilisateurConnecte } from '../common/decorators.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { BadgesService } from './badges.service.js';
 
@@ -16,6 +16,12 @@ export class BadgesController {
   @Get('badges')
   lister() {
     return this.prisma.badge.findMany({ orderBy: { nom: 'asc' } });
+  }
+
+  /** Mes badges, gagnés ou non, avec l'avancement. */
+  @Get('badges/miens')
+  miens(@UtilisateurCourant() u: UtilisateurConnecte) {
+    return this.badges.miens(u.id);
   }
 
   /** Classement des citoyens. ?periode=2026-11 (par défaut : mois en cours) */

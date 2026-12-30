@@ -118,6 +118,9 @@ Paramètres communs : `?debut=AAAA-MM-JJ&fin=AAAA-MM-JJ&commune=` (défaut : 90 
 | GET | `/zones` | 🔓 | `?commune=` | GeoJSON `FeatureCollection` (propriétés : `code, nom, commune, niveau, score, source, estDemo`) |
 | GET | `/carte/localiser` | 🔓 | `?latitude=&longitude=` | `{ zone, commune }` |
 | POST | `/carte/itineraire-sur` | 🔓 | `{ origine: {latitude, longitude}, destination: {…}, mode?: driving\|walking }` | itinéraires avec `sur: true/false` et points inondés évités |
+| GET | `/lieux` | 🔓 | `?q=palmeraie` (`&rapide=1` pendant la frappe : quartiers seulement) | `[{ nom, detail, latitude, longitude }]` |
+| GET | `/lieux/situation` | 🔓 | `?latitude=&longitude=` | `{ niveau: CALME\|VIGILANCE\|RISQUE\|DANGER, titre, raison, lieu, zone, signalements[], alertes[], pointsNoirs, sodexam: { aJour, majLe, vigilances[] }, station }` |
+| GET | `/meteo` | 🔓 | `?latitude=&longitude=` | `{ maintenant, heures[24], jours[5], pluie, source }` (Open-Meteo) ; **503** si indisponible |
 | GET | `/meteo/observations` | 🔓 | `?heures=24` | observations SODEXAM |
 
 ## Conseils et IA
@@ -132,6 +135,7 @@ Paramètres communs : `?debut=AAAA-MM-JJ&fin=AAAA-MM-JJ&commune=` (défaut : 90 
 
 | Méthode | Route | Accès | Paramètres | Réponse |
 |---|---|---|---|---|
+| GET | `/badges/miens` | 🔑 | — | tous les badges : `{ code, nom, description, obtenuLe, fois, valeur, cible }` |
 | GET | `/badges` | 🔓 | — | liste des badges |
 | GET | `/classement` | 🔓 | `?periode=2026-11` | `{ periode, classement: [{ rang, nom, commune, score, signalementsConfirmes }] }` |
 

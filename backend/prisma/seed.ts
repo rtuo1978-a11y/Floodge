@@ -56,6 +56,10 @@ const CONSEILS: { moment: MomentConseil; titre: string; contenu: string }[] = [
 
 const BADGES = [
   { code: 'SENTINELLE', nom: 'Sentinelle', description: 'Premier signalement envoyé', icone: 'eye' },
+  { code: 'VOISIN_ATTENTIF', nom: 'Voisin attentif', description: 'Première confirmation donnée à un voisin', icone: 'hand' },
+  { code: 'OEIL_FIABLE', nom: 'Œil fiable', description: 'Premier signalement confirmé par les autorités', icone: 'check' },
+  { code: 'EAU_LIBRE', nom: 'Eau libre', description: 'Un caniveau nettoyé grâce à vous', icone: 'waves' },
+  { code: 'PILIER', nom: 'Pilier du quartier', description: '15 signalements confirmés par les autorités', icone: 'star' },
   { code: 'VIGIE_QUARTIER', nom: 'Vigie du quartier', description: '5 signalements confirmés par les autorités', icone: 'shield' },
   { code: 'SOLIDAIRE', nom: 'Solidaire', description: '10 signalements d’autres habitants confirmés', icone: 'people' },
   { code: 'GARDIEN_CANIVEAUX', nom: 'Gardien des caniveaux', description: '3 points noirs validés', icone: 'recycle' },
